@@ -1,0 +1,92 @@
+
+/* combo optimiser */
+#openopt{width:calc(100% - 16px);margin:8px 8px 0;flex:none}
+#optim{width:min(860px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto}
+#optim ul{list-style:none;margin:0;padding:0}
+#optsearch{width:100%;background:#fff;border:2px solid var(--line);border-radius:9px;padding:7px 12px;font:inherit;font-size:16px;color:var(--ink)}
+#optfind{max-height:300px;overflow:auto;margin-top:6px;padding:5px!important;display:flex;flex-direction:column;gap:4px;background:var(--well);border-radius:10px;box-shadow:inset 0 2px 5px #0000002e}
+#optfind li{flex:none;content-visibility:auto;contain-intrinsic-size:auto 110px}
+#optfind button{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;text-align:left;padding:5px 7px;background:var(--tile);border:2px solid var(--line);border-radius:9px;box-shadow:none;transform:none!important}
+#optfind button[aria-pressed=true]{border-color:#c48800;background:#fff3c4;background-image:none}
+#optfind button>svg,#optgoals li>svg{width:46px;height:42px;flex:none}
+#optfind .what{flex:1;min-width:0;line-height:1.25}
+#optfind b,#optfind small,#optgoals b,#optgoals small{display:block}
+#optfind b{font-size:14px}#optfind small{font-weight:600;color:var(--soft)}
+.cost{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px;font-size:12px;font-weight:700}
+.cost em{font-style:normal;font-weight:800;min-width:48px}
+.cost .need{padding:1px 6px 1px 2px;box-shadow:none;border:1.5px solid}.cost .need svg{width:24px;height:22px}
+.cost.get em{color:#23702a}.cost.get .need{background:#e3f4df;border-color:#6fae66}
+.cost.lose em,.cost em.no{color:#b02a1c}.cost.lose .need{background:#fbe3df;border-color:#d2766a}
+.tick{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;background:#fff}
+[aria-pressed=true] .tick{background:#ffb000;border-color:#a87300}
+#optgoals{margin:8px 0!important;display:flex;flex-direction:column;gap:5px;background:var(--well);border-radius:10px;padding:6px!important;box-shadow:inset 0 2px 5px #0000002e}
+#optgoals li[data-k]{display:flex;align-items:center;gap:8px;background:var(--tile);border:2px solid var(--line);border-radius:9px;padding:5px 7px}
+#optgoals .what{flex:1;min-width:0;font-size:14px;line-height:1.25}
+#optgoals li.none{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px}
+.rank{font-weight:800;min-width:18px;text-align:center;color:var(--soft)}
+.must{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;cursor:pointer}.must input{width:16px;height:16px;accent-color:#c48800}
+.order{display:flex;flex-direction:column;gap:2px}.order button{padding:0 7px;font-size:10px;line-height:17px}
+#optgoals [data-o=del]{padding:3px 9px}
+.optres{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:12px;align-items:start}
+.optboard{width:100%;height:auto;display:block}
+.optres ul{display:flex;flex-direction:column;gap:6px}
+.optres li{background:var(--tile);border:2px solid var(--line);border-radius:9px;padding:6px 9px}.optres li.bad{border-color:#c0392b}
+.optres h4{display:flex;align-items:center;gap:7px;margin:0 0 5px;font-size:14px}
+.optres h4>svg,.optres h4>img{width:22px;height:22px;flex:none;object-fit:contain}
+.optres h4 i{margin-left:auto;font-style:normal;background:var(--well);border-radius:8px;padding:0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;width:52px}
+.tile svg{width:42px;height:41px}
+.tile small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:700;line-height:1.3}
+.tile i{position:absolute;top:-2px;right:0;font-style:normal;font-size:11px;font-weight:800;background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:0 3px;line-height:14px}
+.combochip{display:flex;align-items:center;gap:7px;width:100%}.combochip>svg{width:38px;height:34px;flex:none}
+.combochip b,.combochip small{display:block}.combochip small{font-weight:600;color:var(--soft)}
+#opttabs{display:flex;gap:6px;margin:6px 0 10px}#opttabs button{flex:1}
+#opttabs button.on{background:#ffb000;border-color:#a87300}
+.optnote{font-size:12px;color:var(--soft)}
+@media(max-width:520px){.optres{grid-template-columns:1fr}.optboard{max-width:230px;margin:0 auto}}
+#optgoals li[data-k]{cursor:grab;user-select:none;-webkit-user-select:none}
+/* a picked-up row is a jigsaw piece: a knob underneath, the matching notch on top, and a gap left behind */
+#optgoals li.lifted{position:fixed;z-index:5;margin:0;cursor:grabbing;background:#ffe27a;border-color:#a87300;transform:scale(1.05) rotate(-2deg);filter:drop-shadow(0 12px 10px #00000055);animation:pop .12s ease-out}
+#optgoals li.lifted::before,#optgoals li.lifted::after{content:"";position:absolute;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;border:2px solid #a87300;clip-path:inset(calc(50% - 2px) 0 0 0)}
+#optgoals li.lifted::before{top:-15px;background:var(--well)}
+#optgoals li.lifted::after{bottom:-15px;background:#ffe27a}
+#optgoals li.hole{flex:none;box-sizing:border-box;border:2px dashed #a87300;border-radius:9px;background:#0000001c;box-shadow:inset 0 3px 8px #00000030}
+@keyframes pop{from{transform:none}}
+.rank{display:flex;align-items:center;gap:3px;align-self:stretch;touch-action:none;padding:0 3px}.rank i{font-style:normal;font-size:16px}
+/* two panels, so the library and your own list can't be mistaken for each other */
+.optcols{display:flex;flex-direction:column;gap:14px}
+.optcols>section{min-width:0;border:2px solid var(--line);border-radius:12px;padding:9px;background:#ffffff70}
+.optcols>section.optpicks{border-color:#c48800;background:#ffe9a3}
+.optcols h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:16px}
+.optcols h3 i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffb000;font-style:normal;font-size:13px}
+.optcols h3 small{margin-left:auto;font:700 12px Nunito,sans-serif;color:var(--soft)}
+.optpicks #optgoals{margin:0 0 8px!important;background:#c4880026}
+.optpicks #optgoals li.lifted::before{background:#f6dc8c}
+.optpicks .dbtns{flex-wrap:wrap;margin:0}
+#optgoals li[data-k]{flex:none}
+@media(min-width:760px){
+ .optcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px}
+ #optfind{max-height:min(470px,52dvh)}
+ .optpicks #optgoals{max-height:min(470px,52dvh);overflow:auto}
+}
+/* a picked row where it's narrow: grip, shape and details on top, controls underneath */
+@media(max-width:520px),(min-width:760px){
+ #optgoals li[data-k]{display:grid;grid-template-columns:auto 46px minmax(0,1fr) auto auto;row-gap:5px}
+ #optgoals li[data-k] .rank{grid-area:1/1/3/2}#optgoals li[data-k]>svg{grid-area:1/2}#optgoals li[data-k] .what{grid-area:1/3/2/6}
+ #optgoals li[data-k] .must{grid-area:2/2/3/4;justify-self:start}#optgoals li[data-k] .order{grid-area:2/4;flex-direction:row}#optgoals li[data-k] [data-o=del]{grid-area:2/5}
+ .order button{line-height:24px}
+}
+/* the way in from the top bar, where there's room for it */
+#openopt2{display:none;align-items:center;justify-content:center;gap:6px;background:#2f7fd0;border-color:#1c5a9b;color:#fff;box-shadow:0 3px 0 #1c5a9b;margin-right:6px}
+#openopt2 svg{width:17px;height:17px;flex:none;fill:#ffd509}#openopt2:hover{background:#3a8ee0}
+@media(min-width:1100.02px),(orientation:landscape) and (min-height:500px){#openopt2{display:flex}}
+@media(max-width:1100px){#openopt2{grid-column:1/-1;margin:0 0 2px}}
+/* smaller desktop screens: tighten the bar so everything still fits */
+@media(min-width:1100.02px) and (max-width:1300px){header.top{gap:10px;grid-template-columns:auto minmax(140px,1fr) auto;padding-left:10px;padding-right:10px}header nav{gap:4px}header nav button{padding-left:9px;padding-right:9px}header nav .wide{display:none}header nav .sep{margin:3px 1px}#openopt2{margin-right:2px}.brand{gap:7px}.brand .support{padding:5px 6px}}
+/* and on phones, across the top of the bottom bar */
+#dock #openopt3{display:none}
+@media(max-width:1100px) and (orientation:portrait),(max-width:1100px) and (max-height:499.98px){
+ #dock #openopt3{grid-column:1/-1;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:7px;padding:7px 4px;font-size:14px;letter-spacing:0;background-color:#2f7fd0;border-color:#1c5a9b;color:#fff;box-shadow:0 3px 0 #1c5a9b}
+ #openopt3 svg{width:18px;height:18px;flex:none;fill:#ffd509}}
+.optsupport{margin:28px 0 0;padding-top:12px;border-top:2px solid var(--line);text-align:center;font-size:13px;font-weight:700;color:var(--soft)}.optsupport a{color:#b3341f;font-weight:800}

@@ -1,0 +1,14 @@
+@media(min-width:1101px){
+.fold,.tabs button.fold{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;width:32px;height:32px;background:var(--honey);border:2px solid #a87300;border-radius:8px;color:var(--ink)}
+.tabs button.fold:hover:not(:disabled){background:var(--honey2)}.tabs button.fold:active:not(:disabled){border-bottom-width:2px}
+.fold::before{content:'';flex:none;width:9px;height:9px;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+#tools .fold::before,body.fold-right #activewin .fold::before{transform:translateX(2px) rotate(45deg)}
+#activewin .fold::before,body.fold-left #tools .fold::before{transform:translateX(-2px) rotate(-135deg)}
+
+
+body.fold-left main{grid-template-columns:48px 1fr 312px}body.fold-right main{grid-template-columns:372px 1fr 48px}body.fold-left.fold-right main{grid-template-columns:48px 1fr 48px}
+body.fold-left #tools>.pane,body.fold-right #activewin>ul,body.fold-right #rsearch,body.fold-left #tools .tabs>:not(.fold),body.fold-right #activewin .tabs>:not(.fold){display:none}
+body.fold-left #tools .tabs,body.fold-right #activewin .tabs{display:flex;flex:1;padding:4px;border:0}
+body.fold-left #tools .tabs .fold,body.fold-right #activewin .tabs .fold{flex:1;align-self:stretch;width:auto;height:auto;margin:0;justify-content:flex-start;padding:14px 2px}
+body.fold-left #tools .fold::after,body.fold-right #activewin .fold::after{writing-mode:vertical-rl;font-size:15px}body.fold-left #tools .fold::after{content:'Add to your hive'}body.fold-right #activewin .fold::after{content:'What is on your hive'}
+}

@@ -1,0 +1,52 @@
+function draw(){let s="",lines="",mk="",lv="";const r=held&&hover?result(held,hover):null,view=r?r.next:hive,lifted=n=>!r&&held&&held.from&&held.from.includes(n),op=k=>hi===null||k===hi?1:.25;
+ for(let n=1;n<=50;n++){const[x,y]=pos(n),h=view[n-1],k=OWN[n];
+  const o=lifted(n)?.35:n>owned?.28:op(k);s+=`<g data-n="${n}" opacity="${o}">`+(h?split(h,x,y,R-1,n):`<polygon points="${hexPts(x,y,R-2)}" class="empty"/><text x="${x}" y="${y+9}" text-anchor="middle" class="num">+</text>`)+`</g>`;
+  if(h){mk+=`<g opacity="${o}">${marks(x,y,R,h.g,h.m,h.q,h,true)}</g>`;lv+=`<g opacity="${o}">${levelTag(x,y,R,h,h.m)}</g>`}}
+ const on=r?best(matches(view),view):ACT;
+ /* each combo is drawn whole, one over the next, with the two blues last so they are never covered */
+ const blue=m=>["#3b8ed1","#4bf6e0"].includes(col(m.i));
+ on.map((m,k)=>[m,k]).sort((a,b)=>blue(a[0])-blue(b[0])).forEach(([m,k])=>{const[d,c]=border(m.cells.map(pos),col(m.i),R);lines+=`<g opacity="${r?1:m.cells.some(lifted)?.35:op(k)}">${d}${c}</g>`});
+ let top="";const ring=(n,c,dash)=>{const[x,y]=pos(n);return`<polygon points="${hexPts(x,y,R-6)}" fill="none" stroke="${c}" stroke-width="4" ${dash?'stroke-dasharray="9 6"':""} stroke-linejoin="round"/>`};
+ if(r)r.cells.forEach(n=>top+=ring(n,hive[n-1]&&!(held.from||[]).includes(n)&&hive[n-1].bee!==r.next[n-1].bee?"#d0021b":"#1b2a35",1));
+ if(sel)top+=ring(sel,"#1b2a35");
+ $("grid").innerHTML=s+`<g pointer-events="none">${lines}${top}${mk}${lv}</g>`}
+function all(){clean();ACT=best(matches(hive));OWN={};ACT.forEach((m,k)=>m.cells.forEach(c=>OWN[c]=k));
+ const bs=hive.filter(Boolean),r=bs.filter(h=>RED.includes(h.bee)).length,b=bs.filter(h=>BLUE.includes(h.bee)).length;
+ const nc=bs.length-r-b,g=bs.filter(h=>h.g).length;
+ $("stats").innerHTML=`<div class="line"><strong>${bs.length}<small> / 50 bees</small></strong><span class="gcount">${wimg(STARURL)}${g} gifted</span></div><div class="meter" role="img" aria-label="${r} red, ${b} blue, ${nc} colourless"><i style="width:${r*2}%;background:var(--red)"></i><i style="width:${b*2}%;background:var(--blue)"></i><i style="width:${nc*2}%;background:#f4f6f8"></i></div><div class="line key"><span>${wimg(FLOWER.R,"fl")}${r} red</span><span>${wimg(FLOWER.B,"fl")}${b} blue</span><span>${wimg(FLOWER.W,"fl")}${nc} colourless</span></div>`;
+ $("acount").textContent=$("dcount").textContent=ACT.length;
+ $("active").innerHTML=ACT.map((m,k)=>`<li data-k="${k}">${shape(m.i)}<div><b>${LIST[m.i].name}</b><p>${LIST[m.i].fx}</p></div></li>`).join("")||empty(comboPic(),"No combos yet","Drag one from the Combos tab onto the hive.");
+ bonuses();abilities();loadout();document.querySelectorAll("#bees [data-b],#menu [data-pick]").forEach(b=>b.classList.toggle("down",!!downAt(b.dataset.b||b.dataset.pick)));$("undo").disabled=!past.length;$("redo").disabled=!future.length;draw();hint();try{localStorage.setItem("hive",JSON.stringify(hive))}catch(e){}}
+function bonuses(){const got={};hive.forEach((h,k)=>{if(h&&h.g)(got[h.bee]=got[h.bee]||[]).push(k+1)});
+ const list=Object.keys(RARITY).filter(b=>got[b]);$("bcount").textContent=list.length;
+ $("bonuses").innerHTML=list.map(b=>`<li data-b="${b}"><svg viewBox="-30 -28 60 56">${face(b,0,0,27,true)}${marks(0,0,27,true,"")}</svg><div><b>${b}</b><p>${BONUS[b]}</p></div></li>`).join("")||empty(wimg(STARURL),"No hive bonuses yet","Add a gifted bee to the hive.")}
+/* What is on the hive right now: each mutation and beequip, with the bees that have it. */
+const slotsBy=key=>{const got={};hive.forEach((h,k)=>{if(h&&h[key])(got[h[key]]=got[h[key]]||[]).push(k+1)});return got};
+/* The numbers typed in for one bee's beequip, as one line of text. */
+const rolled=h=>Object.entries(h.ev||{}).map(([i,v])=>((ROLLS[h.q]||[])[i]||[])[1]+" "+v).concat((h.ex||[]).map(a=>a+" (waxed)")).join(", ");
+/* Every ability the hive can produce: what each bee drops, plus what its beequip grants. */
+function abilities(){const got={};
+ hive.forEach((h,k)=>{if(!h)return;const add=a=>(got[a]=got[a]||[]).push(k+1);
+  (ABIL[h.bee]||"").split("|").forEach(a=>{if(a&&(h.g||!GIFTED_ONLY.includes(a)))add(a)});
+  (ROLLS[h.q]||[]).forEach(([kind,name,range])=>{if(kind==="A"&&(range!=="wax"||(h.ex||[]).includes(name)))add(name)})});
+ const list=Object.keys(got).sort((a,b)=>got[b].length-got[a].length||a.localeCompare(b));
+ $("abcount").textContent=list.length;
+ $("abils").innerHTML=list.map(a=>`<li><span class="abicon">${abUrl(a)?`<img src="${abUrl(a)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span><div><b>${a} × ${got[a].length}</b></div></li>`).join("")||empty(wimg(abUrl("Haste")),"No abilities yet","Add bees to the hive.")}
+function loadout(){const m=slotsBy("m"),q=slotsBy("q"),total=o=>Object.values(o).reduce((a,x)=>a+x.length,0);
+ $("mcount").textContent=total(m);$("qcount").textContent=total(q);
+ $("curmuts").innerHTML=Object.keys(MUT).filter(k=>m[k]).map(k=>{const by={};m[k].forEach(n=>{const h=hive[n-1];(by[h.bee]=by[h.bee]||[]).push(h)});
+  const need=[...new Set(ACT.filter(a=>LIST[a.i].mut===k).map(a=>LIST[a.i].name))];
+  return`<li class="mutcard" style="--mc:${MUT[k][0]}"><header><svg viewBox="-9 -9 18 18">${badge(0,0,9,k)}</svg><div><b>${k}</b><small>${MUTFX[k]}</small></div><span class="n">× ${m[k].length}</span></header><div class="mutbees">${Object.entries(by).map(([b,hs])=>{const vals=hs.map(h=>h.mv).filter(Boolean).map(esc);
+   return`<span class="mb"><svg viewBox="-30 -28 60 56">${face(b,0,0,27,hs.some(h=>h.g))}</svg><b>${b}${hs.length>1?" × "+hs.length:""}</b><small>${vals.length?vals.join(", "):"No value set"}</small></span>`}).join("")}</div>${need.length?`<p class="mutfor">Needed by ${need.join(", ")}</p>`:""}</li>`}).join("")||empty(wimg(NEONURL),"No mutations yet","Add them from the Mutations tab.");
+ $("curequips").innerHTML=Object.keys(EQUIP).filter(k=>q[k]).sort().map(k=>eqCard(k,q[k])).join("")||empty(wimg(CASEURL),"No beequips yet","Add them from the Beequips tab.")}
+/* a combo's picture never changes, so each is drawn once */
+/* kept once drawn, but only if every face had loaded: one drawn too early would stay blank for good */
+const SHAPES=[];function shape(i){if(SHAPES[i])return SHAPES[i];const svg=drawShape(i);if(LIST[i].slots.every(s=>ok[s.bee]))SHAPES[i]=svg;return svg}
+function drawShape(i){const co=LIST[i],r=17,P=co.slots.map(s=>[s.c*r*1.5,-s.u*r*Math.sqrt(3)/2]),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs)-22,y0=Math.min(...ys)-22,w=Math.max(...xs)-x0+22,h=Math.max(...ys)-y0+22,[d,c]=border(P,col(i),r);
+ return`<svg viewBox="${x0} ${y0} ${w} ${h}">${co.slots.map((s,j)=>face(s.bee,...P[j],r,s.g)).join("")}${d}${c}</svg>`}
+/* The bees a combo takes, as icons with how many of each, and the mutation they need. */
+function needs(i){const n=new Map();LIST[i].slots.forEach(s=>{const k=s.bee+(s.g?"*":""),x=n.get(k);x?x.n++:n.set(k,{...s,n:1})});const m=LIST[i].mut;
+ return`<span class="needs">${[...n.values()].map(x=>{const t=`${x.n} × ${x.g?"gifted ":""}${x.bee} Bee`;return`<span class="need" role="img" aria-label="${t}" title="${t}"><svg viewBox="-30 -28 60 56">${face(x.bee,0,0,27,x.g)}${marks(0,0,27,x.g,"","",x,true)}</svg>${x.n>1?`<i>×${x.n}</i>`:""}</span>`}).join("")}${m?`<span class="need mut" title="${m} mutation"><svg viewBox="-9 -9 18 18">${badge(0,0,9,m)}</svg>${m}</span>`:""}</span>`}
+function combos(){const q=$("search").value.trim().toLowerCase();
+ $("combolist").innerHTML=LIST.map((c,i)=>[c,i]).filter(([c])=>!q||(c.name+" "+c.fx+" "+c.slots.map(s=>s.bee).join(" ")).toLowerCase().includes(q)).map(([c,i])=>
+ `<button class="combo ${held&&held.i===i?"on":""}" data-i="${i}">${shape(i)}<span><b>${c.name}</b><em>${c.fx}</em>${needs(i)}</span></button>`).join("")||`<p class="hint">No combos match.</p>`}
