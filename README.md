@@ -89,3 +89,5 @@ from). This is an unofficial fan tool, not affiliated with or endorsed by Roblox
 Fredoka and Nunito, are under the [SIL Open Font License](https://openfontlicense.org/).
 
 Maintained by GrandDom.
+
+If HiveUtils is useful to you, you can [leave a tip on Ko-fi](https://ko-fi.com/granddom).
