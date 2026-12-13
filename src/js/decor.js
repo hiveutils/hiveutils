@@ -50,7 +50,7 @@ addEventListener("pointerup",e=>{const d=stCancel();if(!d||!d.ghost)return;stDro
  const under=document.elementFromPoint(e.clientX,e.clientY);if(!under||under.closest("#tools,#activewin,header,#dock"))return;
  if(decor.st.length>=50)return toast("A hive holds 50 stickers at most");
  const s={k:d.k,x:-46,y:64};decor.st.push(s);stSel=null;drawDecor();/* the view widens for the first sticker, so measure after drawing */
- const p=boardPoint(e);[s.x,s.y]=clampSt(p.x,p.y);saveDecor()});
+ const p=boardPoint(e);Object.assign(s,stHeld(p.x,p.y));stSettle(decor.st.length-1)});
 $("tab-decor").onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const d=b.dataset;
  if(d.stk&&stDropped){stDropped=false;return}
  if(d.skin!==undefined){decor.skin=d.skin;return saveDecor()}
@@ -58,13 +58,16 @@ $("tab-decor").onclick=e=>{const b=e.target.closest("button");if(!b)return;e.sto
  if(b.id==="stkclear"){if(b.textContent!=="Sure?"){b.textContent="Sure?";return}b.textContent="Remove all";decor.st=[];stSel=null;saveDecor()}};
 $("stksearch").oninput=()=>{decorList();$("stks").scrollTop=0};
 /* drag to move; a tap shows the remove button */
+const stHeld=(x,y)=>({x:Math.round(Math.min(Math.max(x,-70),468)),y:Math.round(Math.min(Math.max(y,45),839))});
+function stSettle(i){const s=decor.st[i],{x,y}=s;[s.x,s.y]=clampSt(x,y);saveDecor();const g=$("decor").children[i];
+ if(g&&(x!==s.x||y!==s.y)&&!matchMedia("(prefers-reduced-motion:reduce)").matches)g.animate([{transform:`translate(${x-s.x}px,${y-s.y}px)`},{transform:"translate(0px,0px)"}],{duration:220,easing:"ease-out"})}
 const boardPoint=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform($("board").getScreenCTM().inverse());
 $("decor").addEventListener("pointerdown",e=>{const g=e.target.closest(".stk");if(!g||e.button!==0)return;e.preventDefault();e.stopPropagation();const i=+g.dataset.s;
  if(e.target.closest(".stkx")){decor.st.splice(i,1);stSel=null;return saveDecor()}
  const p=boardPoint(e),s=decor.st[i];stDrag={i,dx:s.x-p.x,dy:s.y-p.y,x:e.clientX,y:e.clientY,moved:false};try{$("board").setPointerCapture(e.pointerId)}catch(err){}});
 $("board").addEventListener("pointermove",e=>{const d=stDrag;if(!d)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;if(!d.moved)stHush();d.moved=true;stSel=null;
- const p=boardPoint(e),[x,y]=clampSt(p.x+d.dx,p.y+d.dy);Object.assign(decor.st[d.i],{x,y});drawDecor()});
-const stDrop=()=>{const d=stDrag;if(!d)return;stDrag=null;stWake();if(!d.moved)stSel=stSel===d.i?null:d.i;saveDecor()};
+ const p=boardPoint(e);Object.assign(decor.st[d.i],stHeld(p.x+d.dx,p.y+d.dy));drawDecor()});
+const stDrop=()=>{const d=stDrag;if(!d)return;stDrag=null;stWake();if(!d.moved){stSel=stSel===d.i?null:d.i;return saveDecor()}stSettle(d.i)};
 $("board").addEventListener("pointerup",stDrop);$("board").addEventListener("pointercancel",stDrop);
 $("decor").addEventListener("contextmenu",e=>{const g=e.target.closest(".stk");if(!g)return;e.preventDefault();e.stopPropagation();decor.st.splice(+g.dataset.s,1);stSel=null;saveDecor()});
 addEventListener("pointerdown",e=>{if(stSel!==null&&!e.target.closest("#decor")){stSel=null;drawDecor()}});
