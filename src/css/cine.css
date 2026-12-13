@@ -3,42 +3,44 @@
 #cine.awake{cursor:auto}
 #cine>.xbtn{position:fixed;right:12px;top:12px;width:38px;height:38px;background:#d93a22;border-color:#8f2014;color:#fff;opacity:0;transition:opacity .3s}
 #cine.awake>.xbtn,#cine>.xbtn:focus-visible{opacity:1}
-#cinestage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;display:grid;grid-template-columns:420px 1fr 620px;grid-template-rows:104px minmax(0,1fr);gap:24px;padding:30px 36px;box-sizing:border-box;color:#fff}
-#cinestage.four{grid-template-columns:300px 390px minmax(0,1fr) 400px;gap:18px}
-/* the title, and the counts */
-#cinestage>header{grid-column:1/-1;display:flex;align-items:center;gap:20px}
-#cinestage>header>img{width:92px;height:92px}
-#cinestage h2{margin:0;font:600 60px/1 Fredoka,Nunito,"Segoe UI",sans-serif;letter-spacing:.5px}
-#cinestage h2 small{display:block;margin-top:6px;font:800 19px Nunito,"Segoe UI",sans-serif;color:#ffc21a;letter-spacing:0}
-#cinestage>header p{margin:0 0 0 auto;display:flex;gap:12px}
-#cinestage>header p span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:112px;height:94px;border-radius:16px;background:#121c27;border-bottom:7px solid var(--c);font-size:15px;font-weight:800;color:#c3cfda;text-transform:uppercase;letter-spacing:1px}
-#cinestage>header p b{font:600 40px/1.05 Fredoka,Nunito,"Segoe UI",sans-serif;color:var(--c);letter-spacing:0}
-/* panels are only as tall as what's in them, and sit level with the middle of the hive */
-#cinestage>section{display:flex;flex-direction:column;align-self:center;max-height:100%;min-height:0;box-sizing:border-box;background:#121c27f2;border:2px solid #34485c;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px #0007}
-#cinestage h3{display:flex;align-items:center;justify-content:space-between;margin:0;padding:14px 20px 12px;border-bottom:4px solid #ffc21a;font:600 28px/1 Fredoka,Nunito,"Segoe UI",sans-serif}
-#cinestage h3 i{font-style:normal;font-size:20px;min-width:38px;padding:5px 8px;border-radius:10px;background:#ffc21a;color:#121c27;text-align:center}
-#cinestage section>div{flex:0 1 auto;min-height:0;overflow:hidden;margin:14px}
+#cinestage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;display:grid;grid-template-columns:400px minmax(0,1fr) 720px;grid-template-rows:minmax(0,1fr);gap:24px;padding:28px;box-sizing:border-box;color:var(--ink)}
+/* three columns, all starting and ending on the same lines */
+.cleft{display:flex;flex-direction:column;gap:18px;min-height:0}
+#cinestage section{display:flex;flex-direction:column;min-height:0;box-sizing:border-box;background:#fff;border:4px solid #16222c;border-radius:22px;overflow:hidden}
+.cleft>section{flex:1}.cleft>section.ccombos:not(:only-child){flex:0 1 auto;max-height:58%}
+/* light panels with dark writing, so it survives a video being compressed */
+#cinestage h3{display:flex;align-items:center;justify-content:space-between;margin:0;padding:14px 20px;background:#ffc21a;border-bottom:4px solid #16222c;font:600 30px/1 Fredoka,Nunito,"Segoe UI",sans-serif}
+#cinestage h3 i{font-style:normal;font-size:22px;min-width:40px;padding:5px 8px;border-radius:10px;background:#16222c;color:#fff;text-align:center}
+#cinestage section>div{flex:1 1 auto;min-height:0;overflow:hidden;margin:12px}
+.cleft>section.ccombos:not(:only-child)>div{flex:0 1 auto}
 #cinestage ul{list-style:none;margin:0;padding:0;display:block;column-gap:10px}
-#cinestage section li{break-inside:avoid;margin:0 0 10px;background:#1d2b3a;border-radius:14px;overflow:hidden;min-width:0}
+#cinestage section li{break-inside:avoid;margin:0 0 10px;background:#fff;border:2px solid #7c8b9a;border-radius:14px;overflow:hidden;min-width:0}
 #cinestage section li:last-child{margin-bottom:0}
-#cinestage section li.none{padding:34px 20px;text-align:center;font-size:20px;color:#93a4b5;background:none}
-.ccombos li{display:flex;align-items:center;gap:14px;padding:14px;border-left:8px solid var(--k)}
-.ccombos li svg{width:78px;height:78px;flex:none}
-.ccombos li p{margin:0;min-width:0}.ccombos li b{display:block;font:600 22px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif}.ccombos li span{display:block;margin-top:3px;font-size:16px;line-height:1.3;color:#aebdcc}
-/* the hive stands on the background by itself */
-#cinestage>section.chive{align-self:stretch;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
-.chive svg{width:100%;height:100%;min-height:0;filter:drop-shadow(0 16px 22px #000b)}
-.cams li{padding-bottom:7px}
-.cams li header{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:4px;background:#263a4f}
-.cams li header img{width:46px;height:46px;flex:none}.cams li header b{font:600 19px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif;min-width:0}
-.cams li p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:3px 12px;font-size:16px;font-weight:600;color:#c9d5e0}.cams li p em{font-style:normal;font-weight:800;color:#ffd04d;white-space:nowrap}
-.ceq li header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#263a4f}
+#cinestage section li.none{padding:34px 20px;text-align:center;font-size:20px;border:0}
+#cinestage .ccombos li{display:flex;align-items:center;gap:14px;padding:10px 12px;border-left:10px solid var(--k)}
+.ccombos li svg{width:74px;height:74px;flex:none}
+.ccombos li p{margin:0;min-width:0}.ccombos li b{display:block;font:600 23px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif}.ccombos li span{display:block;margin-top:2px;font-size:17px;line-height:1.3;font-weight:700}
+.ccombos ul.brief li span{display:none}.ccombos ul.brief li svg{width:64px;height:64px}
+/* the hive stands on the background by itself, as tall as the panels */
+#cinestage section.chive{background:none;border:0;border-radius:0;overflow:visible}
+#cinestage .chive svg{width:100%;height:100%;min-height:0;filter:drop-shadow(0 16px 22px #000b)}
+#cinestage .cams ul{display:flex;gap:10px;align-items:stretch}
+#cinestage .cams li{flex:1;display:flex;flex-direction:column;gap:10px;margin:0;background:none;border:0;border-radius:0;overflow:visible}
+#cinestage .cams li.none{display:block}
+.am{flex:1 0 auto;background:#fff;border:2px solid #7c8b9a;border-radius:14px;overflow:hidden;padding-bottom:4px}
+.am header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#2f4152;color:#fff}
+.am header img{width:46px;height:46px;flex:none}.am header b{font:600 21px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif;min-width:0}
+/* every other line is shaded, so a stat is easy to follow across to its number */
+.am p{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0;padding:4px 12px;font-size:18px;line-height:1.3;font-weight:700}
+.am p:nth-of-type(even){background:#e4eaf0}
+.am p em{font-style:normal;font-weight:900;font-size:20px;white-space:nowrap}
+.ceq li header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#e4eaf0}
 .ceq .eqicon{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;background:none;border:0}.ceq .eqicon img{width:100%;height:100%;object-fit:contain}
-.ceq li header b{font:600 17px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif;min-width:0}
-.ceq .on{display:flex;flex-wrap:wrap;gap:3px;padding:7px 10px}.ceq .face{width:30px;height:28px}
-.ceq li p{margin:0;padding:0 10px 9px;font-size:14px;line-height:1.4;font-weight:600;color:#c9d5e0}
-.ceq ul.brief li:not(.rolled) p{display:none}
+.ceq li header b{font:600 19px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif;min-width:0}
+.ceq .on{display:flex;flex-wrap:wrap;gap:3px;padding:6px 10px}.ceq .face{width:30px;height:28px}
+#cinestage .ceq li p{margin:0;padding:0 10px 9px;font-size:15px;line-height:1.4;font-weight:700}
+#cinestage .ceq ul.brief li:not(.rolled) p{display:none}
 .ceq ul.brief li header{flex-direction:column;gap:3px;text-align:center}.ceq ul.brief header b{align-self:stretch}
 .ceq ul.brief .on{justify-content:center}
-/* four panels side by side line up along the top */
-#cinestage.four>section:not(.chive){align-self:start}
+/* with no amulets on, the other two sit in the middle instead of leaving an empty panel */
+#cinestage.noam{grid-template-columns:560px 520px;justify-content:center}

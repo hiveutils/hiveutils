@@ -1,37 +1,47 @@
 /* Cinematic view: the hive, its combos, beequips and every amulet stat on one 16:9 screen, for videos, streams
    and screenshots. Nothing scrolls: a list too long for its column is shrunk until all of it shows.
    It is laid out at 1600 by 900 and scaled to the window, so a recording always looks the same. */
-function cineFit(){const d=$("cine");if(!d.open)return;$("cinestage").style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1600,innerHeight/900)})`}
+let cineScale=1;
+function cineFit(){const d=$("cine");if(!d.open)return;cineScale=Math.min(innerWidth/1600,innerHeight/900);$("cinestage").style.transform=`translate(-50%,-50%) scale(${cineScale})`}
 /* only what this bee's beequip really has: a waxed stat is left out unless it was actually waxed on */
 function cineStats(h){const got=(ROLLS[h.q]||[]).map(([kind,name,range],i)=>{const v=(h.ev||{})[i],wax=range==="wax";
   if(kind==="A")return wax&&!(h.ex||[]).includes(name)?"":`+Ability: ${name}`;
   if(wax&&!v)return"";return`${kind==="H"?"Hive: ":""}${v?esc(v):range} ${name}`}).filter(Boolean);
  return got.length?`<p>${got.join(" · ")}</p>`:""}
-function cineDraw(){const bees=hive.filter(Boolean),count=list=>bees.filter(b=>list.includes(b.bee)).length,red=count(RED),blue=count(BLUE),worn=amWorn();
+function cineDraw(){const bees=hive.filter(Boolean),worn=amWorn();
  /* bees wearing the same beequip with the same numbers share a card */
  const wear=new Map();bees.filter(h=>h.q).forEach(h=>{const key=h.q+"|"+rolled(h),x=wear.get(key)||wear.set(key,{h,on:[]}).get(key);x.on.push(h)});
  const equips=[...wear.values()].sort((a,b)=>a.h.q.localeCompare(b.h.q)),worns=bees.filter(h=>h.q).length;
- $("cinestage").classList.toggle("four",!!equips.length);
- const stat=(v,l,c)=>`<span style="--c:${c}"><b>${v}</b>${l}</span>`;
  const panel=(cls,title,count,items,none)=>`<section class="${cls}"><h3>${title}<i>${count}</i></h3><div><ul>${items||`<li class="none">${none}</li>`}</ul></div></section>`;
- $("cinestage").innerHTML=`<header><img src="${document.querySelector(".brand img").src}" alt=""><h2>My Hive<small>Made with hiveutils.github.io</small></h2><p>${stat(`${bees.length}/${owned}`,"Bees","#fff")}${stat(bees.filter(b=>b.g).length,"Gifted","#ffc21a")}${stat(red,"Red","#f0604a")}${stat(blue,"Blue","#4ea3ee")}${stat(bees.length-red-blue,"Colourless","#b9c4ce")}</p></header>
- ${panel("ccombos","Combos",ACT.length,ACT.map(m=>`<li style="--k:${hue(m.i)}">${shape(m.i)}<p><b>${LIST[m.i].name}</b><span>${LIST[m.i].fx}</span></p></li>`).join(""),"No combos yet")}
+ const amCard=k=>`<div class="am"><header><img src="${amPic(k)}" alt=""><b>${AMU[k].name}</b></header>${amRolls(k,amPicks[k]).map(([id,v])=>`<p><span>${AMSTATS[id][0]}</span><em>${amVal(id,v)||"Passive"}</em></p>`).join("")||"<p><span>No stats picked</span></p>"}</div>`;
+ $("cinestage").innerHTML=`<div class="cleft">${panel("ccombos","Combos",ACT.length,ACT.map(m=>`<li style="--k:${hue(m.i)}">${shape(m.i)}<p><b>${LIST[m.i].name}</b><span>${LIST[m.i].fx}</span></p></li>`).join(""),"No combos yet")}
+ ${equips.length?panel("ceq","Beequips",worns,equips.map(({h,on})=>`<li class="${rolled(h)?"rolled":""}"><header>${eqIcon(h.q)}<b>${h.q}${on.length>1?" × "+on.length:""}</b></header><span class="on">${[...new Set(on.map(x=>x.bee))].map(miniBee).join("")}</span>${cineStats(h)}</li>`).join("")):""}</div>
  <section class="chive" data-copy></section>
- ${equips.length?panel("ceq","Beequips",worns,equips.map(({h,on})=>`<li class="${rolled(h)?"rolled":""}"><header>${eqIcon(h.q)}<b>${h.q}${on.length>1?" × "+on.length:""}</b></header><span class="on">${[...new Set(on.map(x=>x.bee))].map(miniBee).join("")}</span>${cineStats(h)}</li>`).join("")):""}
- ${panel("cams","Amulets",worn.length,worn.map(k=>`<li><header><img src="${amPic(k)}" alt=""><b>${AMU[k].name}</b></header>${amRolls(k,amPicks[k]).map(([id,v])=>`<p><span>${AMSTATS[id][0]}</span><em>${amVal(id,v)||"Passive"}</em></p>`).join("")||"<p><span>No stats picked</span></p>"}</li>`).join(""),"No amulets equipped")}`;
+ ${worn.length?panel("cams","Amulets",worn.length,worn.map(k=>`<li>${amCard(k)}</li>`).join("")):""}`;
+ $("cinestage").classList.toggle("noam",!worn.length);
  $("cinestage").querySelector(".chive").append(boardCopy())}
-/* A long list is shrunk until all of it shows, since a video can't scroll. */
-function cineZoom(d){const list=d.firstElementChild,fits=z=>{list.style.zoom=z;return list.getBoundingClientRect().height<=d.getBoundingClientRect().height+1&&[...list.querySelectorAll("header b")].every(b=>b.scrollWidth<=b.clientWidth+1)};
- if(fits(1))return 1;let lo=.15,hi=1;for(let k=0;k<8;k++){const mid=(lo+hi)/2;fits(mid)?lo=mid:hi=mid}fits(lo);return lo}
-/* each list is packed into however many columns leave it largest */
+/* Each list is scaled to its panel: shrunk until all of it shows, since a video can't scroll, or grown if there's room. */
+function cineZoom(d,most=1){const list=d.firstElementChild,fits=z=>{list.style.zoom=z;return list.getBoundingClientRect().height<=d.getBoundingClientRect().height+1&&[...list.querySelectorAll("header b,p")].every(e=>e.scrollWidth<=e.clientWidth+1)};
+ if(fits(most))return most;let lo=.15,hi=most;for(let k=0;k<8;k++){const mid=(lo+hi)/2;fits(mid)?lo=mid:hi=mid}fits(lo);return lo}
+/* packed into however many columns leave it largest */
 function cinePack(d,most){const list=d.firstElementChild;let best=[0,1];
  for(let n=1;n<=Math.min(most,list.children.length);n++){list.style.columnCount=n;const z=cineZoom(d);if(z>best[0]+.01)best=[z,n]}
  list.style.columnCount=best[1];return cineZoom(d)}
 function cineShrink(){const at=c=>$("cinestage").querySelector(`.${c}>div`);
- cinePack(at("ccombos"),2);cinePack(at("cams"),3);
- const d=at("ceq");if(!d)return;const list=d.firstElementChild;list.classList.remove("brief");
- /* too many to read: the standard ranges go, and the numbers typed in stay */
- if(cinePack(d,5)<.66){list.classList.add("brief");cinePack(d,5)}}
+ /* a lot of combos go side by side, and past that they keep their picture and name only */
+ const c=at("ccombos"),combos=c.firstElementChild;combos.classList.remove("brief");combos.style.columnCount=1;
+ if(cineZoom(c,1.25)<.9&&cinePack(c,2)<.8){combos.classList.add("brief");cinePack(c,3)}
+ const d=at("ceq");if(d){const list=d.firstElementChild;list.classList.remove("brief");
+  /* too many to read: the standard ranges go, and the numbers typed in stay */
+  if(cinePack(d,4)<.7){list.classList.add("brief");cinePack(d,4)}}
+ const am=at("cams");if(!am)return;const list=am.firstElementChild,cards=[...list.querySelectorAll(".am")];if(!cards.length)return;
+ /* the amulets are dealt into columns of about the same length, two or three, whichever leaves the text larger */
+ const deal=n=>{const cols=Array.from({length:n},()=>document.createElement("li")),long=Array(n).fill(0);
+  cards.forEach(c=>{const i=long.indexOf(Math.min(...long));cols[i].append(c);long[i]+=c.children.length+1.5});list.replaceChildren(...cols);list.style.height="";return cineZoom(am,1.3)};
+ const two=deal(Math.min(2,cards.length));let z=two;
+ if(cards.length>4){z=deal(3);if(z<two+.05)z=deal(2)}
+ /* then the columns are drawn down to the foot of the panel */
+ list.style.height=am.getBoundingClientRect().height/z/cineScale+"px"}
 let cineIdle;
 function cineWake(){const d=$("cine");d.classList.add("awake");clearTimeout(cineIdle);cineIdle=setTimeout(()=>d.classList.remove("awake"),2200)}
 function showCine(){drop();panels();draw();$("share").close();
