@@ -1,0 +1,27 @@
+/* the cinematic view */
+#cine{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;cursor:none;background:#16222c center/cover;background-image:url(background.jpg?v=2)!important;box-shadow:inset 0 0 0 200vmax #0d162066}
+#cine.awake{cursor:auto}
+#cine>.xbtn{position:fixed;right:12px;top:12px;width:38px;height:38px;background:#d93a22;border-color:#8f2014;color:#fff;opacity:0;transition:opacity .3s}
+#cine.awake>.xbtn,#cine>.xbtn:focus-visible{opacity:1}
+#cinestage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;display:grid;grid-template-columns:520px 1fr 520px;grid-template-rows:96px minmax(0,1fr);gap:18px;padding:24px;box-sizing:border-box;color:var(--ink)}
+#cinestage>header{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 22px;background:#ffc21a;border:4px solid var(--ink);border-radius:18px}
+#cinestage>header>img{width:62px;height:62px}
+#cinestage h2{margin:0;font:600 38px/1.05 Fredoka,Nunito,"Segoe UI",sans-serif}#cinestage h2 small{display:block;font:800 16px Nunito,"Segoe UI",sans-serif}
+#cinestage>header p{margin:0 0 0 auto;display:flex;gap:10px}
+#cinestage>header p span{display:flex;flex-direction:column;align-items:center;min-width:84px;padding:5px 12px;border-radius:12px;background:var(--c);border:3px solid var(--ink);color:#fff;font-size:13px;font-weight:700}
+#cinestage>header p b{font:600 27px/1.1 Fredoka,Nunito,"Segoe UI",sans-serif}
+#cinestage>section{display:flex;flex-direction:column;min-height:0;background:#e9edf1;border:4px solid var(--ink);border-radius:18px;overflow:hidden}
+#cinestage h3{display:flex;justify-content:space-between;margin:0;padding:8px 18px 10px;background:#2f4152;color:#fff;font:600 24px Fredoka,Nunito,"Segoe UI",sans-serif}#cinestage h3 i{font-style:normal}
+#cinestage section>div{flex:1;min-height:0;overflow:hidden;padding:0;margin:10px}
+#cinestage ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#cinestage ul.two{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+#cinestage li.none{padding:30px;text-align:center;font-size:20px;background:none;border:0}
+.ccombos li{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#fff;border:2px solid #8a96a3;border-radius:10px;box-shadow:inset 0 6px 0 var(--k);padding-top:12px}
+.ccombos li svg{width:62px;height:62px;flex:none}
+.ccombos li p{margin:0;min-width:0}.ccombos li b{display:block;font:600 18px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif}.ccombos li span{display:block;font-size:14px;line-height:1.25;color:var(--soft)}
+#cinestage>.chive{padding:10px;background:#f5bb33}
+.chive svg{width:100%;height:100%;min-height:0}
+.cams li{background:#fff;border:2px solid #8a96a3;border-radius:10px;overflow:hidden;padding-bottom:4px}
+.cams li header{display:flex;align-items:center;gap:8px;padding:5px 9px;background:#fdf2c9;border-bottom:2px solid #c48800}
+.cams li header img{width:34px;height:34px}.cams li header b{font:600 16px/1.1 Fredoka,Nunito,"Segoe UI",sans-serif}
+.cams li p{display:flex;justify-content:space-between;gap:8px;margin:0;padding:2px 10px;font-size:14px}.cams li p em{font-style:normal;font-weight:800;white-space:nowrap}

@@ -34,22 +34,35 @@ $("copy").onclick=()=>copy(encode(),"Code copied");
 $("copylink").onclick=()=>copy(link(),"Link copied",$("linkbox"));
 /* A picture can't load anything from elsewhere while it is drawn, so every icon is embedded first. */
 const asData=url=>fetch(url,{referrerPolicy:"no-referrer"}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)}));
-async function picture(){const board=$("board"),svg=board.cloneNode(true),vb=board.viewBox.baseVal,NS="http://www.w3.org/2000/svg",make=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
- svg.removeAttribute("id");svg.querySelectorAll(".stkx,.fx").forEach(e=>e.remove());svg.setAttribute("xmlns",NS);svg.setAttribute("width",vb.width*3);svg.setAttribute("height",vb.height*3);svg.setAttribute("font-family","Fredoka,Nunito,Segoe UI,sans-serif");
- const live=board.querySelectorAll(".empty,.num");svg.querySelectorAll(".empty,.num").forEach((el,i)=>{const c=getComputedStyle(live[i]);for(const p of["fill","stroke","stroke-width","font-size","font-weight"])el.setAttribute(p,c.getPropertyValue(p))});
- const defs=make("defs",{});document.querySelectorAll("filter[id^=t-],clipPath[id^=c-]").forEach(f=>defs.appendChild(f.cloneNode(true)));svg.prepend(defs);
- const cache={};await Promise.all([...svg.querySelectorAll("image")].map(async el=>{const url=el.getAttribute("href");
-  try{el.setAttribute("href",await(cache[url]=cache[url]||asData(url)))}
-  catch(e){const w=+el.getAttribute("width"),t=make("text",{x:+el.getAttribute("x")+w/2,y:+el.getAttribute("y")+w*.68,"text-anchor":"middle","font-size":w*.45,"font-weight":800,fill:"#1b2a35"});t.textContent=el.dataset.q?initials(el.dataset.q):"";el.replaceWith(t)}}));
- const load=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+const SVGNS="http://www.w3.org/2000/svg";
+/* the colour filters and clips the bee faces refer to */
+function faceDefs(){const defs=document.createElementNS(SVGNS,"defs");document.querySelectorAll("filter[id^=t-],clipPath[id^=c-]").forEach(f=>{if(!f.closest("[data-copy]"))defs.appendChild(f.cloneNode(true))});return defs}
+/* a copy of the board that looks right away from the page's styles */
+function boardCopy(){const board=$("board"),svg=board.cloneNode(true),live=board.querySelectorAll(".empty,.num");svg.removeAttribute("id");svg.querySelectorAll(".stkx,.fx").forEach(e=>e.remove());
+ svg.querySelectorAll(".empty,.num").forEach((el,i)=>{const c=getComputedStyle(live[i]);for(const p of["fill","stroke","stroke-width","font-size","font-weight"])el.setAttribute(p,c.getPropertyValue(p))});return svg}
+/* an SVG as a picture for the canvas, with everything it shows embedded */
+const artCache={};
+async function svgImage(svg,width,height){svg.setAttribute("xmlns",SVGNS);svg.setAttribute("width",width);svg.setAttribute("height",height);svg.setAttribute("font-family","Fredoka,Nunito,Segoe UI,sans-serif");svg.prepend(faceDefs());
+ await Promise.all([...svg.querySelectorAll("image")].map(async el=>{const url=el.getAttribute("href");
+  try{el.setAttribute("href",await(artCache[url]=artCache[url]||asData(url)))}
+  catch(e){delete artCache[url];const w=+el.getAttribute("width"),t=document.createElementNS(SVGNS,"text");Object.entries({x:+el.getAttribute("x")+w/2,y:+el.getAttribute("y")+w*.68,"text-anchor":"middle","font-size":w*.45,"font-weight":800,fill:"#1b2a35"}).forEach(([k,v])=>t.setAttribute(k,v));t.textContent=el.dataset.q?initials(el.dataset.q):"";el.replaceWith(t)}}));
  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));
- const art=await load(url),logo=await load(document.querySelector(".brand img").src),ams=await Promise.all(amWorn().map(k=>load(amPic(k))));URL.revokeObjectURL(url);
+ try{return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url})}finally{URL.revokeObjectURL(url)}}
+const markupSvg=html=>{const d=document.createElement("div");d.innerHTML=html;return d.firstElementChild};
+const loadImage=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+/* each kind of bee on the hive, the most common first */
+const beeKinds=()=>Object.entries(hive.filter(Boolean).reduce((o,b)=>{const x=o[b.bee]||(o[b.bee]={n:0,g:false});x.n++;x.g=x.g||b.g;return o},{})).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]));
+async function picture(){const vb=$("board").viewBox.baseVal;
+ const art=await svgImage(boardCopy(),vb.width*3,vb.height*3),logo=await loadImage(document.querySelector(".brand img").src),ams=await Promise.all(amWorn().map(k=>loadImage(amPic(k))));
+ const combos=new Map(),bees=new Map();
+ for(const m of ACT)if(!combos.has(m.i)){const s=markupSvg(shape(m.i)),[,,w,h]=s.getAttribute("viewBox").split(" ").map(Number);combos.set(m.i,await svgImage(s,w*2,h*2))}
+ for(const[name,k]of beeKinds())bees.set(name,await svgImage(markupSvg(`<svg viewBox="-30 -28 60 56">${face(name,0,0,27,k.g)}</svg>`),120,112));
  await Promise.all(["600 30px Fredoka","700 15px Nunito"].map(f=>document.fonts.load(f)));
- return drawCard(art,logo,ams,vb.width/vb.height)}
+ return drawCard(art,logo,ams,vb.width/vb.height,{combos,bees})}
 /* The saved picture is a card: a title bar with the totals, the hive, and beside it the combos and amulets on it. */
-function drawCard(art,logo,ams,ratio){const bees=hive.filter(Boolean),PAD=16,HEAD=92,FOOT=40,HW=430,HH=HW/ratio,SIDE=330,ROW=52,
- combos=ACT.map(m=>m.i),amH=ams.length?44+Math.ceil(ams.length/4)*74:0,kinds=Object.entries(bees.reduce((o,b)=>(o[b.bee]=(o[b.bee]||0)+1,o),{})).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),
- beeH=kinds.length?44+Math.ceil(kinds.length/2)*26:0,side=44+Math.max(combos.length,1)*ROW+(beeH?beeH+PAD:0)+(amH?amH+PAD:0),
+function drawCard(art,logo,ams,ratio,icons){const bees=hive.filter(Boolean),PAD=16,HEAD=92,FOOT=40,HW=430,HH=HW/ratio,SIDE=340,ROW=58,
+ combos=ACT.map(m=>m.i),amH=ams.length?44+Math.ceil(ams.length/4)*74:0,kinds=beeKinds(),
+ beeH=kinds.length?48+Math.ceil(kinds.length/5)*56:0,side=44+Math.max(combos.length,1)*ROW+(beeH?beeH+PAD:0)+(amH?amH+PAD:0),
  body=Math.max(HH+20,side),W=PAD*3+HW+20+SIDE,H=HEAD+PAD+body+PAD+FOOT,cv=document.createElement("canvas"),g=cv.getContext("2d");
  cv.width=W*2;cv.height=H*2;g.scale(2,2);
  const box=(x,y,w,h,r,fill,line,thick=3)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();if(line){g.lineWidth=thick;g.strokeStyle=line;g.stroke()}};
@@ -70,11 +83,13 @@ function drawCard(art,logo,ams,ratio){const bees=hive.filter(Boolean),PAD=16,HEA
  const sx=PAD*2+HW+20,heading=(t,y,h,fill,n)=>{box(sx,y,SIDE,h,12,"#e9edf1","#1b2a35");box(sx,y,SIDE,34,[12,12,0,0],fill,"#1b2a35");text(t,sx+12,y+18,16,true,"#fff");if(n!==undefined)text(String(n),sx+SIDE-12,y+18,16,true,"#fff","right")};
  const comboH=body-(amH?amH+PAD:0)-(beeH?beeH+PAD:0);heading("Combos",top,comboH,"#2f4152",combos.length);
  if(!combos.length)text("No combos yet",sx+SIDE/2,top+66,14,false,"#4a5864","center");
- combos.forEach((i,k)=>{const y=top+42+k*ROW,c=LIST[i];box(sx+8,y,SIDE-16,ROW-7,8,"#fff","#9da5ae",2);box(sx+8,y,9,ROW-7,[8,0,0,8],hue(i));
-  text(c.name,sx+26,y+15,15,true,"#1b2a35","left",SIDE-44);text(c.fx,sx+26,y+33,11.5,false,"#4a5864","left",SIDE-44)});
+ /* a picture fitted inside a space, keeping its shape */
+ const fit=(img,x,y,w,h)=>{const s=Math.min(w/img.width,h/img.height);g.drawImage(img,x+(w-img.width*s)/2,y+(h-img.height*s)/2,img.width*s,img.height*s)};
+ combos.forEach((i,k)=>{const y=top+42+k*ROW,c=LIST[i];box(sx+8,y,SIDE-16,ROW-6,8,"#fff","#9da5ae",2);box(sx+8,y,8,ROW-6,[8,0,0,8],hue(i));
+  fit(icons.combos.get(i),sx+20,y+4,54,ROW-14);text(c.name,sx+84,y+17,15,true,"#1b2a35","left",SIDE-102);text(c.fx,sx+84,y+36,11.5,false,"#4a5864","left",SIDE-102)});
  if(beeH){const y=top+comboH+PAD;heading("Bees",y,beeH,"#2f4152",kinds.length);
-  kinds.forEach(([name,n],k)=>{const bx=sx+8+(k%2)*(SIDE-12)/2,by=y+40+Math.floor(k/2)*26,w=(SIDE-20)/2;box(bx,by,w,22,6,"#fff","#9da5ae",2);
-   text(name,bx+8,by+12,12.5,false,"#1b2a35","left",w-42);text("×"+n,bx+w-7,by+12,13,true,"#1b2a35","right")})}
+  const cell=(SIDE-16)/5;kinds.forEach(([name,x],k)=>{const bx=sx+8+(k%5)*cell,by=y+40+Math.floor(k/5)*56;fit(icons.bees.get(name),bx+(cell-48)/2,by,48,45);
+   g.font=font(12,true);const w=g.measureText("×"+x.n).width+10;box(bx+cell-w-3,by+33,w,17,8,"#1b2a35","#fff",1.5);text("×"+x.n,bx+cell-3-w/2,by+42,12,true,"#fff","center")})}
  if(amH){const y=top+comboH+PAD+(beeH?beeH+PAD:0);heading("Amulets",y,amH,"#2f4152",ams.length);
   ams.forEach((pic,k)=>{const cx=sx+14+(k%4)*78,cy=y+44+Math.floor(k/4)*74;box(cx,cy,68,66,10,"#fff","#9da5ae",2);g.drawImage(pic,cx+8,cy+7,52,52)})}
  box(0,H-FOOT,W,FOOT,0,"#1b2a35");text("hiveutils.github.io",W/2,H-FOOT/2+1,19,true,"#fff","center");
@@ -109,7 +124,7 @@ $("askno").onclick=()=>$("ask").close();$("askyes").onclick=()=>{$("ask").close(
 $("clear").onclick=()=>{drop();if(!hive.some(Boolean))return toast("The hive is already empty");const n=hive.filter(Boolean).length;
  ask("Clear the hive?",`This removes ${n===1?"your 1 bee":`all ${n} bees`}. Undo brings them back.`,"Clear hive",()=>{snap();hive=Array(50).fill(null);panels();all();toast("Cleared. Undo brings it back")})};
 $("undo").onclick=()=>step(past,future);$("redo").onclick=()=>step(future,past);
-addEventListener("keydown",e=>{const k=e.key.toLowerCase();if($("share").open||$("hives").open||$("amdlg").open||$("preview").open||$("tour").open||$("ask").open||$("home").open||$("library").open||(e.target.matches("input,select,textarea")&&k!=="escape"))return;
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if($("share").open||$("hives").open||$("amdlg").open||$("preview").open||$("tour").open||$("ask").open||$("cine").open||$("scan").open||$("home").open||(e.target.matches("input,select,textarea")&&k!=="escape"))return;
  if(k==="escape"){sheet();drop();panels();draw()}
  if((k==="delete"||k==="backspace")&&sel&&hive[sel-1]){e.preventDefault();remove([sel])}
  if((e.ctrlKey||e.metaKey)&&(k==="z"||k==="y")){e.preventDefault();$(k==="y"||e.shiftKey?"redo":"undo").click()}});
