@@ -58,48 +58,41 @@ async function picture(){const vb=$("board").viewBox.baseVal;
  for(const m of ACT)if(!combos.has(m.i)){const s=markupSvg(shape(m.i)),[,,w,h]=s.getAttribute("viewBox").split(" ").map(Number);combos.set(m.i,await svgImage(s,w*2,h*2))}
  for(const[name,k]of beeKinds())bees.set(name,await svgImage(markupSvg(`<svg viewBox="-30 -28 60 56">${face(name,0,0,27,k.g)}</svg>`),120,112));
  await Promise.all(["600 30px Fredoka","700 15px Nunito"].map(f=>document.fonts.load(f)));
- return drawCard(art,logo,ams,vb.width/vb.height,{combos,bees})}
-/* The saved picture is a card: a title bar with the totals, the hive, and beside it the combos and amulets on it. */
-function drawCard(art,logo,ams,ratio,icons){const bees=hive.filter(Boolean),PAD=16,HEAD=92,FOOT=40,HW=430,HH=HW/ratio,SIDE=340,ROW=58,
- combos=ACT.map(m=>m.i),amH=ams.length?44+Math.ceil(ams.length/4)*74:0,kinds=beeKinds(),
- beeH=kinds.length?48+Math.ceil(kinds.length/5)*56:0,side=44+Math.max(combos.length,1)*ROW+(beeH?beeH+PAD:0)+(amH?amH+PAD:0),
- body=Math.max(HH+20,side),W=PAD*3+HW+20+SIDE,H=HEAD+PAD+body+PAD+FOOT,cv=document.createElement("canvas"),g=cv.getContext("2d");
+ return drawCard(art,logo,ams,vb.width/vb.height,{combos,bees},await loadImage("background.jpg?v=2"))}
+/* The saved picture is laid out like a screenshot from the game: the hive on the dimmed background, and the combos,
+   bees and amulets lettered straight onto it. No boxes. */
+function drawCard(art,logo,ams,ratio,icons,back){const PAD=30,HW=430,HH=HW/ratio,SIDE=440,ROW=82,GAP=34,HEAD=58,
+ combos=ACT.map(m=>m.i),kinds=beeKinds(),worn=amWorn(),
+ comboH=HEAD+Math.max(combos.length,1)*ROW,beeH=kinds.length?HEAD+Math.ceil(kinds.length/5)*66:0,amH=ams.length?HEAD+Math.ceil(ams.length/2)*58:0,
+ side=comboH+(beeH?GAP+beeH:0)+(amH?GAP+amH:0),body=Math.max(HH,side),W=PAD*2+HW+40+SIDE,H=PAD*2+body+30,cv=document.createElement("canvas"),g=cv.getContext("2d");
  cv.width=W*2;cv.height=H*2;g.scale(2,2);
- const box=(x,y,w,h,r,fill,line,thick=3)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();if(line){g.lineWidth=thick;g.strokeStyle=line;g.stroke()}};
+ const cover=Math.max(W/back.width,H/back.height);g.filter="blur(5px)";g.drawImage(back,(W-back.width*cover)/2-8,(H-back.height*cover)/2-8,back.width*cover+16,back.height*cover+16);g.filter="none";
+ g.fillStyle="rgba(8,13,18,.74)";g.fillRect(0,0,W,H);
  const font=(size,heavy)=>`${heavy?600:700} ${size}px ${heavy?"Fredoka":"Nunito"},"Segoe UI",sans-serif`;
- /* text that is too long loses its end and gets dots */
- const text=(t,x,y,size,heavy,fill,align="left",max=1e4)=>{g.font=font(size,heavy);g.fillStyle=fill;g.textAlign=align;g.textBaseline="middle";
-  if(g.measureText(t).width>max){while(t.length>1&&g.measureText(t+"…").width>max)t=t.slice(0,-1);t+="…"}g.fillText(t,x,y);return g.measureText(t).width};
- box(0,0,W,H,0,"#2f4152");
- box(0,0,W,HEAD,0,"#ffc21a");box(0,HEAD-5,W,5,0,"#1b2a35");
- g.drawImage(logo,PAD,15,58,58);text("HiveUtils",PAD+70,34,32,true,"#1b2a35");text("Bee Swarm Simulator hive",PAD+71,62,14,false,"#1b2a35");
- /* totals, right to left */
- let x=W-PAD;const chip=(value,label,fill)=>{g.font=font(22,true);const a=g.measureText(value).width;g.font=font(11,false);const w=Math.max(a,g.measureText(label).width)+22;x-=w;
-  box(x,18,w,52,9,fill,"#1b2a35",2);text(value,x+w/2,36,22,true,"#fff","center");text(label,x+w/2,58,11,false,"#fff","center");x-=8};
- const count=list=>bees.filter(b=>list.includes(b.bee)).length,red=count(RED),blue=count(BLUE);
- chip(String(bees.length-red-blue),"colourless","#64707c");chip(String(blue),"blue","#2569a8");chip(String(red),"red","#c2371f");chip(String(bees.filter(b=>b.g).length),"gifted","#2f4152");chip(`${bees.length}/${owned}`,"bees","#1b2a35");
- /* the hive on its honey background */
- const top=HEAD+PAD;box(PAD,top,HW+20,body,12,"#f5bb33","#1b2a35");g.drawImage(art,PAD+10,top+(body-HH)/2,HW,HH);
- const sx=PAD*2+HW+20,heading=(t,y,h,fill,n)=>{box(sx,y,SIDE,h,12,"#e9edf1","#1b2a35");box(sx,y,SIDE,34,[12,12,0,0],fill,"#1b2a35");text(t,sx+12,y+18,16,true,"#fff");if(n!==undefined)text(String(n),sx+SIDE-12,y+18,16,true,"#fff","right")};
- const comboH=body-(amH?amH+PAD:0)-(beeH?beeH+PAD:0);heading("Combos",top,comboH,"#2f4152",combos.length);
- if(!combos.length)text("No combos yet",sx+SIDE/2,top+66,14,false,"#4a5864","center");
- /* a picture fitted inside a space, keeping its shape */
+ /* outlined lettering; text that is too long loses its end and gets dots */
+ const text=(t,x,y,size,heavy,fill,align="left",max=1e4)=>{g.font=font(size,heavy);g.textAlign=align;g.textBaseline="middle";g.lineJoin="round";
+  if(g.measureText(t).width>max){while(t.length>1&&g.measureText(t+"…").width>max)t=t.slice(0,-1);t+="…"}
+  g.lineWidth=Math.max(3,size*.18);g.strokeStyle="#0c1217";g.strokeText(t,x,y);g.fillStyle=fill;g.fillText(t,x,y);return g.measureText(t).width};
+ /* an effect runs over two lines at most */
+ const lines=(t,size,max)=>{g.font=font(size,false);const words=t.split(" "),out=[""];for(const w of words){const next=(out[out.length-1]+" "+w).trim();if(g.measureText(next).width<=max||!out[out.length-1])out[out.length-1]=next;else out.push(w)}return out.length>2?[out[0],out.slice(1).join(" ")]:out};
  const fit=(img,x,y,w,h)=>{const s=Math.min(w/img.width,h/img.height);g.drawImage(img,x+(w-img.width*s)/2,y+(h-img.height*s)/2,img.width*s,img.height*s)};
- combos.forEach((i,k)=>{const y=top+42+k*ROW,c=LIST[i];box(sx+8,y,SIDE-16,ROW-6,8,"#fff","#9da5ae",2);box(sx+8,y,8,ROW-6,[8,0,0,8],hue(i));
-  fit(icons.combos.get(i),sx+20,y+4,54,ROW-14);text(c.name,sx+84,y+17,15,true,"#1b2a35","left",SIDE-102);text(c.fx,sx+84,y+36,11.5,false,"#4a5864","left",SIDE-102)});
- if(beeH){const y=top+comboH+PAD;heading("Bees",y,beeH,"#2f4152",kinds.length);
-  const cell=(SIDE-16)/5;kinds.forEach(([name,x],k)=>{const bx=sx+8+(k%5)*cell,by=y+40+Math.floor(k/5)*56;fit(icons.bees.get(name),bx+(cell-48)/2,by,48,45);
-   g.font=font(12,true);const w=g.measureText("×"+x.n).width+10;box(bx+cell-w-3,by+33,w,17,8,"#1b2a35","#fff",1.5);text("×"+x.n,bx+cell-3-w/2,by+42,12,true,"#fff","center")})}
- if(amH){const y=top+comboH+PAD+(beeH?beeH+PAD:0);heading("Amulets",y,amH,"#2f4152",ams.length);
-  ams.forEach((pic,k)=>{const cx=sx+14+(k%4)*78,cy=y+44+Math.floor(k/4)*74;box(cx,cy,68,66,10,"#fff","#9da5ae",2);g.drawImage(pic,cx+8,cy+7,52,52)})}
- box(0,H-FOOT,W,FOOT,0,"#1b2a35");text("hiveutils.github.io",W/2,H-FOOT/2+1,19,true,"#fff","center");
+ g.drawImage(art,PAD,PAD+(body-HH)/2,HW,HH);
+ const x=PAD+HW+40,head=(t,y)=>text(t,x,y+22,38,true,"#ffc21a");let y=PAD;
+ head("Combos",y);if(!combos.length)text("None yet",x,y+HEAD+20,18,false,"#fff");
+ combos.forEach((i,k)=>{const top=y+HEAD+k*ROW,c=LIST[i];fit(icons.combos.get(i),x,top,68,68);text(c.name,x+84,top+14,22,true,"#fff","left",SIDE-84);
+  lines(c.fx,14,SIDE-84).forEach((l,n)=>text(l,x+84,top+39+n*18,14,false,"#e6eef5","left",SIDE-84))});
+ y+=comboH+GAP;
+ if(beeH){head("Bees",y);const cell=SIDE/5;kinds.forEach(([name,n],k)=>{const bx=x+(k%5)*cell,by=y+HEAD+Math.floor(k/5)*66;fit(icons.bees.get(name),bx,by,56,52);text("×"+n.n,bx+56,by+44,17,true,"#fff","center")});y+=beeH+GAP}
+ if(amH){head("Amulets",y);ams.forEach((pic,k)=>{const cx=x+(k%2)*(SIDE/2),cy=y+HEAD+Math.floor(k/2)*58;g.drawImage(pic,cx,cy,48,48);
+  const words=AMU[worn[k]].name.replace(/ Amulet$/,"");text(words,cx+58,cy+25,18,true,"#fff","left",SIDE/2-66)})}
+ g.drawImage(logo,PAD,H-PAD-22,26,26);text("hiveutils.github.io",PAD+34,H-PAD-9,18,true,"#fff");
  return new Promise(res=>cv.toBlob(res,"image/png"))}
 const download=(blob,name)=>{const l=document.createElement("a");l.href=URL.createObjectURL(blob);l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000)};
 /* a picture is shown first; it is only downloaded when you ask */
 let pvBlob,pvName;
 function showPicture(b,name,what){$("pvsave").textContent="Download";pvBlob=b;pvName=name;const pv=$("pvimg");if(pv.src.startsWith("blob:"))URL.revokeObjectURL(pv.src);pv.src=URL.createObjectURL(b);pv.alt=what;$("pvfile").textContent=name;$("preview").showModal();$("preview").focus()}
 $("pvsave").onclick=()=>{download(pvBlob,pvName);$("pvsave").textContent="Downloaded ✓"};
-$("picture").onclick=()=>{hi=null;draw();picture().then(b=>{showPicture(b,"my-hive.png","Your hive picture")},()=>$("shareerr").textContent="Couldn't make the picture in this browser.")};
+$("picture").onclick=()=>{hi=null;draw();picture().then(b=>{showPicture(b,"my-hive.png","Your hive picture")},()=>{const why="Couldn't make the picture in this browser.";$("share").open?$("shareerr").textContent=why:toast(why)})};
 /* Named hives, kept in this browser. */
 const saves=()=>{try{const v=JSON.parse(localStorage.getItem("saves"));return Array.isArray(v)?v.filter(x=>x&&typeof x.name==="string"&&typeof x.code==="string"):[]}catch(e){return[]}};
 const keep=list=>{try{localStorage.setItem("saves",JSON.stringify(list));return true}catch(e){toast("This browser won't let the site save");return false}};

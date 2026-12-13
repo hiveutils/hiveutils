@@ -40,8 +40,7 @@ function cineShrink(){const at=c=>$("cinestage").querySelector(`.${c}>div`);
   cards.forEach(c=>{const i=long.indexOf(Math.min(...long));cols[i].append(c);long[i]+=c.children.length+1.5});list.replaceChildren(...cols);list.style.height="";return cineZoom(am,1.3)};
  const two=deal(Math.min(2,cards.length));let z=two;
  if(cards.length>4){z=deal(3);if(z<two+.05)z=deal(2)}
- /* then the columns are drawn down to the foot of the panel */
- list.style.height=am.getBoundingClientRect().height/z/cineScale+"px"}
+}
 let cineIdle;
 function cineWake(){const d=$("cine");d.classList.add("awake");clearTimeout(cineIdle);cineIdle=setTimeout(()=>d.classList.remove("awake"),2200)}
 function showCine(){drop();panels();draw();$("share").close();
@@ -51,3 +50,6 @@ $("cinego").onclick=showCine;
 $("cine").addEventListener("pointermove",cineWake);$("cine").addEventListener("pointerdown",cineWake);
 $("cine").addEventListener("close",()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$("cinestage").innerHTML=""});
 addEventListener("resize",cineFit);
+/* the same two things, one press from the main screen */
+$("quickcine").onclick=()=>hive.some(Boolean)?showCine():toast("Add some bees first");
+$("quickpic").onclick=()=>hive.some(Boolean)?$("picture").click():toast("Add some bees first");
