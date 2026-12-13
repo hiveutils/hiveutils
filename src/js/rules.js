@@ -48,7 +48,9 @@ function result(h,n){if(h.kind==="brush"){const b=hive[n-1],v=h.value;if(!b||(h.
  if(ci!=null){const nm=LIST[ci].name;next.forEach((x,j)=>{if(x&&x.k===nm&&!cells.includes(j+1)){const y={...x};delete y.k;next[j]=y}});cells.forEach(c=>{if(next[c-1])next[c-1]={...next[c-1],k:nm}})}
  return{cells,next}}
 function put(n){const r=result(held,n);if(!r)return toast("That doesn't fit there"),false;
+ const added=held.kind==="brush"?[]:r.cells.filter(c=>!hive[c-1]||hive[c-1].bee!==r.next[c-1].bee);
  if(JSON.stringify(r.next)!==JSON.stringify(hive)){snap();hive=r.next}
+ if(added.length)flash(added,held.kind==="move"?"":"NEW");
  if(held.kind!=="bee"){toast(held.name+(held.kind==="move"?" moved":" placed"));held=null;panels()}all();return true}
 function drop(){held=null;sel=null;picking=false;armed=hover=null;ghost();closeMenu()}
 function hold(h){sel=null;closeMenu();held=h;armed=null;panels();draw()}

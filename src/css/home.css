@@ -18,3 +18,4 @@
 /* the way back from the builder, sat under the logo */
 #homebtn{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 5px 1px;background:var(--tile);border:2px solid var(--line);border-bottom-width:4px;border-radius:9px;font-size:11px;font-weight:700;line-height:1.2}
 #homebtn img{width:32px;height:32px;display:block}
+#home .tool.soon{grid-column:1/-1}

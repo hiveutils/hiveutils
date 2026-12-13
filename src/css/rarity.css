@@ -73,3 +73,48 @@ body.touring #tools.demoup,body.touring #activewin.demoup{z-index:33!important}
  #hint p::before,#hint.holding::before{content:"How it works";display:block;align-self:stretch;margin:0 -10px 7px;padding:4px 8px 5px;background:#2f4152;color:#fff;font:600 13px Fredoka,Nunito,"Segoe UI",sans-serif}
  #hint.holding::before{content:"Selected";margin:0 -8px}
 }
+/* the top bar in the same warm honey family as the home screen */
+header.top{background-color:#ffc21a;border-color:#8a5a00}
+/* the header in clear boxes: who this is, what is on the hive, editing, and saving */
+.grp{display:contents}
+@media(min-width:1101px){
+ header.top{gap:10px;padding:7px 10px 9px}
+ .brand,#stats,header nav .grp{background:#fff4d1;border:2px solid #8a5a00;border-radius:12px}
+ .brand{padding:5px 10px 5px 6px}
+ #stats{padding:4px 12px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+ header nav{background:none;border:0;padding:0;gap:8px;align-items:stretch}
+ header nav .grp{display:flex;gap:5px;padding:5px;align-items:center}
+ #openopt2{margin:0}
+}
+@media(max-width:1100px){
+ header.top{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+ .brand .support{margin-left:auto}
+ #stats{display:block;background:#fff4d1;border:2px solid #8a5a00;border-radius:10px;padding:3px 9px 4px}
+ #stats>.meter{margin:2px 0}
+}
+/* while placing, a key to the markers on the hive */
+@media(min-width:1101px){#hint.holding::after{content:"Green: new. Red: replaced.";display:block;margin-top:2px;font-size:11px;font-weight:700;color:var(--soft)}}
+/* narrower desktop windows: tighten the boxes so the totals keep their room */
+@media(min-width:1101px) and (max-width:1300px){
+ header.top{gap:6px;margin:0 8px;padding-left:6px;padding-right:6px}
+ header nav{gap:4px}header nav .grp{gap:3px;padding:3px}header nav .wide{display:none}
+ .brand{gap:6px;padding:4px 6px 4px 4px}.brand .support span{width:44px;white-space:normal;line-height:1.1}
+ #openopt2 span{max-width:76px;white-space:normal;line-height:1.15}
+}
+@media(min-width:1101px){#stats{min-width:220px}}
+/* in the stacked header the totals read across, so the box stays short */
+@media(max-width:1100px){
+ .brand{justify-content:flex-start;align-self:stretch}
+ #stats>.line:not(.key){display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:10px}
+}
+/* a wider stacked header (tablet, narrow window) puts the name and the totals side by side */
+@media(min-width:560px) and (max-width:1100px) and (orientation:portrait){
+ header.top{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"brand stats" "nav nav";gap:6px 8px;align-items:stretch}
+ .brand{grid-area:brand;background:#fff4d1;border:2px solid #8a5a00;border-radius:10px;padding:4px 8px 4px 5px}
+ #stats{grid-area:stats;display:flex;flex-direction:column;justify-content:center}
+ header nav{grid-area:nav}
+}
+/* a phone on its side: the header is a narrow column, so it wraps and nothing runs off the edge */
+@media(max-width:1100px) and (orientation:landscape){
+ .brand{flex-wrap:wrap;gap:4px 8px;min-width:0}.brand small{display:none}.brand .support{margin-left:auto}
+}

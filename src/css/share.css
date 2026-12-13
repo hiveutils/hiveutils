@@ -11,3 +11,12 @@
 /* the picture, seen before it is saved */
 #preview .pvbox{display:flex;justify-content:center}
 #preview #pvimg{max-width:100%;max-height:calc(100dvh - 210px);height:auto;border-radius:8px}
+/* the hive library: a card for each ready-made hive */
+#library{width:min(760px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
+#library>p{margin:0 0 10px;font-size:13px}
+#liblist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+#liblist li{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 10px 10px;background:#e9edf1;border:2px solid #2f4152;border-radius:10px;text-align:center}
+#liblist h3{align-self:stretch;margin:0 -10px;padding:4px 10px 5px;border-radius:7px 7px 0 0;background:#2f4152;border-bottom:5px solid var(--c);color:#fff;font-size:15px}
+#liblist svg{width:auto;height:260px}
+#liblist p{margin:0;font-size:13px}#liblist small{display:block;margin-top:3px;color:var(--soft);font-size:11px;line-height:1.35}
+#liblist button{margin-top:auto;width:100%}
