@@ -89,6 +89,11 @@ from). Sticker and hive skin icons are game art taken from [bss-sticker-tracker]
 which got them from the wiki. This is an unofficial fan tool, not affiliated with or endorsed by Roblox or the game's creator. The fonts,
 Fredoka and Nunito, are under the [SIL Open Font License](https://openfontlicense.org/).
 
+Amulet stats and ranges come from the Bee Swarm Simulator Wiki's
+[Module:Amulet Stats/data](https://bee-swarm-simulator.fandom.com/wiki/Module:Amulet_Stats/data) (CC BY-SA), so
+`tools/amulets.json` and `src/js/amulet-data.js` are under that licence. The amulet icons are game art from the wiki, via
+[Hub-Fan-Bee-Swarm-Simulator](https://github.com/Faucheuselamort/Hub-Fan-Bee-Swarm-Simulator).
+
 Maintained by GrandDom.
 
 If HiveUtils is useful to you, you can [leave a tip on Ko-fi](https://ko-fi.com/granddom).

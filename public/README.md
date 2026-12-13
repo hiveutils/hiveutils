@@ -23,6 +23,11 @@ site keeps working: bee icons come from Roblox's servers, and beequip, ability a
 Sticker and hive skin icons are game art taken from [bss-sticker-tracker](https://github.com/qxDawidxp/bss-sticker-tracker),
 which got them from the wiki. The fonts, Fredoka and Nunito, are under the SIL Open Font License.
 
+Amulet stats and ranges come from the Bee Swarm Simulator Wiki's
+[Module:Amulet Stats/data](https://bee-swarm-simulator.fandom.com/wiki/Module:Amulet_Stats/data) (CC BY-SA), so
+`tools/amulets.json` and `src/js/amulet-data.js` are under that licence. The amulet icons are game art from the wiki, via
+[Hub-Fan-Bee-Swarm-Simulator](https://github.com/Faucheuselamort/Hub-Fan-Bee-Swarm-Simulator).
+
 Bee abilities are taken from [BSS Tools](https://bss-tools.com/tools/hive-builder), beequip stat
 ranges from [BSS Calculator](https://beeswarmsimulatorcalculator.net/database/beequips), and the
 combos match [Hive Combos](https://hive-combos.netlify.app).
