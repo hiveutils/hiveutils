@@ -65,7 +65,9 @@ function hint(){const h=$("hint"),touch=TOUCH.matches;
  if(!held){const text=COMPACT.matches?"Tap a slot, or choose Bees or Combos.":"Drag a bee or a combo onto the hive, or click any slot to edit it.";
  if(tipShown===text)return;tipShown=text;h.className="";h.innerHTML=`<p>${text}<small>Drag to move or swap · right-click to remove · Ctrl+Z (Cmd+Z) to undo</small></p>`;return fadeTip(7000)}
  tipShown="";clearTimeout(tipTimer);
- const how=held.kind==="brush"?(touch?"tap or swipe across bees":"click or swipe across bees"):held.kind==="bee"?(touch?"tap or swipe across slots":"click or paint across slots"):(touch?"tap a spot, then tap again":"click where you want it");
- h.className="holding";h.innerHTML=`<span>${held.kind==="move"?"Moving":held.kind==="brush"?"Applying":"Placing"} <b>${held.name}</b>: ${how}</span><button id="done">${held.kind==="bee"||held.kind==="brush"?"Done":"Cancel"}</button>`;$("done").onclick=()=>{drop();panels();draw()}}
+ const how=held.kind==="brush"?(touch?"tap or swipe across bees":"click or swipe across bees"):held.kind==="bee"?(touch?"tap or swipe across slots":"click or swipe across slots"):(touch?"tap a spot, then tap again":"click where you want it");
+ /* painting carries on until it is stopped, so the label says so and how */
+ const painting=held.kind==="bee"||held.kind==="brush",equip=held.kind==="brush"&&held.type==="q"&&held.value;
+ h.className="holding"+(equip?" equipping":held.kind==="brush"?" brushing":"");h.innerHTML=`<span>${held.kind==="move"?"Moving":held.kind==="brush"?"Applying":held.kind==="bee"?"Painting":"Placing"} <b>${held.name}</b>: ${how}.${painting?" Press Done to stop.":""}</span><button id="done">${held.kind==="bee"||held.kind==="brush"?"Done":"Cancel"}</button>`;$("done").onclick=()=>{drop();panels();draw()}}
 $("hint").onpointerenter=()=>{if(held)return;clearTimeout(tipTimer);tipTimer=setTimeout(()=>$("hint").classList.remove("faded"),350)};
 $("hint").onpointerleave=()=>{if(!held)fadeTip(2500)};

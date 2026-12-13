@@ -1,9 +1,11 @@
 function draw(){let s="",lines="",mk="",lv="";const r=held&&hover?result(held,hover):null,view=r?r.next:hive,lifted=n=>!r&&held&&held.from&&held.from.includes(n),op=k=>hi===null||k===hi?1:.25;
  /* what a placement would do, slot by slot, so new bees never look like the ones already there */
  const was=r&&held.from||[],change={};
- if(r){r.cells.forEach(n=>{const old=was.includes(n)?null:hive[n-1];change[n]=!old?"new":old.bee===view[n-1]?.bee?"kept":"swap"});
+ /* with a beequip in hand, every bee is coloured by whether it can wear it */
+ const eq=held&&held.kind==="brush"&&held.type==="q"&&held.value,full=eq&&worn(hive,eq)>=EQUIP[eq].max;
+ if(r&&!eq){r.cells.forEach(n=>{const old=was.includes(n)?null:hive[n-1];change[n]=!old?"new":old.bee===view[n-1]?.bee?"kept":"swap"});
   for(let n=1;n<=50;n++)if(hive[n-1]&&!view[n-1]&&!was.includes(n))change[n]="gone"}
- else if(fresh&&fresh.on===hive)fresh.cells.forEach(n=>{if(hive[n-1])change[n]="new"});
+ else if(!eq&&fresh&&fresh.on===hive)fresh.cells.forEach(n=>{if(hive[n-1])change[n]="new"});
  const fade=r&&held.kind!=="brush",label=r?held.kind==="move"||held.kind==="brush"?"":"NEW":fresh&&fresh.label;
  for(let n=1;n<=50;n++){const[x,y]=pos(n),h=view[n-1],k=OWN[n];
   const o=lifted(n)?.35:n>owned?.28:fade&&h&&!change[n]?.4:op(k);s+=`<g data-n="${n}" opacity="${o}">`+(h?split(h,x,y,R-1,n):`<polygon points="${hexPts(x,y,R-2)}" class="empty"/><text x="${x}" y="${y+9}" text-anchor="middle" class="num">+</text>`)+`</g>`;
@@ -12,7 +14,10 @@ function draw(){let s="",lines="",mk="",lv="";const r=held&&hover?result(held,ho
  /* each combo is drawn whole, one over the next, with the two blues last so they are never covered */
  const blue=m=>["#3b8ed1","#4bf6e0"].includes(col(m.i));
  on.map((m,k)=>[m,k]).sort((a,b)=>blue(a[0])-blue(b[0])).forEach(([m,k])=>{const[d,c]=border(m.cells.map(pos),col(m.i),R);lines+=`<g opacity="${r?fade&&!m.cells.some(c=>change[c])?.4:1:m.cells.some(lifted)?.35:op(k)}">${d}${c}</g>`});
- let top="";const ring=(n,c,dash)=>{const[x,y]=pos(n);return`<polygon points="${hexPts(x,y,R-6)}" fill="none" stroke="${c}" stroke-width="4" ${dash?'stroke-dasharray="9 6"':""} stroke-linejoin="round"/>`};
+ let top="";
+ if(eq){lines=`<g opacity=".2">${lines}</g>`;for(let n=1;n<=50;n++){const h=view[n-1];if(!h)continue;const[x,y]=pos(n),ok=h.q===eq||(!full&&!refuse(eq,h));
+   top+=`<polygon points="${hexPts(x,y,R-5)}" fill="${ok?"#1fae4b":"#d0021b"}" fill-opacity="${h.q===eq?.2:.55}" stroke="${ok?"#0f6b2c":"#8a0010"}" stroke-width="6" ${ok?"":'stroke-dasharray="10 5"'} stroke-linejoin="round"/>`}}
+ const ring=(n,c,dash)=>{const[x,y]=pos(n);return`<polygon points="${hexPts(x,y,R-6)}" fill="none" stroke="${c}" stroke-width="4" ${dash?'stroke-dasharray="9 6"':""} stroke-linejoin="round"/>`};
  if(sel)top+=ring(sel,"#1b2a35");
  let tags="";const COLOUR={new:"#178a34",swap:"#d0021b",gone:"#d0021b",kept:"#1b2a35"},WORD={new:label,swap:"SWAP",gone:"OUT"};
  Object.entries(change).forEach(([n,c])=>{const[x,y]=pos(+n),word=WORD[c];
