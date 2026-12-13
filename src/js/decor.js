@@ -1,6 +1,10 @@
-/* Hive skin and stickers. Stickers go beside the hive, never over the bee slots, and at most 50, as in the game. */
+/* Hive skin and stickers. Stickers go beside the hive or on its base, never over the bee slots, and at most 50, as in the game. */
 const SKIN_BY={},STK_BY={};SKINS.forEach(n=>SKIN_BY[slug(n)]=n);STICKERS.forEach(n=>STK_BY[slug(n)]=n);
-const clampSt=(x,y)=>[Math.round(x<198?Math.min(Math.max(x,-70),-20):Math.max(Math.min(x,468),416)),Math.round(Math.min(Math.max(y,45),839))];
+const within=(v,lo,hi)=>Math.round(Math.min(Math.max(v,lo),hi));
+/* a point below the slots belongs on the base; anything else goes to the nearer side */
+const clampSt=(x,y)=>y>872?[within(x,-60,456),within(y,914,1032)]:[x<198?within(x,-70,-20):within(x,416,468),within(y,45,839)];
+/* only a skin has a base, so without one a sticker left there shows at the side until a skin is back */
+const stAt=s=>decor.skin||s.y<=872?[s.x,s.y]:clampSt(s.x,839);
 /* skin;sticker@x@y;... Anything can arrive in a stranger's link, so only known names and sensible numbers get through. */
 function readDecor(t){const[skin,...list]=String(t).split(";"),out={skin:Object.hasOwn(SKIN_BY,skin)?skin:"",st:[]};
  list.forEach(p=>{const[k,x,y]=p.split("@");if(out.st.length<50&&Object.hasOwn(STK_BY,k)&&isFinite(+x)&&isFinite(+y)){const[a,b]=clampSt(+x,+y);out.st.push({k,x:a,y:b})}});return out}
@@ -20,7 +24,7 @@ function drawDecor(){const st=decor.st.length,key=decor.skin.replace(/-hive-skin
  b.setAttribute("viewBox",c?`-108 ${a.top-8} 612 ${1078-a.top}`:`${st?-104:4} 13 ${st?606:390} 858`);
  [["--cell",c],["--cellline",c&&shade(c,-.35)],["--cellnum",c&&shade(c,.6)]].forEach(([k,v])=>v?b.style.setProperty(k,v):b.style.removeProperty(k));
  $("wall").innerHTML=a?hiveArt(a):"";
- $("decor").innerHTML=decor.st.map((s,i)=>`<g class="stk" data-s="${i}"><image href="img/sticker/${s.k}.webp" x="${s.x-32}" y="${s.y-32}" width="64" height="64"><title>${STK_BY[s.k]}</title></image>${stSel===i?`<g class="stkx"><circle cx="${s.x+26}" cy="${s.y-26}" r="17" fill="#d0021b" stroke="#fff" stroke-width="3"/><path d="M${s.x+19} ${s.y-33}l14 14m0-14l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:""}</g>`).join("")}
+ $("decor").innerHTML=decor.st.map((s,i)=>{const[x,y]=stAt(s);return`<g class="stk" data-s="${i}"><image href="img/sticker/${s.k}.webp" x="${x-32}" y="${y-32}" width="64" height="64"><title>${STK_BY[s.k]}</title></image>${stSel===i?`<g class="stkx"><circle cx="${x+26}" cy="${y-26}" r="17" fill="#d0021b" stroke="#fff" stroke-width="3"/><path d="M${x+19} ${y-33}l14 14m0-14l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:""}</g>`}).join("")}
 function saveDecor(){try{localStorage.setItem("decor",writeDecor())}catch(e){}drawDecor();if(tab==="decor")decorPanel()}
 /* a code that carries a look brings it along; one without leaves yours alone */
 const useDecor=next=>{if(next.decor){decor=next.decor;stSel=null;saveDecor()}};
@@ -59,13 +63,13 @@ $("tab-decor").onclick=e=>{const b=e.target.closest("button");if(!b)return;e.sto
  if(b.id==="stkclear"){if(b.textContent!=="Sure?"){b.textContent="Sure?";return}b.textContent="Remove all";decor.st=[];stSel=null;saveDecor()}};
 $("stksearch").oninput=()=>{decorList();$("stks").scrollTop=0};
 /* drag to move; a tap shows the remove button */
-const stHeld=(x,y)=>({x:Math.round(Math.min(Math.max(x,-70),468)),y:Math.round(Math.min(Math.max(y,45),839))});
+const stHeld=(x,y)=>({x:within(x,-70,468),y:within(y,45,decor.skin?1032:839)});
 function stSettle(i){const s=decor.st[i],{x,y}=s;[s.x,s.y]=clampSt(x,y);saveDecor();const g=$("decor").children[i];
  if(g&&(x!==s.x||y!==s.y)&&!matchMedia("(prefers-reduced-motion:reduce)").matches)g.animate([{transform:`translate(${x-s.x}px,${y-s.y}px)`},{transform:"translate(0px,0px)"}],{duration:220,easing:"ease-out"})}
 const boardPoint=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform($("board").getScreenCTM().inverse());
 $("decor").addEventListener("pointerdown",e=>{const g=e.target.closest(".stk");if(!g||e.button!==0)return;e.preventDefault();e.stopPropagation();const i=+g.dataset.s;
  if(e.target.closest(".stkx")){decor.st.splice(i,1);stSel=null;return saveDecor()}
- const p=boardPoint(e),s=decor.st[i];stDrag={i,dx:s.x-p.x,dy:s.y-p.y,x:e.clientX,y:e.clientY,moved:false};try{$("board").setPointerCapture(e.pointerId)}catch(err){}});
+ const p=boardPoint(e),s=decor.st[i];stDrag={i,dx:stAt(s)[0]-p.x,dy:stAt(s)[1]-p.y,x:e.clientX,y:e.clientY,moved:false};try{$("board").setPointerCapture(e.pointerId)}catch(err){}});
 $("board").addEventListener("pointermove",e=>{const d=stDrag;if(!d)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;if(!d.moved)stHush();d.moved=true;stSel=null;
  const p=boardPoint(e);Object.assign(decor.st[d.i],stHeld(p.x+d.dx,p.y+d.dy));drawDecor()});
 const stDrop=()=>{const d=stDrag;if(!d)return;stDrag=null;stWake();if(!d.moved){stSel=stSel===d.i?null:d.i;return saveDecor()}stSettle(d.i)};
