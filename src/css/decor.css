@@ -10,4 +10,4 @@
 #stkghost{position:fixed;z-index:9;width:56px;height:56px;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}
 body.stkdrag #grid,body.stkdrag #grid *{pointer-events:none}
 body.stkdrag{cursor:grabbing}
-#stzone rect{fill:#35ff5e;fill-opacity:.55;stroke:#8dffa3;stroke-width:4;stroke-dasharray:14 9}
+#stzone .lit{fill:#35ff5e;opacity:.5}
