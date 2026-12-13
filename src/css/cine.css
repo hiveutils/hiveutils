@@ -1,27 +1,44 @@
 /* the cinematic view */
-#cine{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;cursor:none;background:#16222c center/cover;background-image:url(background.jpg?v=2)!important;box-shadow:inset 0 0 0 200vmax #0d162066}
+#cine{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;cursor:none;background:#16222c center/cover;background-image:url(background.jpg?v=2)!important;box-shadow:inset 0 0 0 200vmax #0a111acc}
 #cine.awake{cursor:auto}
 #cine>.xbtn{position:fixed;right:12px;top:12px;width:38px;height:38px;background:#d93a22;border-color:#8f2014;color:#fff;opacity:0;transition:opacity .3s}
 #cine.awake>.xbtn,#cine>.xbtn:focus-visible{opacity:1}
-#cinestage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;display:grid;grid-template-columns:520px 1fr 520px;grid-template-rows:96px minmax(0,1fr);gap:18px;padding:24px;box-sizing:border-box;color:var(--ink)}
-#cinestage>header{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 22px;background:#ffc21a;border:4px solid var(--ink);border-radius:18px}
-#cinestage>header>img{width:62px;height:62px}
-#cinestage h2{margin:0;font:600 38px/1.05 Fredoka,Nunito,"Segoe UI",sans-serif}#cinestage h2 small{display:block;font:800 16px Nunito,"Segoe UI",sans-serif}
-#cinestage>header p{margin:0 0 0 auto;display:flex;gap:10px}
-#cinestage>header p span{display:flex;flex-direction:column;align-items:center;min-width:84px;padding:5px 12px;border-radius:12px;background:var(--c);border:3px solid var(--ink);color:#fff;font-size:13px;font-weight:700}
-#cinestage>header p b{font:600 27px/1.1 Fredoka,Nunito,"Segoe UI",sans-serif}
-#cinestage>section{display:flex;flex-direction:column;min-height:0;background:#e9edf1;border:4px solid var(--ink);border-radius:18px;overflow:hidden}
-#cinestage h3{display:flex;justify-content:space-between;margin:0;padding:8px 18px 10px;background:#2f4152;color:#fff;font:600 24px Fredoka,Nunito,"Segoe UI",sans-serif}#cinestage h3 i{font-style:normal}
-#cinestage section>div{flex:1;min-height:0;overflow:hidden;padding:0;margin:10px}
-#cinestage ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-#cinestage ul.two{display:grid;grid-template-columns:1fr 1fr;align-content:start}
-#cinestage li.none{padding:30px;text-align:center;font-size:20px;background:none;border:0}
-.ccombos li{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#fff;border:2px solid #8a96a3;border-radius:10px;box-shadow:inset 0 6px 0 var(--k);padding-top:12px}
-.ccombos li svg{width:62px;height:62px;flex:none}
-.ccombos li p{margin:0;min-width:0}.ccombos li b{display:block;font:600 18px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif}.ccombos li span{display:block;font-size:14px;line-height:1.25;color:var(--soft)}
-#cinestage>.chive{padding:10px;background:#f5bb33}
-.chive svg{width:100%;height:100%;min-height:0}
-.cams li{background:#fff;border:2px solid #8a96a3;border-radius:10px;overflow:hidden;padding-bottom:4px}
-.cams li header{display:flex;align-items:center;gap:8px;padding:5px 9px;background:#fdf2c9;border-bottom:2px solid #c48800}
-.cams li header img{width:34px;height:34px}.cams li header b{font:600 16px/1.1 Fredoka,Nunito,"Segoe UI",sans-serif}
-.cams li p{display:flex;justify-content:space-between;gap:8px;margin:0;padding:2px 10px;font-size:14px}.cams li p em{font-style:normal;font-weight:800;white-space:nowrap}
+#cinestage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;display:grid;grid-template-columns:420px 1fr 620px;grid-template-rows:104px minmax(0,1fr);gap:24px;padding:30px 36px;box-sizing:border-box;color:#fff}
+#cinestage.four{grid-template-columns:300px 390px minmax(0,1fr) 400px;gap:18px}
+/* the title, and the counts */
+#cinestage>header{grid-column:1/-1;display:flex;align-items:center;gap:20px}
+#cinestage>header>img{width:92px;height:92px}
+#cinestage h2{margin:0;font:600 60px/1 Fredoka,Nunito,"Segoe UI",sans-serif;letter-spacing:.5px}
+#cinestage h2 small{display:block;margin-top:6px;font:800 19px Nunito,"Segoe UI",sans-serif;color:#ffc21a;letter-spacing:0}
+#cinestage>header p{margin:0 0 0 auto;display:flex;gap:12px}
+#cinestage>header p span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:112px;height:94px;border-radius:16px;background:#121c27;border-bottom:7px solid var(--c);font-size:15px;font-weight:800;color:#c3cfda;text-transform:uppercase;letter-spacing:1px}
+#cinestage>header p b{font:600 40px/1.05 Fredoka,Nunito,"Segoe UI",sans-serif;color:var(--c);letter-spacing:0}
+/* panels are only as tall as what's in them, and sit level with the middle of the hive */
+#cinestage>section{display:flex;flex-direction:column;align-self:center;max-height:100%;min-height:0;box-sizing:border-box;background:#121c27f2;border:2px solid #34485c;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px #0007}
+#cinestage h3{display:flex;align-items:center;justify-content:space-between;margin:0;padding:14px 20px 12px;border-bottom:4px solid #ffc21a;font:600 28px/1 Fredoka,Nunito,"Segoe UI",sans-serif}
+#cinestage h3 i{font-style:normal;font-size:20px;min-width:38px;padding:5px 8px;border-radius:10px;background:#ffc21a;color:#121c27;text-align:center}
+#cinestage section>div{flex:0 1 auto;min-height:0;overflow:hidden;margin:14px}
+#cinestage ul{list-style:none;margin:0;padding:0;display:block;column-gap:10px}
+#cinestage section li{break-inside:avoid;margin:0 0 10px;background:#1d2b3a;border-radius:14px;overflow:hidden;min-width:0}
+#cinestage section li:last-child{margin-bottom:0}
+#cinestage section li.none{padding:34px 20px;text-align:center;font-size:20px;color:#93a4b5;background:none}
+.ccombos li{display:flex;align-items:center;gap:14px;padding:14px;border-left:8px solid var(--k)}
+.ccombos li svg{width:78px;height:78px;flex:none}
+.ccombos li p{margin:0;min-width:0}.ccombos li b{display:block;font:600 22px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif}.ccombos li span{display:block;margin-top:3px;font-size:16px;line-height:1.3;color:#aebdcc}
+/* the hive stands on the background by itself */
+#cinestage>section.chive{align-self:stretch;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.chive svg{width:100%;height:100%;min-height:0;filter:drop-shadow(0 16px 22px #000b)}
+.cams li{padding-bottom:7px}
+.cams li header{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:4px;background:#263a4f}
+.cams li header img{width:46px;height:46px;flex:none}.cams li header b{font:600 19px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif;min-width:0}
+.cams li p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:3px 12px;font-size:16px;font-weight:600;color:#c9d5e0}.cams li p em{font-style:normal;font-weight:800;color:#ffd04d;white-space:nowrap}
+.ceq li header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#263a4f}
+.ceq .eqicon{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;background:none;border:0}.ceq .eqicon img{width:100%;height:100%;object-fit:contain}
+.ceq li header b{font:600 17px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif;min-width:0}
+.ceq .on{display:flex;flex-wrap:wrap;gap:3px;padding:7px 10px}.ceq .face{width:30px;height:28px}
+.ceq li p{margin:0;padding:0 10px 9px;font-size:14px;line-height:1.4;font-weight:600;color:#c9d5e0}
+.ceq ul.brief li:not(.rolled) p{display:none}
+.ceq ul.brief li header{flex-direction:column;gap:3px;text-align:center}.ceq ul.brief header b{align-self:stretch}
+.ceq ul.brief .on{justify-content:center}
+/* four panels side by side line up along the top */
+#cinestage.four>section:not(.chive){align-self:start}
