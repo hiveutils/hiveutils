@@ -17,7 +17,7 @@ const folds=new Set();
 const applyFolds=()=>["left","right","top"].forEach(f=>{const shut=folds.has(f),b=document.querySelector(`[data-fold=${f}]`);document.body.classList.toggle("fold-"+f,shut);b.title=(shut?"Show ":"Hide ")+(f==="top"?"toolbar":"panel");b.setAttribute("aria-expanded",!shut)});
 function flip(k){folds.has(k)?folds.delete(k):folds.add(k);applyFolds()}
 const beeGroups=attr=>Object.entries(RG).map(([r,l])=>{const list=attr==="data-b";const q=list?$("beesearch").value.trim().toLowerCase():"",bees=l.split(" ").filter(b=>!q||(b+" bee").toLowerCase().includes(q)||[r,RED.includes(b)?"red":BLUE.includes(b)?"blue":"colourless"].some(w=>w.toLowerCase()===q));if(!bees.length)return"";
- return`<section class="well"><h4>${r}</h4><div class="grid">${bees.map(b=>beeBtn(b,attr)).join("")}</div></section>`}).join("")||`<p class="hint">No bees match.</p>`;
+ return`<section class="well" data-r="${r}"><h4>${r}</h4><div class="grid">${bees.map(b=>beeBtn(b,attr)).join("")}</div></section>`}).join("")||`<p class="hint">No bees match.</p>`;
 const eqIcon=q=>`<span class="eqicon">${!q?"✕":eqOk[q]?`<img src="${eqUrl(q)}" alt="" referrerpolicy="no-referrer">`:initials(q)}</span>`;
 const miniBee=b=>`<svg class="face" viewBox="-30 -28 60 56"><title>${b} Bee</title>${face(b,0,0,27,false)}</svg>`;
 /* What a beequip asks for, drawn: who can wear it, then anything else it needs. */
@@ -39,7 +39,7 @@ const eqCard=(k,slots)=>{const bees=[...new Set(slots.map(n=>hive[n-1].bee))];
 const MUTFX={"Attack":"Bee hits mobs harder","Gather Amount":"More pollen each time the bee gathers","Convert Rate":"Bee turns pollen into honey faster at the hive","Ability Rate":"Bee uses its abilities more often","Critical Chance":"More critical hits and gathers","Instant Conversion":"Some pollen it gathers turns straight into honey","Movespeed":"Bee flies faster","Energy":"Bee works longer before it needs rest"};
 function mutControls(){const on=t=>held&&held.kind==="brush"&&held.type===t;
  let s=toggleRow(on("m"),'data-brush="m"',"Apply mutations",`<img src="img/icon/neonberry.webp" alt="" referrerpolicy="no-referrer">`);
- if(on("m"))s+=`<div class="muts">${["",...Object.keys(MUT)].map(k=>`<button type="button" data-bm="${k}" class="${held.value===k?"on":""}"><svg viewBox="-9 -9 18 18">${k?badge(0,0,9,k):'<circle r="8" fill="none" stroke="#7e8790" stroke-width="1.5"/>'}</svg>${k||"None"}</button>`).join("")}</div>`;
+ if(on("m"))s+=`<div class="muts">${["",...Object.keys(MUT)].map(k=>`<button type="button" data-bm="${k}" class="${held.value===k?"on":""}" style="--k:${k?MUT[k][0]:"#8a96a3"}"><svg viewBox="-9 -9 18 18">${k?badge(0,0,9,k):'<circle r="8" fill="none" stroke="#7e8790" stroke-width="1.5"/>'}</svg>${k||"None"}</button>`).join("")}</div>`;
  return s}
 function equipControls(){const on=t=>held&&held.kind==="brush"&&held.type===t;
  let s=toggleRow(on("q"),'data-brush="q"',"Apply beequips",`<img src="img/icon/beequip-case.webp" alt="" referrerpolicy="no-referrer">`);

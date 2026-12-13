@@ -216,7 +216,7 @@ let t0,t1=0;function later(){clearTimeout(t0);t0=setTimeout(()=>{t1=Date.now();$
 const hexPts=(x,y,R)=>[0,1,2,3,4,5].map(i=>(x+R*Math.cos(i*Math.PI/3)).toFixed(1)+","+(y+R*Math.sin(i*Math.PI/3)).toFixed(1)).join(" ");
 /* Face colour of each icon. Looker and Carpenter keep their own colours; Festive has a red face though it is not counted as a red bee. */
 const tint=b=>b==="Looker"||b==="Carpenter"?"":RED.includes(b)||b==="Festive"?"red":BLUE.includes(b)?"blue":"dark";
-const COL=["#ffffff","#f3492d","#3b8ed1","#6eff60","#ffdd33","#ff9632","#bda4ff","#ff82c8","#4bf6e0"],col=i=>COL[i%9];
+const COL=["#ffffff","#f3492d","#3b8ed1","#6eff60","#ffdd33","#ff9632","#bda4ff","#ff82c8","#4bf6e0"],col=i=>COL[i%9],hue=i=>col(i)==="#ffffff"?"#8a96a3":col(i);/* a card tint: white would not show */
 const pts=(x,y,o,i)=>Array.from({length:10},(_,k)=>{const r=k%2?i:o,a=Math.PI/5*k-Math.PI/2;return(x+r*Math.cos(a)).toFixed(2)+","+(y+r*Math.sin(a)).toFixed(2)}).join(" ");
 /* hive skins and hive stickers; pictures are img/skin/ and img/sticker/ */
 const SKINS=["Basic Red Hive Skin","Basic Blue Hive Skin","Basic Pink Hive Skin","Basic Green Hive Skin","Basic White Hive Skin","Basic Black Hive Skin","Wavy Yellow Hive Skin","Wavy Cyan Hive Skin","Wavy Purple Hive Skin","Wavy Festive Hive Skin","Wavy Doodle Hive Skin","Icy Crowned Hive Skin"];

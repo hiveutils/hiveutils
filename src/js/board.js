@@ -15,7 +15,7 @@ function all(){clean();ACT=best(matches(hive));OWN={};ACT.forEach((m,k)=>m.cells
  const nc=bs.length-r-b,g=bs.filter(h=>h.g).length;
  $("stats").innerHTML=`<div class="line"><strong>${bs.length}<small> / 50 bees</small></strong><span class="gcount">${wimg(STARURL)}${g} gifted</span></div><div class="meter" role="img" aria-label="${r} red, ${b} blue, ${nc} colourless"><i style="width:${r*2}%;background:var(--red)"></i><i style="width:${b*2}%;background:var(--blue)"></i><i style="width:${nc*2}%;background:#f4f6f8"></i></div><div class="line key"><span>${wimg(FLOWER.R,"fl")}${r} red</span><span>${wimg(FLOWER.B,"fl")}${b} blue</span><span>${wimg(FLOWER.W,"fl")}${nc} colourless</span></div>`;
  $("acount").textContent=$("dcount").textContent=ACT.length;
- $("active").innerHTML=ACT.map((m,k)=>`<li data-k="${k}">${shape(m.i)}<div><b>${LIST[m.i].name}</b><p>${LIST[m.i].fx}</p></div></li>`).join("")||empty(comboPic(),"No combos yet","Drag one from the Combos tab onto the hive.");
+ $("active").innerHTML=ACT.map((m,k)=>`<li data-k="${k}" style="--k:${hue(m.i)}">${shape(m.i)}<div><b>${LIST[m.i].name}</b><p>${LIST[m.i].fx}</p></div></li>`).join("")||empty(comboPic(),"No combos yet","Drag one from the Combos tab onto the hive.");
  bonuses();abilities();loadout();document.querySelectorAll("#bees [data-b],#menu [data-pick]").forEach(b=>b.classList.toggle("down",!!downAt(b.dataset.b||b.dataset.pick)));$("undo").disabled=!past.length;$("redo").disabled=!future.length;draw();hint();markCombos();if(!demoing)try{localStorage.setItem("hive",JSON.stringify(hive))}catch(e){}}
 function bonuses(){const got={};hive.forEach((h,k)=>{if(h&&h.g)(got[h.bee]=got[h.bee]||[]).push(k+1)});
  const list=Object.keys(RARITY).filter(b=>got[b]);$("bcount").textContent=list.length;
@@ -52,4 +52,4 @@ const liveCombos=()=>new Set(ACT.map(m=>m.i));
 function markCombos(){const live=liveCombos();document.querySelectorAll("#combolist [data-i]").forEach(b=>b.classList.toggle("live",live.has(+b.dataset.i)))}
 function combos(){const q=$("search").value.trim().toLowerCase(),live=liveCombos();
  $("combolist").innerHTML=LIST.map((c,i)=>[c,i]).filter(([c])=>!q||(c.name+" "+c.fx+" "+c.slots.map(s=>s.bee).join(" ")).toLowerCase().includes(q)).map(([c,i])=>
- `<button class="combo${held&&held.i===i?" on":""}${live.has(i)?" live":""}" data-i="${i}">${shape(i)}<span><b>${c.name}</b><em>${c.fx}</em>${needs(i)}<span class="cstate"></span></span></button>`).join("")||`<p class="hint">No combos match.</p>`}
+ `<button class="combo${held&&held.i===i?" on":""}${live.has(i)?" live":""}" data-i="${i}" style="--k:${hue(i)}">${shape(i)}<span><b>${c.name}</b><em>${c.fx}</em>${needs(i)}<span class="cstate"></span></span></button>`).join("")||`<p class="hint">No combos match.</p>`}

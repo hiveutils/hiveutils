@@ -13,7 +13,7 @@ function details(h){
   <label class="field">Level<input data-f="lv" type="number" min="1" max="25" inputmode="numeric" placeholder="1" value="${h.lv||""}"></label>
   ${h.alt?`<div class="altrow"><svg viewBox="-30 -28 60 56">${face(h.alt.bee,0,0,27,h.alt.g)}</svg><span>Alternative: <b>${h.alt.bee}</b></span><button data-a="swap">Swap</button><button data-a="noalt" class="danger">Remove</button></div>`
   :`<div class="altrow"><span>No alternative bee</span><button data-a="alt">Add one</button></div>`}</section>`;
- const mut=`<section class="msec"><h4>Mutation</h4><div class="muts">${["",...Object.keys(MUT)].map(k=>`<button data-mut="${k}" class="${h.m===k?"on":""}"><svg viewBox="-9 -9 18 18">${k?badge(0,0,9,k):'<circle r="8" fill="none" stroke="#a99d85" stroke-width="1.5"/><path d="M-5 5L5-5" stroke="#a99d85" stroke-width="1.5"/>'}</svg>${k||"None"}</button>`).join("")}</div>
+ const mut=`<section class="msec"><h4>Mutation</h4><div class="muts">${["",...Object.keys(MUT)].map(k=>`<button data-mut="${k}" class="${h.m===k?"on":""}" style="--k:${k?MUT[k][0]:"#8a96a3"}"><svg viewBox="-9 -9 18 18">${k?badge(0,0,9,k):'<circle r="8" fill="none" stroke="#a99d85" stroke-width="1.5"/><path d="M-5 5L5-5" stroke="#a99d85" stroke-width="1.5"/>'}</svg>${k||"None"}</button>`).join("")}</div>
   ${h.m?`<label class="field">${h.m} value<input data-f="mv" maxlength="12" placeholder="e.g. +35%" value="${esc(h.mv||"")}"></label>`:""}</section>`;
  let eq=`<section class="msec"><h4>Beequip</h4><div class="eqpick"><button type="button" class="eqcur" data-a="eqlist" aria-expanded="${eqOpen}">${eqIcon(h.q)}<span>${h.q||"No beequip"}</span><i class="chev"></i></button>
   ${eqOpen?`<ul class="eqopts">${["",...choices].map(q=>`<li><button type="button" data-eq="${q}" class="${(h.q||"")===q?"on":""}">${eqIcon(q)}<span>${q||"None"}</span></button></li>`).join("")}</ul>`:""}</div>`;
@@ -23,6 +23,7 @@ function details(h){
    :`<span>${name}${kind==="H"?" (hive)":""}</span><input data-ev="${i}" maxlength="12" placeholder="${range==="wax"?"waxed":range}" aria-label="${name}" value="${esc((h.ev||{})[i]||"")}">`).join("")}</div>`;
  return bee+mut+eq+"</section>"}
 function menu(){const m=$("menu");if(!sel)return closeMenu();$("tip").hidden=true;const h=hive[sel-1],act=ACT[OWN[sel]];
+ m.classList.toggle("picker",!h||!!picking);
  if(!h||picking)m.innerHTML=`<header><b>${picking==="alt"?"Alternative bee":h?"Change bee":"Add a bee"} · slot ${sel}</b><button data-a="close" aria-label="Close">✕</button></header><div class="pick">${beeGroups("data-pick")}</div>`;
  else m.innerHTML=`<header><svg viewBox="-30 -28 60 56">${split(h,0,0,27,"m")}${marks(0,0,27,h.g,h.m,h.q,h)}</svg><div><b>${h.bee} Bee</b><small>${RARITY[h.bee]} · slot ${sel}</small></div><button data-a="close" aria-label="Close">✕</button></header>
  ${act?`<div class="incombo" style="--c:${col(act.i)}"><b>${LIST[act.i].name}</b><small>${LIST[act.i].fx}</small><div class="acts"><button data-a="movec">Move combo</button><button data-a="removec" class="danger">Remove combo</button>${h.m?`<button data-a="mutc">${h.m} on all</button>`:""}</div></div>`:""}

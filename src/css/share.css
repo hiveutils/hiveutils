@@ -1,0 +1,13 @@
+/* the lines and ring from a popup back to its button */
+.dlgline{z-index:1}.leaders rect{fill:none;stroke:var(--honey);stroke-width:3}
+/* sharing: one box for each way of doing it */
+#share[data-mode=export]{width:min(440px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
+#share .way{margin:0 0 9px;padding:0 10px 10px;border:2px solid #2f4152;border-radius:10px;background:#e9edf1}
+#share .way h3{margin:0 -10px 8px;padding:4px 10px 5px;border-radius:7px 7px 0 0;background:#2f4152;color:#fff;font-size:15px}
+#share .way p{margin:0 0 8px;font-size:13px}
+#share .way .dbtns{margin:0;gap:8px}#share .way .dbtns button,#share .way>button{flex:1;width:100%}
+#share .way .saverow{margin:0}
+#share[data-mode=export] #code{display:none}#share[data-mode=export].showcode #code{display:block}
+/* the picture, seen before it is saved */
+#preview .pvbox{display:flex;justify-content:center}
+#preview #pvimg{max-width:100%;max-height:calc(100dvh - 210px);height:auto;border-radius:8px}

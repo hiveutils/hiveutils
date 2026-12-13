@@ -1,5 +1,7 @@
 /* true while the tutorial is practising: the hive, amulets and optimizer list are not saved */
 let demoing=false;
+/* noted now, as opening a shared hive takes the code off the address */
+const CAME_ON_LINK=location.hash.startsWith("#h=");
 /* A new mutation or beequip starts without the old one's numbers. */
 const setMut=(b,m)=>{if((b.m||"")!==m){b.m=m;delete b.mv}},setEquip=(b,q)=>{if((b.q||"")!==q){b.q=q;delete b.ev;delete b.ex}};
 /* Why a beequip can't go on a bee, or "" if it can. Ability needs aren't tracked, so they are only shown. */

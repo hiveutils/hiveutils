@@ -20,7 +20,7 @@ function decode(text){let t=text.trim();const at=t.indexOf("#h=");if(at>=0)t=dec
   if(RARITY[b.bee]==="Event"){if(seen[b.bee])throw`${b.bee} is an event bee, so the hive can only hold one.`;seen[b.bee]=1}return b});if(look)out.decor=readDecor(look);if(worn)out.amulets=readAmulets(worn);return out}
 function share(mode){drop();panels();draw();const d=$("share"),out=mode==="export";$("sharetitle").textContent=out?"Share hive":"Import a hive";
  $("sharetext").textContent=out?"Send it to someone, or keep it to open again later.":"Paste a hive code, or choose a file you exported. This replaces your current hive, and Undo brings it back.";
- d.dataset.mode=mode;$("code").value=out?encode():"";$("linkbox").value=out?link():"";$("code").readOnly=out;$("shareerr").textContent="";d.showModal();d.focus()}
+ d.dataset.mode=mode;$("code").value=out?encode():"";$("linkbox").value=out?link():"";$("code").readOnly=out;$("shareerr").textContent="";d.classList.remove("showcode");d.showModal();d.focus()}
 const link=()=>location.origin+location.pathname+"#h="+encodeURIComponent(encode());
 $("pvok").onclick=()=>$("preview").close();
 $("export").onclick=()=>{if(!hive.some(Boolean))return toast("Add some bees first, then share");share("export")};$("back").onclick=()=>{$("share").close();$("myhives").click()};
@@ -28,36 +28,63 @@ $("export").onclick=()=>{if(!hive.some(Boolean))return toast("Add some bees firs
 document.querySelectorAll("dialog").forEach(d=>{const outside=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};let from=false;
  if(d.id!=="tour"){d.addEventListener("pointerdown",e=>from=outside(e));d.addEventListener("click",e=>{if(from&&outside(e))d.close()})}d.querySelector(".xbtn").onclick=()=>d.close()});
 $("import").onclick=()=>{$("hives").close();share("import")};
-function copy(text,done,c=$("code")){const ok=()=>{$("share").close();toast(done)},manual=()=>{c.value=text;c.select();if(document.execCommand("copy"))ok();else $("shareerr").textContent="Couldn't copy automatically. Press Ctrl+C or Cmd+C."};
+function copy(text,done,c=$("code")){const ok=()=>{$("share").close();toast(done)},manual=()=>{$("share").classList.add("showcode");c.value=text;c.select();if(document.execCommand("copy"))ok();else $("shareerr").textContent="Couldn't copy automatically. Press Ctrl+C or Cmd+C."};
  navigator.clipboard?navigator.clipboard.writeText(text).then(ok,manual):manual()}
 $("copy").onclick=()=>copy(encode(),"Code copied");
 $("copylink").onclick=()=>copy(link(),"Link copied",$("linkbox"));
 /* A picture can't load anything from elsewhere while it is drawn, so every icon is embedded first. */
 const asData=url=>fetch(url,{referrerPolicy:"no-referrer"}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)}));
 async function picture(){const board=$("board"),svg=board.cloneNode(true),vb=board.viewBox.baseVal,NS="http://www.w3.org/2000/svg",make=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
- /* a strip along the bottom says where the picture came from */
- const foot=36,worn=amWorn(),strip=worn.length?60:0,high=vb.height+strip+foot;
- svg.removeAttribute("id");svg.querySelectorAll(".stkx").forEach(e=>e.remove());svg.setAttribute("xmlns",NS);svg.setAttribute("width",vb.width*3);svg.setAttribute("height",high*3);svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.width} ${high}`);svg.setAttribute("font-family","Fredoka,Nunito,Segoe UI,sans-serif");
+ svg.removeAttribute("id");svg.querySelectorAll(".stkx").forEach(e=>e.remove());svg.setAttribute("xmlns",NS);svg.setAttribute("width",vb.width*3);svg.setAttribute("height",vb.height*3);svg.setAttribute("font-family","Fredoka,Nunito,Segoe UI,sans-serif");
  const live=board.querySelectorAll(".empty,.num");svg.querySelectorAll(".empty,.num").forEach((el,i)=>{const c=getComputedStyle(live[i]);for(const p of["fill","stroke","stroke-width","font-size","font-weight"])el.setAttribute(p,c.getPropertyValue(p))});
- const defs=make("defs",{});document.querySelectorAll("filter[id^=t-],clipPath[id^=c-]").forEach(f=>defs.appendChild(f.cloneNode(true)));
- svg.prepend(defs,make("rect",{x:vb.x,y:vb.y,width:vb.width,height:high,fill:"#f5bb33"}));
- /* equipped amulets sit in a row under the hive */
- svg.append(...worn.map((k,i)=>make("image",{href:amPic(k),x:vb.x+vb.width/2-worn.length*27+i*54+2,y:vb.y+vb.height+5,width:50,height:50})));
- const credit=make("text",{x:vb.x+vb.width/2,y:vb.y+vb.height+strip+foot*.65,"text-anchor":"middle","font-size":19,"font-weight":800,fill:"#fff"});credit.textContent="hiveutils.github.io";
- svg.append(make("rect",{x:vb.x,y:vb.y+vb.height+strip,width:vb.width,height:foot,fill:"#1b2a35"}),credit);
+ const defs=make("defs",{});document.querySelectorAll("filter[id^=t-],clipPath[id^=c-]").forEach(f=>defs.appendChild(f.cloneNode(true)));svg.prepend(defs);
  const cache={};await Promise.all([...svg.querySelectorAll("image")].map(async el=>{const url=el.getAttribute("href");
   try{el.setAttribute("href",await(cache[url]=cache[url]||asData(url)))}
   catch(e){const w=+el.getAttribute("width"),t=make("text",{x:+el.getAttribute("x")+w/2,y:+el.getAttribute("y")+w*.68,"text-anchor":"middle","font-size":w*.45,"font-weight":800,fill:"#1b2a35"});t.textContent=el.dataset.q?initials(el.dataset.q):"";el.replaceWith(t)}}));
- const img=new Image(),url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));
- await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
- const c=document.createElement("canvas");c.width=vb.width*3;c.height=high*3;c.getContext("2d").drawImage(img,0,0);URL.revokeObjectURL(url);
- return new Promise(res=>c.toBlob(res,"image/png"))}
+ const load=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));
+ const art=await load(url),logo=await load(document.querySelector(".brand img").src),ams=await Promise.all(amWorn().map(k=>load(amPic(k))));URL.revokeObjectURL(url);
+ await Promise.all(["600 30px Fredoka","700 15px Nunito"].map(f=>document.fonts.load(f)));
+ return drawCard(art,logo,ams,vb.width/vb.height)}
+/* The saved picture is a card: a title bar with the totals, the hive, and beside it the combos and amulets on it. */
+function drawCard(art,logo,ams,ratio){const bees=hive.filter(Boolean),PAD=16,HEAD=92,FOOT=40,HW=430,HH=HW/ratio,SIDE=330,ROW=52,
+ combos=ACT.map(m=>m.i),amH=ams.length?44+Math.ceil(ams.length/4)*74:0,kinds=Object.entries(bees.reduce((o,b)=>(o[b.bee]=(o[b.bee]||0)+1,o),{})).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),
+ beeH=kinds.length?44+Math.ceil(kinds.length/2)*26:0,side=44+Math.max(combos.length,1)*ROW+(beeH?beeH+PAD:0)+(amH?amH+PAD:0),
+ body=Math.max(HH+20,side),W=PAD*3+HW+20+SIDE,H=HEAD+PAD+body+PAD+FOOT,cv=document.createElement("canvas"),g=cv.getContext("2d");
+ cv.width=W*2;cv.height=H*2;g.scale(2,2);
+ const box=(x,y,w,h,r,fill,line,thick=3)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();if(line){g.lineWidth=thick;g.strokeStyle=line;g.stroke()}};
+ const font=(size,heavy)=>`${heavy?600:700} ${size}px ${heavy?"Fredoka":"Nunito"},"Segoe UI",sans-serif`;
+ /* text that is too long loses its end and gets dots */
+ const text=(t,x,y,size,heavy,fill,align="left",max=1e4)=>{g.font=font(size,heavy);g.fillStyle=fill;g.textAlign=align;g.textBaseline="middle";
+  if(g.measureText(t).width>max){while(t.length>1&&g.measureText(t+"…").width>max)t=t.slice(0,-1);t+="…"}g.fillText(t,x,y);return g.measureText(t).width};
+ box(0,0,W,H,0,"#2f4152");
+ box(0,0,W,HEAD,0,"#ffc21a");box(0,HEAD-5,W,5,0,"#1b2a35");
+ g.drawImage(logo,PAD,15,58,58);text("HiveUtils",PAD+70,34,32,true,"#1b2a35");text("Bee Swarm Simulator hive",PAD+71,62,14,false,"#1b2a35");
+ /* totals, right to left */
+ let x=W-PAD;const chip=(value,label,fill)=>{g.font=font(22,true);const a=g.measureText(value).width;g.font=font(11,false);const w=Math.max(a,g.measureText(label).width)+22;x-=w;
+  box(x,18,w,52,9,fill,"#1b2a35",2);text(value,x+w/2,36,22,true,"#fff","center");text(label,x+w/2,58,11,false,"#fff","center");x-=8};
+ const count=list=>bees.filter(b=>list.includes(b.bee)).length,red=count(RED),blue=count(BLUE);
+ chip(String(bees.length-red-blue),"colourless","#64707c");chip(String(blue),"blue","#2569a8");chip(String(red),"red","#c2371f");chip(String(bees.filter(b=>b.g).length),"gifted","#2f4152");chip(`${bees.length}/${owned}`,"bees","#1b2a35");
+ /* the hive on its honey background */
+ const top=HEAD+PAD;box(PAD,top,HW+20,body,12,"#f5bb33","#1b2a35");g.drawImage(art,PAD+10,top+(body-HH)/2,HW,HH);
+ const sx=PAD*2+HW+20,heading=(t,y,h,fill,n)=>{box(sx,y,SIDE,h,12,"#e9edf1","#1b2a35");box(sx,y,SIDE,34,[12,12,0,0],fill,"#1b2a35");text(t,sx+12,y+18,16,true,"#fff");if(n!==undefined)text(String(n),sx+SIDE-12,y+18,16,true,"#fff","right")};
+ const comboH=body-(amH?amH+PAD:0)-(beeH?beeH+PAD:0);heading("Combos",top,comboH,"#2f4152",combos.length);
+ if(!combos.length)text("No combos yet",sx+SIDE/2,top+66,14,false,"#4a5864","center");
+ combos.forEach((i,k)=>{const y=top+42+k*ROW,c=LIST[i];box(sx+8,y,SIDE-16,ROW-7,8,"#fff","#9da5ae",2);box(sx+8,y,9,ROW-7,[8,0,0,8],hue(i));
+  text(c.name,sx+26,y+15,15,true,"#1b2a35","left",SIDE-44);text(c.fx,sx+26,y+33,11.5,false,"#4a5864","left",SIDE-44)});
+ if(beeH){const y=top+comboH+PAD;heading("Bees",y,beeH,"#2f4152",kinds.length);
+  kinds.forEach(([name,n],k)=>{const bx=sx+8+(k%2)*(SIDE-12)/2,by=y+40+Math.floor(k/2)*26,w=(SIDE-20)/2;box(bx,by,w,22,6,"#fff","#9da5ae",2);
+   text(name,bx+8,by+12,12.5,false,"#1b2a35","left",w-42);text("×"+n,bx+w-7,by+12,13,true,"#1b2a35","right")})}
+ if(amH){const y=top+comboH+PAD+(beeH?beeH+PAD:0);heading("Amulets",y,amH,"#2f4152",ams.length);
+  ams.forEach((pic,k)=>{const cx=sx+14+(k%4)*78,cy=y+44+Math.floor(k/4)*74;box(cx,cy,68,66,10,"#fff","#9da5ae",2);g.drawImage(pic,cx+8,cy+7,52,52)})}
+ box(0,H-FOOT,W,FOOT,0,"#1b2a35");text("hiveutils.github.io",W/2,H-FOOT/2+1,19,true,"#fff","center");
+ return new Promise(res=>cv.toBlob(res,"image/png"))}
 const download=(blob,name)=>{const l=document.createElement("a");l.href=URL.createObjectURL(blob);l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000)};
-/* a saved picture is shown back, with the button to save it again */
+/* a picture is shown first; it is only downloaded when you ask */
 let pvBlob,pvName;
-function showPicture(b,name,what){download(b,name);pvBlob=b;pvName=name;const pv=$("pvimg");if(pv.src.startsWith("blob:"))URL.revokeObjectURL(pv.src);pv.src=URL.createObjectURL(b);pv.alt=what;$("pvfile").textContent=name;$("preview").showModal();$("preview").focus()}
-$("pvsave").onclick=()=>download(pvBlob,pvName);
-$("picture").onclick=()=>{hi=null;draw();picture().then(b=>{$("share").close();showPicture(b,"my-hive.png","Your saved hive picture")},()=>$("shareerr").textContent="Couldn't make the picture in this browser.")};
+function showPicture(b,name,what){$("pvsave").textContent="Download";pvBlob=b;pvName=name;const pv=$("pvimg");if(pv.src.startsWith("blob:"))URL.revokeObjectURL(pv.src);pv.src=URL.createObjectURL(b);pv.alt=what;$("pvfile").textContent=name;$("preview").showModal();$("preview").focus()}
+$("pvsave").onclick=()=>{download(pvBlob,pvName);$("pvsave").textContent="Downloaded ✓"};
+$("picture").onclick=()=>{hi=null;draw();picture().then(b=>{showPicture(b,"my-hive.png","Your hive picture")},()=>$("shareerr").textContent="Couldn't make the picture in this browser.")};
 /* Named hives, kept in this browser. */
 const saves=()=>{try{const v=JSON.parse(localStorage.getItem("saves"));return Array.isArray(v)?v.filter(x=>x&&typeof x.name==="string"&&typeof x.code==="string"):[]}catch(e){return[]}};
 const keep=list=>{try{localStorage.setItem("saves",JSON.stringify(list));return true}catch(e){toast("This browser won't let the site save");return false}};
@@ -82,7 +109,7 @@ $("askno").onclick=()=>$("ask").close();$("askyes").onclick=()=>{$("ask").close(
 $("clear").onclick=()=>{drop();if(!hive.some(Boolean))return toast("The hive is already empty");const n=hive.filter(Boolean).length;
  ask("Clear the hive?",`This removes ${n===1?"your 1 bee":`all ${n} bees`}. Undo brings them back.`,"Clear hive",()=>{snap();hive=Array(50).fill(null);panels();all();toast("Cleared. Undo brings it back")})};
 $("undo").onclick=()=>step(past,future);$("redo").onclick=()=>step(future,past);
-addEventListener("keydown",e=>{const k=e.key.toLowerCase();if($("share").open||$("hives").open||$("amdlg").open||$("preview").open||$("tour").open||$("ask").open||(e.target.matches("input,select,textarea")&&k!=="escape"))return;
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if($("share").open||$("hives").open||$("amdlg").open||$("preview").open||$("tour").open||$("ask").open||$("home").open||(e.target.matches("input,select,textarea")&&k!=="escape"))return;
  if(k==="escape"){sheet();drop();panels();draw()}
  if((k==="delete"||k==="backspace")&&sel&&hive[sel-1]){e.preventDefault();remove([sel])}
  if((e.ctrlKey||e.metaKey)&&(k==="z"||k==="y")){e.preventDefault();$(k==="y"||e.shiftKey?"redo":"undo").click()}});

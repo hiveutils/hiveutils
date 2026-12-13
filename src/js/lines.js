@@ -9,3 +9,18 @@ function slotLines(){$("lines").innerHTML=["tip","menu"].map(id=>{const card=$(i
 const lineWatch=new MutationObserver(slotLines),lineSize=new ResizeObserver(slotLines);
 ["tip","menu"].forEach(id=>{lineWatch.observe($(id),{attributes:true,attributeFilter:["hidden","style","data-n"]});lineSize.observe($(id))});
 addEventListener("resize",()=>requestAnimationFrame(slotLines));
+/* A popup is tied back to the button that opened it, which also gets a ring. The button is remembered by name
+   as well, because a list is often redrawn while its popup is up. Only the popup on top has a line. */
+let openedBy=null;const popups=[];
+const nameOf=b=>b.id?"#"+b.id:[...b.attributes].filter(a=>a.name.startsWith("data-")).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join("");
+addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&!b.classList.contains("xbtn"))openedBy={el:b,name:nameOf(b)}},true);
+function popupLines(){document.querySelectorAll("dialog:not(#home):not(#tour)").forEach(d=>{let svg=d.querySelector(":scope>.dlgline");
+ if(!d.open||d!==popups.at(-1)){if(svg)svg.innerHTML="";return}
+ if(!svg){svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","leaders dlgline");svg.setAttribute("aria-hidden","true");d.append(svg)}
+ const f=d.from,b=f&&(f.el.isConnected?f.el:f.name&&document.querySelector("button"+f.name)),a=b&&!d.contains(b)&&b.getBoundingClientRect(),c=d.getBoundingClientRect();
+ svg.innerHTML=a&&a.width&&!$("tour").open&&!(a.left+a.width/2>c.left&&a.left+a.width/2<c.right&&a.top+a.height/2>c.top&&a.top+a.height/2<c.bottom)
+  ?`<rect x="${a.left-4}" y="${a.top-4}" width="${a.width+8}" height="${a.height+8}" rx="10"/>`+leader(a,c):""})}
+const dlgSize=new ResizeObserver(popupLines),dlgOpen=new MutationObserver(list=>{list.forEach(({target:d})=>{const i=popups.indexOf(d);
+  if(!d.open){if(i>=0)popups.splice(i,1)}else if(i<0){popups.push(d);d.from=openedBy}});popupLines()});
+document.querySelectorAll("dialog:not(#home):not(#tour)").forEach(d=>{dlgOpen.observe(d,{attributes:true,attributeFilter:["open"]});dlgSize.observe(d)});
+addEventListener("resize",()=>requestAnimationFrame(popupLines));

@@ -28,4 +28,5 @@ addEventListener("resize",()=>{if(!$("tour").open)return;if(seen(tourSteps[tourA
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("tour").open){e.stopPropagation();$("tour").close()}},true);
 /* it opens by itself on the first visit from a device and never again (the ? button replays it). The visit is noted
    straight away, so leaving halfway doesn't bring it back; someone with a hive already, or arriving on a shared one, has no need */
-try{if(!localStorage.getItem("tour")){localStorage.setItem("tour","1");if(!location.hash&&!hive.some(Boolean)&&!saves().length)requestAnimationFrame(startTour)}}catch(e){}
+try{if(!localStorage.getItem("tour")){localStorage.setItem("tour","1");if(!location.hash&&!hive.some(Boolean)&&!saves().length)
+  $("home").open?$("home").addEventListener("close",()=>setTimeout(startTour),{once:true}):requestAnimationFrame(startTour)}}catch(e){}
