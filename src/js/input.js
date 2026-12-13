@@ -5,7 +5,7 @@ addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("#menu"))re
  if(!n)return;e.preventDefault();$("tip").hidden=true;drag={x:e.clientX,y:e.clientY,n,on:false,type:e.pointerType,painted:false};
  if(held&&held.kind==="brush"){drag.painted=true;stroke=false;brushAt(n)}
  else if(held&&held.kind==="bee"){drag.painted=true;snap();const r=result(held,n);hive=r.next;if(RARITY[held.name]==="Event"){toast(held.name+" placed");held=null;panels()}all()}});
-addEventListener("pointermove",e=>{const n=slotAt(e);
+addEventListener("pointermove",e=>{if(stickerHeld())return;const n=slotAt(e);
  if(drag&&!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){drag.on=true;sel=null;closeMenu();
   if(drag.src){const d=drag.src.dataset;held=d.b?pickUp(d.b):group(+d.i);panels()}
   else if(!held&&hive[drag.n-1])held=lift([drag.n],drag.n,hive[drag.n-1].bee)}
@@ -23,7 +23,7 @@ addEventListener("pointerup",e=>{const d=drag;if(!d)return;const n=slotAt(e);dra
 addEventListener("pointercancel",()=>{if(drag){const was=drag.on;drag=null;ghost();if(was){held=null;panels();draw()}}});
 $("board").addEventListener("pointerleave",e=>{if(e.pointerType==="touch")return;$("tip").hidden=true;hi=null;if(!drag){hover=armed=null}draw()});
 $("board").addEventListener("contextmenu",e=>{e.preventDefault();const n=slotAt(e);if(held){drop();panels();return draw()}if(n&&hive[n-1]){remove([n]);toast("Removed. Ctrl+Z brings it back")}});
-$("active").onmouseover=e=>{const l=e.target.closest("li[data-k]");const k=l?+l.dataset.k:null;if(k!==hi){hi=k;draw()}};
+$("active").onmouseover=e=>{if(stickerHeld())return;const l=e.target.closest("li[data-k]");const k=l?+l.dataset.k:null;if(k!==hi){hi=k;draw()}};
 $("active").onmouseleave=()=>{hi=null;draw()};
 $("tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.close!==undefined)return sheet();
@@ -51,7 +51,7 @@ function rfilter(){const q=(rwords[rtab]||"").trim().toLowerCase(),list=$(rtab);
  list.querySelector(".nomatch")?.remove();if(q&&rows&&!shown)list.insertAdjacentHTML("beforeend",`<li class="nomatch">Nothing matches.</li>`)}
 function rshow(){$("rsearch").hidden=!RFIND[rtab];$("rsearch").placeholder=RFIND[rtab]||"";$("rsearch").setAttribute("aria-label",RFIND[rtab]||"Search");$("rsearch").value=rwords[rtab]||"";rfilter()}
 {const hexes=`<svg viewBox="0 0 24 24">${[[7.95,12],[16.05,7.32],[16.05,16.68]].map(([x,y])=>`<polygon points="${hexPts(x,y,5.4)}" fill="#ffb000" stroke="#1b2a35" stroke-width="1.6" stroke-linejoin="round"/>`).join("")}</svg>`,
- bee=`<svg viewBox="0 0 24 24"><polygon points="${hexPts(12,12,11.5)}" fill="#ffb000" stroke="#a87300" stroke-width="1.2" stroke-linejoin="round"/><image href="${URLS.Basic}" x="3" y="3" width="18" height="18"/></svg>`,TI={bees:bee,combos:hexes,muts:wimg(NEONURL),equips:wimg(CASEURL),active:hexes,hive:`<svg viewBox="0 0 24 24">${[[12,12],[18.3,15.64],[12.0,19.27],[5.7,15.64],[5.7,8.36],[12.0,4.73],[18.3,8.36]].map(([x,y])=>`<polygon points="${hexPts(x,y,4.2)}" fill="#ffd509" stroke="#1b2a35" stroke-width="1.4"/>`).join("")}</svg>`,bonuses:wimg(STARURL),abils:wimg(abUrl("Haste")),curmuts:wimg(NEONURL),curequips:wimg(CASEURL)};
+ bee=`<svg viewBox="0 0 24 24"><polygon points="${hexPts(12,12,11.5)}" fill="#ffb000" stroke="#a87300" stroke-width="1.2" stroke-linejoin="round"/><image href="${URLS.Basic}" x="3" y="3" width="18" height="18"/></svg>`,TI={bees:bee,combos:hexes,muts:wimg(NEONURL),equips:wimg(CASEURL),decor:wimg("img/sticker/round-basic-bee.webp"),active:hexes,hive:`<svg viewBox="0 0 24 24">${[[12,12],[18.3,15.64],[12.0,19.27],[5.7,15.64],[5.7,8.36],[12.0,4.73],[18.3,8.36]].map(([x,y])=>`<polygon points="${hexPts(x,y,4.2)}" fill="#ffd509" stroke="#1b2a35" stroke-width="1.4"/>`).join("")}</svg>`,bonuses:wimg(STARURL),abils:wimg(abUrl("Haste")),curmuts:wimg(NEONURL),curequips:wimg(CASEURL)};
  document.querySelectorAll("#dock [data-open]").forEach(b=>{const k=b.dataset.open==="active"?"hive":b.dataset.open;b.insertAdjacentHTML("afterbegin",`<span class="ti" aria-hidden="true">${TI[k]}</span>`)});
  document.querySelectorAll("[data-tab],[data-rtab]").forEach(b=>{const k=b.dataset.tab||b.dataset.rtab;const txt=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(txt){const l=document.createElement("span");l.className="lbl";l.textContent=txt.textContent.trim();txt.replaceWith(l)}
   b.title=b.querySelector(".lbl")?.textContent||"";if(TI[k])b.insertAdjacentHTML("afterbegin",`<span class="ti" aria-hidden="true">${TI[k]}</span>`)});

@@ -20,7 +20,8 @@ The license does not cover game names or artwork. This is an unofficial fan
 tool, not affiliated with or endorsed by Roblox or the game's creator. The pictures are copies kept so the
 site keeps working: bee icons come from Roblox's servers, and beequip, ability and item pictures from the
 [Bee Swarm Simulator Wiki](https://bee-swarm-simulator.fandom.com/). They belong to their owners.
-The fonts, Fredoka and Nunito, are under the SIL Open Font License.
+Sticker and hive skin icons are game art taken from [bss-sticker-tracker](https://github.com/qxDawidxp/bss-sticker-tracker),
+which got them from the wiki. The fonts, Fredoka and Nunito, are under the SIL Open Font License.
 
 Bee abilities are taken from [BSS Tools](https://bss-tools.com/tools/hive-builder), beequip stat
 ranges from [BSS Calculator](https://beeswarmsimulatorcalculator.net/database/beequips), and the

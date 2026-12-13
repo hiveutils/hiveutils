@@ -56,7 +56,7 @@ function equipList(){const box=$("equiplist"),top=box.scrollTop,query=$("eqsearc
   box.querySelectorAll("section").forEach(c=>{let found=false;c.querySelectorAll("[data-find]").forEach(b=>{const hit=b.dataset.find.includes(t);found=found||hit;b.hidden=!hit});c.hidden=!found;any=any||found});
   $("eqnone").hidden=any};
  $("eqsearch").value=query;$("eqsearch").oninput=filter;filter();box.scrollTop=top}
-function panels(){$("giftslot").innerHTML=toggleRow(gift,'id="gift"',"Place as gifted",starSvg);$("mutslot").innerHTML=mutControls();$("equipslot").innerHTML=equipControls();equipList();document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));["bees","combos","muts","equips"].forEach(t=>$("tab-"+t).hidden=t!==tab);
+function panels(){$("giftslot").innerHTML=toggleRow(gift,'id="gift"',"Place as gifted",starSvg);$("mutslot").innerHTML=mutControls();$("equipslot").innerHTML=equipControls();equipList();document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));["bees","combos","muts","equips","decor"].forEach(t=>$("tab-"+t).hidden=t!==tab);if(tab==="decor")decorPanel();
  const s=$("bees").scrollTop,s2=$("combolist").scrollTop;$("bees").innerHTML=beeGroups("data-b");if(tab==="combos")combos();$("bees").scrollTop=s;$("combolist").scrollTop=s2;hint()}
 let tipTimer,tipShown="";
 const fadeTip=ms=>{clearTimeout(tipTimer);tipTimer=setTimeout(()=>{if(!held)$("hint").classList.add("faded")},ms)};

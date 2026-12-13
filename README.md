@@ -85,7 +85,8 @@ Fixes and new bees, combos or beequips are welcome. Fork the repository, make th
 
 The code is under the [MIT License](LICENSE). The license does **not** cover game names or artwork: the pictures in
 `public/img/` and the backgrounds belong to their owners (see `tools/sources.json` for where the icons and fonts came
-from). This is an unofficial fan tool, not affiliated with or endorsed by Roblox or the game's creator. The fonts,
+from). Sticker and hive skin icons are game art taken from [bss-sticker-tracker](https://github.com/qxDawidxp/bss-sticker-tracker),
+which got them from the wiki. This is an unofficial fan tool, not affiliated with or endorsed by Roblox or the game's creator. The fonts,
 Fredoka and Nunito, are under the [SIL Open Font License](https://openfontlicense.org/).
 
 Maintained by GrandDom.

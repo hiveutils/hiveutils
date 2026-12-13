@@ -1,0 +1,12 @@
+/* the Stickers tab borrows the Bees tab's wells and tiles */
+#stksearch{width:100%;background:#eef1f4;border:2px solid var(--line);border-radius:9px;padding:7px 12px;font-size:16px}
+#tab-decor .bee{cursor:pointer;text-align:center;line-height:1.15;justify-content:flex-start}
+#tab-decor .bee img,#tab-decor .noskin{width:52px;height:48px;object-fit:contain;pointer-events:none}
+#tab-decor .noskin{display:grid;place-items:center;font-size:24px;color:var(--soft)}
+#tab-decor .bee>span:last-child{max-width:100%;overflow-wrap:anywhere}
+#tab-decor .bee.on{background:#fff3c4;border-color:#c48800}
+.stk{cursor:grab}.stk:active{cursor:grabbing}
+.stk image,.stkx{pointer-events:all;touch-action:none}
+#stkghost{position:fixed;z-index:9;width:56px;height:56px;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}
+body.stkdrag #grid,body.stkdrag #grid *{pointer-events:none}
+body.stkdrag{cursor:grabbing}

@@ -1,0 +1,71 @@
+/* Hive skin and stickers. Stickers go beside the hive, never over the bee slots, and at most 50, as in the game. */
+const SKIN_BY={},STK_BY={};SKINS.forEach(n=>SKIN_BY[slug(n)]=n);STICKERS.forEach(n=>STK_BY[slug(n)]=n);
+const clampSt=(x,y)=>[Math.round(x<198?Math.min(Math.max(x,-70),-20):Math.max(Math.min(x,468),416)),Math.round(Math.min(Math.max(y,45),839))];
+/* skin;sticker@x@y;... Anything can arrive in a stranger's link, so only known names and sensible numbers get through. */
+function readDecor(t){const[skin,...list]=String(t).split(";"),out={skin:Object.hasOwn(SKIN_BY,skin)?skin:"",st:[]};
+ list.forEach(p=>{const[k,x,y]=p.split("@");if(out.st.length<50&&Object.hasOwn(STK_BY,k)&&isFinite(+x)&&isFinite(+y)){const[a,b]=clampSt(+x,+y);out.st.push({k,x:a,y:b})}});return out}
+const writeDecor=()=>decor.skin||decor.st.length?[decor.skin,...decor.st.map(s=>s.k+"@"+s.x+"@"+s.y)].join(";"):"";
+let decor={skin:"",st:[]},stSel=null,stDrag=null;try{decor=readDecor(localStorage.getItem("decor")||"")}catch(e){}
+/* A skin is the hive's backing, as in the game: [backing, empty cells, their edge], colours taken from each skin's own icon */
+const SKINCOL={"basic-red":["#f05848","#903018","#6a200e"],"basic-blue":["#4068f8","#2848b8","#1b327f"],"basic-pink":["#e090c0","#a06088","#73405f"],
+ "basic-green":["#40d850","#107820","#0a5415"],"basic-white":["#f0f0f0","#b4b4b4","#888880"],"basic-black":["#404040","#181818","#000000"],
+ "wavy-yellow":["#f8e058","#b89820","#887018"],"wavy-cyan":["#78e8f0","#386870","#27494e"],"wavy-purple":["#8848e0","#381070","#240850"],
+ "wavy-festive":["#287838","#881818","#5c0e0e"],"wavy-doodle":["#f0f0f8","#60d868","#35a83e"],"icy-crowned":["#c0f8f8","#68b8c0","#3f868e"]};
+/* the frame follows the honeycomb itself; empty cells take a pale wash of the skin's colour */
+const wash=(hex,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-t)+255*t).toString(16).padStart(2,"0")).join("");
+function drawDecor(){const st=decor.st.length,key=decor.skin.replace(/-hive-skin$/,""),c=SKINCOL[key],b=$("board");
+ b.setAttribute("viewBox",c?`${st?-104:-10} 0 ${st?606:416} 884`:`${st?-104:4} 13 ${st?606:390} 858`);
+ const dark=key==="basic-black";
+ [["--cell",c&&wash(c[0],dark?.12:.62)],["--cellline",c&&c[1]],["--cellnum",c&&(dark?"#cfcfcf":c[2])]].forEach(([k,v])=>v?b.style.setProperty(k,v):b.style.removeProperty(k));
+ const comb=(r,fill)=>`<g fill="${fill}">`+Array.from({length:50},(_,i)=>`<polygon points="${hexPts(...pos(i+1),r)}"/>`).join("")+"</g>";
+ $("wall").innerHTML=c?comb(R+17,c[2])+comb(R+12,c[0]):"";
+ $("decor").innerHTML=decor.st.map((s,i)=>`<g class="stk" data-s="${i}"><image href="img/sticker/${s.k}.webp" x="${s.x-32}" y="${s.y-32}" width="64" height="64"><title>${STK_BY[s.k]}</title></image>${stSel===i?`<g class="stkx"><circle cx="${s.x+26}" cy="${s.y-26}" r="17" fill="#d0021b" stroke="#fff" stroke-width="3"/><path d="M${s.x+19} ${s.y-33}l14 14m0-14l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:""}</g>`).join("")}
+function saveDecor(){try{localStorage.setItem("decor",writeDecor())}catch(e){}drawDecor();if(tab==="decor")decorPanel()}
+/* a code that carries a look brings it along; one without leaves yours alone */
+const useDecor=next=>{if(next.decor){decor=next.decor;stSel=null;saveDecor()}};
+function freeSpot(){for(let k=0;;k++){const side=k%2,row=Math.floor(k/2)%11,layer=Math.floor(k/22),[x,y]=clampSt((side?444:-46)+(layer%2?(side?-20:20):0),64+row*72+layer*24);
+ if(k>200||!decor.st.some(s=>Math.hypot(s.x-x,s.y-y)<22))return[x,y]}}
+/* laid out like the Bees tab: a search box over wells of tiles */
+const decorTile=(attr,k,img,name,label)=>`<button type="button" class="bee" ${attr}="${k}" title="${name}">${img?`<img src="${img}" alt="" loading="lazy">`:`<span class="noskin" aria-hidden="true">✕</span>`}<span>${label||name}</span></button>`;
+const well=(title,tiles)=>`<section class="well"><h4>${title}</h4><div class="grid">${tiles}</div></section>`;
+function decorList(){const q=$("stksearch").value.trim().toLowerCase(),hit=(n,group)=>!q||n.toLowerCase().includes(q)||group.toLowerCase()===q;
+ const skins=SKINS.filter(n=>hit(n,"Hive skins"));
+ $("stks").innerHTML=((skins.length?well("Hive skins",(q?"":decorTile("data-skin","","","No skin","None"))+skins.map(n=>decorTile("data-skin",slug(n),`img/skin/${slug(n)}.webp`,n,n.replace(" Hive Skin",""))).join("")):"")+
+  Object.entries(STK_GROUPS).map(([g,l])=>{const list=l.filter(n=>hit(n,g));return list.length?well(g,list.map(n=>decorTile("data-stk",slug(n),`img/sticker/${slug(n)}.webp`,n)).join("")):""}).join(""))||`<p class="hint">No stickers match.</p>`;
+ decorMarks()}
+const decorMarks=()=>$("stks").querySelectorAll("[data-skin]").forEach(b=>b.classList.toggle("on",b.dataset.skin===decor.skin));
+function decorPanel(){if($("stks").firstChild)decorMarks();else decorList();
+ $("stkn").textContent=decor.st.length+" / 50 stickers";$("stkclear").disabled=!decor.st.length}
+/* drag a sticker out of the panel onto the hive; like bees, by mouse or pen, since a finger scrolls the list */
+let stNew=null,stDropped=false;
+const stickerHeld=()=>!!(stDrag&&stDrag.moved||stNew&&stNew.ghost);
+function stHush(){document.body.classList.add("stkdrag");$("tip").hidden=true;if(hi!==null||hover!==null){hi=hover=null;draw()}}
+const stWake=()=>document.body.classList.remove("stkdrag");
+$("tab-decor").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-stk]");stDropped=false;if(!b||e.button!==0||e.pointerType==="touch")return;e.preventDefault();stNew={k:b.dataset.stk,x:e.clientX,y:e.clientY,ghost:null}});
+addEventListener("pointermove",e=>{const d=stNew;if(!d)return;if(!d.ghost){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;d.ghost=document.body.appendChild(Object.assign(new Image(),{id:"stkghost",src:`img/sticker/${d.k}.webp`,alt:""}));stHush()}
+ d.ghost.style.left=e.clientX+"px";d.ghost.style.top=e.clientY+"px"});
+function stCancel(){const d=stNew;stNew=null;stWake();if(d&&d.ghost)d.ghost.remove();return d}
+addEventListener("pointercancel",stCancel);
+addEventListener("pointerup",e=>{const d=stCancel();if(!d||!d.ghost)return;stDropped=true;
+ const under=document.elementFromPoint(e.clientX,e.clientY);if(!under||under.closest("#tools,#activewin,header,#dock"))return;
+ if(decor.st.length>=50)return toast("A hive holds 50 stickers at most");
+ const s={k:d.k,x:-46,y:64};decor.st.push(s);stSel=null;drawDecor();/* the view widens for the first sticker, so measure after drawing */
+ const p=boardPoint(e);[s.x,s.y]=clampSt(p.x,p.y);saveDecor()});
+$("tab-decor").onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const d=b.dataset;
+ if(d.stk&&stDropped){stDropped=false;return}
+ if(d.skin!==undefined){decor.skin=d.skin;return saveDecor()}
+ if(d.stk){if(decor.st.length>=50)return toast("A hive holds 50 stickers at most");const[x,y]=freeSpot();decor.st.push({k:d.stk,x,y});stSel=null;saveDecor();toast(`Added ${STK_BY[d.stk]}. Drag it where you like`);if(COMPACT.matches)sheet();return}
+ if(b.id==="stkclear"){if(b.textContent!=="Sure?"){b.textContent="Sure?";return}b.textContent="Remove all";decor.st=[];stSel=null;saveDecor()}};
+$("stksearch").oninput=()=>{decorList();$("stks").scrollTop=0};
+/* drag to move; a tap shows the remove button */
+const boardPoint=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform($("board").getScreenCTM().inverse());
+$("decor").addEventListener("pointerdown",e=>{const g=e.target.closest(".stk");if(!g||e.button!==0)return;e.preventDefault();e.stopPropagation();const i=+g.dataset.s;
+ if(e.target.closest(".stkx")){decor.st.splice(i,1);stSel=null;return saveDecor()}
+ const p=boardPoint(e),s=decor.st[i];stDrag={i,dx:s.x-p.x,dy:s.y-p.y,x:e.clientX,y:e.clientY,moved:false};try{$("board").setPointerCapture(e.pointerId)}catch(err){}});
+$("board").addEventListener("pointermove",e=>{const d=stDrag;if(!d)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;if(!d.moved)stHush();d.moved=true;stSel=null;
+ const p=boardPoint(e),[x,y]=clampSt(p.x+d.dx,p.y+d.dy);Object.assign(decor.st[d.i],{x,y});drawDecor()});
+const stDrop=()=>{const d=stDrag;if(!d)return;stDrag=null;stWake();if(!d.moved)stSel=stSel===d.i?null:d.i;saveDecor()};
+$("board").addEventListener("pointerup",stDrop);$("board").addEventListener("pointercancel",stDrop);
+$("decor").addEventListener("contextmenu",e=>{const g=e.target.closest(".stk");if(!g)return;e.preventDefault();e.stopPropagation();decor.st.splice(+g.dataset.s,1);stSel=null;saveDecor()});
+addEventListener("pointerdown",e=>{if(stSel!==null&&!e.target.closest("#decor")){stSel=null;drawDecor()}});
+drawDecor();
