@@ -6,6 +6,7 @@ sharp paths and the colours measured, so the site can draw each hive crisply at 
 """
 import json
 import math
+import re
 from pathlib import Path
 from PIL import Image, ImageChops, ImageFilter
 
@@ -168,7 +169,25 @@ def darker(hex_, t):
 
 
 # where the hive sits on the board, in board units: the wall behind the slots, the floor below
-LEFT, RIGHT, TOP, WALL_END, FLOOR_END, RIM = -100, 496, -38, 892, 1052, 14
+LEFT, RIGHT, TOP, WALL_END, FLOOR_END, RIM = -100, 496, -38, 892, 1122, 14
+
+
+PAD_RX, PAD_RY = 170, 58  # the pad is a wide oval in the middle of the base, a little over half the hive across
+# one clean skin of each shape shows where the pad is in the icons; on white floors it cannot be told apart
+REF = {"basic": "basic-blue", "wavy": "wavy-purple", "icy": "icy-crowned"}
+
+
+def icon_pad(family):
+    """Centre and radii of the white pad on the flattened floor of the family's reference skin."""
+    icon = Image.open(SKINS / f"{REF[family]}-hive-skin.webp").convert("RGBA").resize((128 * S, 128 * S), Image.BICUBIC)
+    icon.putalpha(silhouette(icon))
+    floor = whole_floor(face(icon, SHAPES[family]["floor"], (WIDTH, FLOOR)))
+    rgb = floor.load()
+    low = 195 if family == "icy" else 215
+    white = [(x, y) for x in range(0, floor.width, 2) for y in range(0, floor.height, 2)
+             if rgb[x, y][3] > 250 and min(rgb[x, y][:3]) > low and max(rgb[x, y][:3]) - min(rgb[x, y][:3]) < 16]
+    xs, ys = sorted(p[0] for p in white), sorted(p[1] for p in white)
+    return (xs[2] + xs[-3]) / 2, (ys[2] + ys[-3]) / 2, (xs[-3] - xs[2]) / 2, (ys[-3] - ys[2]) / 2
 
 
 def main():
@@ -190,21 +209,18 @@ def main():
         sides = lambda y0, y1: colour(flat, (0.04, y0, 0.15, y1)) if key != "icy-crowned" else colour(flat, (0.18, y0, 0.26, y1))
         shades = [sides(0.12, 0.2), sides(0.45, 0.55), sides(0.82, 0.9)]
         ground = colour(floor.crop((0, 0, int(floor.width * 0.2), floor.height)), (0, 0.1, 1, 0.6))
-        # the white pad: where it is and how it is shaded
-        rgb = floor.load()
-        white = [(x, y) for x in range(0, floor.width, 2) for y in range(0, floor.height, 2)
-                 if rgb[x, y][3] > 250 and min(rgb[x, y][:3]) > 215 and max(rgb[x, y][:3]) - min(rgb[x, y][:3]) < 16]
-        xs, ys = sorted(p[0] for p in white), sorted(p[1] for p in white)
-        cx, cy = (xs[2] + xs[-3]) / 2, (ys[2] + ys[-3]) / 2
-        rx, ry = (xs[-3] - xs[2]) / 2, (ys[-3] - ys[2]) / 2
-        fx, fy = (RIGHT - LEFT) / floor.width, (FLOOR_END - WALL_END) / floor.height
+        # the white pad: its shading comes from the icon, its place from the floor it sits on
+        cx, cy, rx, ry = icon_pad(key.split("-")[0])
         pad_mid = colour(floor, ((cx - rx * .3) / floor.width, (cy - ry * .3) / floor.height, (cx + rx * .3) / floor.width, (cy + ry * .3) / floor.height))
         pad_edge = colour(floor, ((cx - rx) / floor.width, (cy - ry * .2) / floor.height, (cx - rx * .8) / floor.width, (cy + ry * .2) / floor.height))
+        ground_path = outline(floor.getchannel("A"), (LEFT, WALL_END, RIGHT, FLOOR_END))
+        nums = [float(v) for v in re.findall(r"-?[0-9.]+", ground_path)]
+        x0, x1, y0, y1 = min(nums[::2]), max(nums[::2]), min(nums[1::2]), max(nums[1::2])
         art[key] = {
             "wall": outline(wall.getchannel("A"), (LEFT, top, RIGHT, WALL_END + 30)), "top": top,
-            "floor": outline(floor.getchannel("A"), (LEFT, WALL_END, RIGHT, FLOOR_END)),
+            "floor": ground_path,
             "shades": shades, "ground": ground, "slot": slot,
-            "pad": [round(LEFT + cx * fx, 1), round(WALL_END + cy * fy, 1), round(rx * fx, 1), round(ry * fy, 1), pad_mid, pad_edge],
+            "pad": [round((x0 + x1) / 2, 1), round((y0 + y1) / 2, 1), PAD_RX, PAD_RY, pad_mid, pad_edge],
         }
         print(key, slot, shades, ground)
     js = ("/* Made by tools/make_hives.py from the skin icons: each hive's outline, traced, and its colours, measured. */\n"

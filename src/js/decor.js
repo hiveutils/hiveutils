@@ -1,18 +1,21 @@
-/* Hive skin and stickers. A sticker goes anywhere on the hive that isn't a slot, and there are at most 50, as in the game. */
+/* Hive skin and stickers. A sticker goes anywhere on the hive that isn't a slot or the white spawn pad, and there are at most 50, as in the game. */
 const SKIN_BY={},STK_BY={};SKINS.forEach(n=>SKIN_BY[slug(n)]=n);STICKERS.forEach(n=>STK_BY[slug(n)]=n);
 const within=(v,lo,hi)=>Math.round(Math.min(Math.max(v,lo),hi));
 /* how far a sticker's middle may go: a skin adds the room above the slots and the base below them */
-const stHeld=(x,y,skin=decor.skin)=>({x:within(x,-70,466),y:skin?within(y,-6,1032):within(y,45,839)});
+const stHeld=(x,y,skin=decor.skin)=>({x:within(x,-70,466),y:skin?within(y,-6,1108):within(y,45,839)});
 const onSlot=(x,y)=>{for(let n=1;n<=50;n++){const[a,b]=pos(n);if(Math.hypot(x-a,y-b)<R+16)return true}return false};
+/* the white spawn pad is off limits too */
+const onPad=(x,y,skin)=>{const a=SKINART[String(skin).replace(/-hive-skin$/,"")];if(!a)return false;const[cx,cy,rx,ry]=a.pad;return Math.hypot((x-cx)/(rx+22),(y-cy)/(ry+18))<1};
+const blocked=(x,y,skin)=>onSlot(x,y)||onPad(x,y,skin);
 /* the nearest free spot to where it was let go */
-function stSnap(x,y,skin){const p=stHeld(x,y,skin);if(!onSlot(p.x,p.y))return[p.x,p.y];
- for(let r=4;r<500;r+=4)for(let k=0;k<32;k++){const q=stHeld(p.x+r*Math.cos(k*Math.PI/16),p.y+r*Math.sin(k*Math.PI/16),skin);if(!onSlot(q.x,q.y))return[q.x,q.y]}
+function stSnap(x,y,skin){const p=stHeld(x,y,skin);if(!blocked(p.x,p.y,skin))return[p.x,p.y];
+ for(let r=4;r<500;r+=4)for(let k=0;k<32;k++){const q=stHeld(p.x+r*Math.cos(k*Math.PI/16),p.y+r*Math.sin(k*Math.PI/16),skin);if(!blocked(q.x,q.y,skin))return[q.x,q.y]}
  return[-46,400]}
 /* without a skin there is less surface, so a sticker from above or below the slots shows beside them until a skin is back */
-const stAt=s=>decor.skin||s.y>=45&&s.y<=839?[s.x,s.y]:stSnap(s.x,s.y,"");
+const stAt=s=>(decor.skin||s.y>=45&&s.y<=839)&&!blocked(s.x,s.y,decor.skin)?[s.x,s.y]:stSnap(s.x,s.y,decor.skin);
 /* skin;sticker@x@y;... Anything can arrive in a stranger's link, so only known names and sensible numbers get through. */
 function readDecor(t){const[skin,...list]=String(t).split(";"),out={skin:Object.hasOwn(SKIN_BY,skin)?skin:"",st:[]};
- list.forEach(p=>{const[k,x,y]=p.split("@");if(out.st.length<50&&Object.hasOwn(STK_BY,k)&&isFinite(+x)&&isFinite(+y)){const[a,b]=stSnap(+x,+y,true);out.st.push({k,x:a,y:b})}});return out}
+ list.forEach(p=>{const[k,x,y]=p.split("@");if(out.st.length<50&&Object.hasOwn(STK_BY,k)&&isFinite(+x)&&isFinite(+y)){const[a,b]=stSnap(+x,+y,out.skin||true);out.st.push({k,x:a,y:b})}});return out}
 const writeDecor=()=>decor.skin||decor.st.length?[decor.skin,...decor.st.map(s=>s.k+"@"+s.x+"@"+s.y)].join(";"):"";
 let decor={skin:"",st:[]},stSel=null,stDrag=null;try{decor=readDecor(localStorage.getItem("decor")||"")}catch(e){}
 /* A skin is the hive's backing: its outline traced from the skin's own icon and its colours measured there (tools/make_hives.py) */
@@ -27,12 +30,12 @@ function hiveArt(a){const edge=shade(a.shades[1],-.45),rim=shade(a.ground,-.35),
   `<ellipse cx="${cx}" cy="${cy+4}" rx="${rx}" ry="${ry}" fill="#0002"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#hp)" stroke="${out}" stroke-width="2"/>`}
 /* while a sticker is in hand, light up the whole surface it can go on: everything but the slots */
 function stZone(a){const shape=a?`<path d="${a.wall}"/><path d="${a.floor}" transform="translate(0 14)"/><path d="${a.floor}"/>`:`<rect x="-104" y="13" width="606" height="858" rx="24"/>`;
- return`<mask id="stm" maskUnits="userSpaceOnUse" x="-200" y="-200" width="800" height="1400"><rect x="-200" y="-200" width="800" height="1400" fill="#fff"/>${Array.from({length:50},(_,i)=>`<polygon points="${hexPts(...pos(i+1),R)}" fill="#000"/>`).join("")}</mask><g class="lit" mask="url(#stm)">${shape}</g>`}
+ return`<mask id="stm" maskUnits="userSpaceOnUse" x="-200" y="-200" width="800" height="1400"><rect x="-200" y="-200" width="800" height="1400" fill="#fff"/>${Array.from({length:50},(_,i)=>`<polygon points="${hexPts(...pos(i+1),R)}" fill="#000"/>`).join("")}${a?`<ellipse cx="${a.pad[0]}" cy="${a.pad[1]}" rx="${a.pad[2]+3}" ry="${a.pad[3]+3}" fill="#000"/>`:""}</mask><g class="lit" mask="url(#stm)">${shape}</g>`}
 function drawDecor(){const st=decor.st.length||stickerHeld(),key=decor.skin.replace(/-hive-skin$/,""),a=SKINART[key],c=a&&a.slot,b=$("board");
- b.setAttribute("viewBox",c?`-108 ${a.top-8} 612 ${1078-a.top}`:`${st?-104:4} 13 ${st?606:390} 858`);
+ b.setAttribute("viewBox",c?`-108 ${a.top-8} 612 ${1148-a.top}`:`${st?-104:4} 13 ${st?606:390} 858`);
  [["--cell",c],["--cellline",c&&shade(c,-.35)],["--cellnum",c&&shade(c,.6)]].forEach(([k,v])=>v?b.style.setProperty(k,v):b.style.removeProperty(k));
  $("wall").innerHTML=a?hiveArt(a):"";$("stzone").innerHTML=stickerHeld()?stZone(a):"";
- $("decor").innerHTML=decor.st.map((s,i)=>{const[x,y]=stAt(s);return`<g class="stk" data-s="${i}"><image href="img/sticker/${s.k}.webp" x="${x-32}" y="${y-32}" width="64" height="64"><title>${STK_BY[s.k]}</title></image>${stSel===i?`<g class="stkx"><circle cx="${x+26}" cy="${y-26}" r="17" fill="#d0021b" stroke="#fff" stroke-width="3"/><path d="M${x+19} ${y-33}l14 14m0-14l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:""}</g>`}).join("")}
+ $("decor").innerHTML=decor.st.map((s,i)=>{const[x,y]=stDrag&&stDrag.moved&&stDrag.i===i?[s.x,s.y]:stAt(s);/* in hand it goes anywhere, over slots and pad alike */return`<g class="stk" data-s="${i}"><image href="img/sticker/${s.k}.webp" x="${x-32}" y="${y-32}" width="64" height="64"><title>${STK_BY[s.k]}</title></image>${stSel===i?`<g class="stkx"><circle cx="${x+26}" cy="${y-26}" r="17" fill="#d0021b" stroke="#fff" stroke-width="3"/><path d="M${x+19} ${y-33}l14 14m0-14l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:""}</g>`}).join("")}
 function saveDecor(){try{localStorage.setItem("decor",writeDecor())}catch(e){}drawDecor();if(tab==="decor")decorPanel()}
 /* a code that carries a look brings it along; one without leaves yours alone */
 const useDecor=next=>{if(next.decor){decor=next.decor;stSel=null;saveDecor()}};
