@@ -104,7 +104,7 @@ function cost(i){const others=goals.map(g=>g.i).filter(x=>x!==i),ids=[...others,
  const a=changes(ids,hive,owned),b=changes(others,hive,owned),d={get:beyond(a.get,b.get),gift:beyond(a.gift,b.gift),lose:beyond(a.lose,b.lose)};
  return d}
 function chip(k,v=1){const g=k.endsWith("*"),b=g?k.slice(0,-1):k;
- return`<span class="need"><svg viewBox="-30 -28 60 56" aria-hidden="true">${face(b,0,0,27,g)}${marks(0,0,27,g,"","",{bee:b},true)}</svg>${v>1?v+"× ":""}${g?"gifted ":""}${b}</span>`}
+ return`<span class="need"><svg viewBox="-30 -28 60 56" aria-hidden="true">${face(b,0,0,27,g)}${marks(0,0,27,g,"","",{bee:b},true)}</svg>${v>1?v+"× ":""}${g?"Gifted ":""}${b}</span>`}
 function costLine(c){if(c.no)return`<span class="cost"><em class="no">${c.no}</em></span>`;
  const row=(cls,label,list)=>list.length?`<span class="cost ${cls}"><em>${label}</em>${list.map(([k,v])=>chip(k,v)).join("")}</span>`:"";
  return row("get","Add",c.get)+row("get","Gift",c.gift)+row("lose","Remove",c.lose)||`<span class="cost get"><em>No bees added or removed</em></span>`}
@@ -127,7 +127,7 @@ const SIGN={fit:()=>sign("#2e7d32","M7 12.5l3.5 3.5L17 9"),add:()=>sign("#2e7d32
 const grouped=list=>{const n=new Map();list.forEach(k=>n.set(k,(n.get(k)||0)+1));return[...n]};
 const card=(icon,title,n,body,c="")=>body?`<li class="${c}"><h4>${SIGN[icon]()}<span>${title}</span>${n?`<i>${n}</i>`:""}</h4><div class="chips">${body}</div></li>`:"";
 /* A bee as a tile: its icon (starred if gifted), how many, its name, and any mutation it needs. */
-function tile(k,v,mut){const g=k.endsWith("*"),b=g?k.slice(0,-1):k,t=`${v} × ${g?"gifted ":""}${b} Bee${mut?", "+mut+" mutation":""}`;
+function tile(k,v,mut){const g=k.endsWith("*"),b=g?k.slice(0,-1):k,t=`${v} × ${g?"Gifted ":""}${b} Bee${mut?", "+mut+" mutation":""}`;
  return`<span class="tile" role="img" aria-label="${t}" title="${t}"><svg viewBox="-30 -30 60 58">${face(b,0,0,27,g)}${marks(0,0,27,g,"","",{bee:b},true)}${mut?badge(17,16,11,mut):""}</svg>${v>1?`<i>×${v}</i>`:""}<small>${b}</small></span>`}
 const bees=list=>grouped(list).map(([k,v])=>tile(k,v)).join("");
 const combo=(i,why)=>`<span class="combochip">${shape(i)}<span><b>${LIST[i].name}</b><small>${why||LIST[i].fx}</small></span></span>`;
@@ -180,7 +180,7 @@ const letGo=keep=>{if(!lifted)return;const{li,hole}=lifted,order=inOrder().map(x
 $("optgoals").onpointerup=()=>letGo(true);$("optgoals").onpointercancel=$("optgoals").onlostpointercapture=()=>letGo(false);
 
 $("optmine").onclick=()=>{let n=0;ACT.forEach(m=>{if(!goals.some(g=>g.i===m.i)){goals.push({i:m.i,must:false});n++}});if(!n)toast(ACT.length?"Those are already on the list":"There are no combos on your hive yet");goalList()};
-$("optempty").onclick=()=>{goals=[];goalList()};
+$("optempty").onclick=()=>{if(goals.length)ask("Clear the list?","This removes every combo you picked for the optimizer.","Clear list",()=>{goals=[];goalList()})};
 $("optrun").onclick=()=>{const b=$("optrun");b.disabled=true;b.textContent="Working…";
  setTimeout(()=>{found=optimise(goals,hive,owned,gift);report(found);b.disabled=false;b.textContent="Optimize";go("out")},30)};
 const go=v=>{view(v);$("optim").scrollTop=0};

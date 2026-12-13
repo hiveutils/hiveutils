@@ -9,9 +9,11 @@ The source for https://hiveutils.github.io/, a free hive planner for Bee Swarm S
 | `src/js/data.js` | bees, combos, beequips, mutations, abilities |
 | `src/js/art.js` | hexes, bee faces, combo outlines |
 | `src/js/rules.js` | placing, matching combos, beequip limits |
-| `src/js/board.js` | drawing the hive and the "in hive" lists |
+| `src/js/board.js` | drawing the hive and the Stats lists |
 | `src/js/panels.js` | the left-hand tabs |
 | `src/js/menu.js` | the bee menu, hints, tooltips |
+| `src/js/lines.js` | the lines from floating cards to what they describe |
+| `src/js/tour.js` | the tutorial |
 | `src/js/input.js` | pointer, tabs and buttons |
 | `src/js/share.js` | codes, links, pictures, saved hives |
 | `src/js/optimise.js` | the combo optimiser |
@@ -91,7 +93,7 @@ Fredoka and Nunito, are under the [SIL Open Font License](https://openfontlicens
 
 Amulet stats and ranges come from the Bee Swarm Simulator Wiki's
 [Module:Amulet Stats/data](https://bee-swarm-simulator.fandom.com/wiki/Module:Amulet_Stats/data) (CC BY-SA), so
-`tools/amulets.json` and `src/js/amulet-data.js` are under that licence. The amulet icons are game art from the wiki, via
+`tools/amulets.json` and `src/js/amulet-data.js` are under that licence. The amulet icons and the Basic Egg are game art from the wiki, via
 [Hub-Fan-Bee-Swarm-Simulator](https://github.com/Faucheuselamort/Hub-Fan-Bee-Swarm-Simulator).
 
 Maintained by GrandDom.

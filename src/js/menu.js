@@ -2,7 +2,7 @@ function ghost(e){const g=$("ghost");if(!drag||!drag.on||!e){g.hidden=true;retur
 function closeMenu(){$("menu").hidden=true}
 const COMPACT=matchMedia("(max-width:1100px)"),TOUCH=matchMedia("(pointer:coarse)");
 const sheet=name=>{document.body.dataset.sheet=name||"";document.querySelectorAll("#dock button").forEach(b=>b.classList.toggle("on",!!name&&b.dataset.open===(name==="active"?"active":tab)))};
-function place(el,n){const b=$("board").querySelector(`g[data-n="${n}"]`).getBoundingClientRect();el.hidden=false;if(COMPACT.matches){el.style.left=el.style.top="";el.classList.toggle("up",b.top+b.height/2>innerHeight/2);return}let x=b.right+10;if(x+el.offsetWidth>innerWidth-8)x=b.left-el.offsetWidth-10;
+function place(el,n){const b=$("board").querySelector(`g[data-n="${n}"]`).getBoundingClientRect();el.hidden=false;el.dataset.n=n;if(COMPACT.matches){el.style.left=el.style.top="";el.classList.toggle("up",b.top+b.height/2>innerHeight/2);return}let x=b.right+30;if(x+el.offsetWidth>innerWidth-8)x=b.left-el.offsetWidth-30;/* room for the line back to the slot */
  el.style.left=Math.max(8,x)+"px";el.style.top=Math.max(8,Math.min(b.top-20,innerHeight-el.offsetHeight-8))+"px"}
 /* The bee menu: a box each for the bee, its mutation and its beequip, then the actions. */
 let eqOpen=false;
@@ -66,5 +66,6 @@ function tip(e,n){const t=$("tip"),h=n&&hive[n-1];if(!h||held||sel||drag){t.hidd
   +fact("Level "+(h.lv||1))+(h.g?fact("Gifted",wimg(STARURL)):"")
   +(h.m?fact(h.m+(h.mv?" "+esc(h.mv):""),`<svg viewBox="-9 -9 18 18">${badge(0,0,9,h.m)}</svg>`):"")+(h.q?fact(h.q,eqIcon(h.q)):"")+(h.alt?fact("or "+h.alt.bee+" Bee"):"")+`</div>`
   +(m?`<div class="in" style="--c:${col(m.i)}"><b>${LIST[m.i].name}</b>${LIST[m.i].fx}</div>`:`<div class="in" style="--c:var(--line)"><small>Not part of a combo</small></div>`);
+ if(!COMPACT.matches)return place(t,n);
  t.hidden=false;t.style.left=Math.min(e.clientX+16,innerWidth-t.offsetWidth-8)+"px";t.style.top=Math.max(8,Math.min(e.clientY+16,innerHeight-t.offsetHeight-8))+"px"}
 const slotAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest("#grid g[data-n]");return g?+g.dataset.n:null};

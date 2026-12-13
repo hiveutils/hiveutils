@@ -1,0 +1,33 @@
+/* the tutorial's spotlight and card */
+#tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;box-shadow:none;overflow:hidden}
+#tour::backdrop{background:none}
+#spot{position:fixed;border:3px solid var(--honey);border-radius:12px;box-shadow:0 0 0 200vmax #0b0f12b3;pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}
+#tourcard{position:fixed;width:min(320px,calc(100vw - 16px));background:var(--grit),var(--win);border:3px solid var(--edge);border-radius:12px;padding:12px 14px;box-shadow:0 18px 44px #000a}
+#tourcard p{font-size:14px;margin:2px 0 12px}
+#tourcard .dbtns{align-items:center}#tourcard .grow{flex:1}
+#helpbtn{position:absolute;left:4px;bottom:6px;z-index:1;display:flex;flex-direction:column;align-items:center;padding:3px 6px 2px;font-size:10px;line-height:1.2}
+#helpbtn b{font-size:18px;line-height:1}
+/* the way from bees to combos */
+#tocombos{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--honey);border-color:#a87300;padding:5px 8px 3px}
+#tocombos:hover:not(:disabled){background:var(--honey2);border-color:#a87300}
+#tocombos small{font-size:11px;font-weight:400}
+.chow{font-size:13px;text-align:center;flex:none}
+/* every combo card shows what clicking it does */
+.combo{cursor:pointer}
+.cstate{display:inline-block;margin-top:5px;padding:1px 10px 2px;border-radius:99px;border:2px solid #a87300;background:var(--honey);font:600 12px Fredoka,Nunito,"Segoe UI",sans-serif}
+.cstate::after{content:"+ Add to hive"}
+.combo.live,.combo.live:hover:not(:disabled){background:#dff3e0;border-color:#2e8b3e}
+.combo.live .cstate{background:#2e8b3e;border-color:#1f6b2c;color:#fff}
+.combo.live .cstate::after{content:"✓ On your hive"}
+.combo.on,.combo.on:hover:not(:disabled){background:#fff3c4;border-color:#c48800}
+.combo.on .cstate{background:var(--ink);border-color:var(--ink);color:#fff}
+.combo.on .cstate::after{content:"Now place it on the hive"}
+/* the lines from floating cards back to what they describe */
+.leaders{position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:visible;pointer-events:none}
+#lines{z-index:4}#tourline{z-index:1}#tourcard{z-index:2}
+.leaders path{stroke:var(--honey);stroke-width:3;stroke-linecap:round;fill:none}
+.leaders path.edge{stroke:var(--ink);stroke-width:6}
+.leaders circle{fill:var(--honey);stroke:var(--ink);stroke-width:2}
+/* are you sure? */
+#ask{width:min(360px,calc(100vw - 32px))}#ask h2{overflow-wrap:anywhere}#ask p{margin:4px 0 14px}
+.askbtns{display:flex;gap:8px}.askbtns button{flex:1}#askyes{background:#b3261e;border-color:#7d1a15;color:#fff}

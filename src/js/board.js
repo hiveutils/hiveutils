@@ -16,7 +16,7 @@ function all(){clean();ACT=best(matches(hive));OWN={};ACT.forEach((m,k)=>m.cells
  $("stats").innerHTML=`<div class="line"><strong>${bs.length}<small> / 50 bees</small></strong><span class="gcount">${wimg(STARURL)}${g} gifted</span></div><div class="meter" role="img" aria-label="${r} red, ${b} blue, ${nc} colourless"><i style="width:${r*2}%;background:var(--red)"></i><i style="width:${b*2}%;background:var(--blue)"></i><i style="width:${nc*2}%;background:#f4f6f8"></i></div><div class="line key"><span>${wimg(FLOWER.R,"fl")}${r} red</span><span>${wimg(FLOWER.B,"fl")}${b} blue</span><span>${wimg(FLOWER.W,"fl")}${nc} colourless</span></div>`;
  $("acount").textContent=$("dcount").textContent=ACT.length;
  $("active").innerHTML=ACT.map((m,k)=>`<li data-k="${k}">${shape(m.i)}<div><b>${LIST[m.i].name}</b><p>${LIST[m.i].fx}</p></div></li>`).join("")||empty(comboPic(),"No combos yet","Drag one from the Combos tab onto the hive.");
- bonuses();abilities();loadout();document.querySelectorAll("#bees [data-b],#menu [data-pick]").forEach(b=>b.classList.toggle("down",!!downAt(b.dataset.b||b.dataset.pick)));$("undo").disabled=!past.length;$("redo").disabled=!future.length;draw();hint();try{localStorage.setItem("hive",JSON.stringify(hive))}catch(e){}}
+ bonuses();abilities();loadout();document.querySelectorAll("#bees [data-b],#menu [data-pick]").forEach(b=>b.classList.toggle("down",!!downAt(b.dataset.b||b.dataset.pick)));$("undo").disabled=!past.length;$("redo").disabled=!future.length;draw();hint();markCombos();try{localStorage.setItem("hive",JSON.stringify(hive))}catch(e){}}
 function bonuses(){const got={};hive.forEach((h,k)=>{if(h&&h.g)(got[h.bee]=got[h.bee]||[]).push(k+1)});
  const list=Object.keys(RARITY).filter(b=>got[b]);$("bcount").textContent=list.length;
  $("bonuses").innerHTML=list.map(b=>`<li data-b="${b}"><svg viewBox="-30 -28 60 56">${face(b,0,0,27,true)}${marks(0,0,27,true,"")}</svg><div><b>${b}</b><p>${BONUS[b]}</p></div></li>`).join("")||empty(wimg(STARURL),"No hive bonuses yet","Add a gifted bee to the hive.")}
@@ -46,7 +46,10 @@ function drawShape(i){const co=LIST[i],r=17,P=co.slots.map(s=>[s.c*r*1.5,-s.u*r*
  return`<svg viewBox="${x0} ${y0} ${w} ${h}">${co.slots.map((s,j)=>face(s.bee,...P[j],r,s.g)).join("")}${d}${c}</svg>`}
 /* The bees a combo takes, as icons with how many of each, and the mutation they need. */
 function needs(i){const n=new Map();LIST[i].slots.forEach(s=>{const k=s.bee+(s.g?"*":""),x=n.get(k);x?x.n++:n.set(k,{...s,n:1})});const m=LIST[i].mut;
- return`<span class="needs">${[...n.values()].map(x=>{const t=`${x.n} × ${x.g?"gifted ":""}${x.bee} Bee`;return`<span class="need" role="img" aria-label="${t}" title="${t}"><svg viewBox="-30 -28 60 56">${face(x.bee,0,0,27,x.g)}${marks(0,0,27,x.g,"","",x,true)}</svg>${x.n>1?`<i>×${x.n}</i>`:""}</span>`}).join("")}${m?`<span class="need mut" title="${m} mutation"><svg viewBox="-9 -9 18 18">${badge(0,0,9,m)}</svg>${m}</span>`:""}</span>`}
-function combos(){const q=$("search").value.trim().toLowerCase();
+ return`<span class="needs">${[...n.values()].map(x=>{const t=`${x.n} × ${x.g?"Gifted ":""}${x.bee} Bee`;return`<span class="need" role="img" aria-label="${t}" title="${t}"><svg viewBox="-30 -28 60 56">${face(x.bee,0,0,27,x.g)}${marks(0,0,27,x.g,"","",x,true)}</svg>${x.n>1?`<i>×${x.n}</i>`:""}</span>`}).join("")}${m?`<span class="need mut" title="${m} mutation"><svg viewBox="-9 -9 18 18">${badge(0,0,9,m)}</svg>${m}</span>`:""}</span>`}
+/* combos already on the hive are marked in the list */
+const liveCombos=()=>new Set(ACT.map(m=>m.i));
+function markCombos(){const live=liveCombos();document.querySelectorAll("#combolist [data-i]").forEach(b=>b.classList.toggle("live",live.has(+b.dataset.i)))}
+function combos(){const q=$("search").value.trim().toLowerCase(),live=liveCombos();
  $("combolist").innerHTML=LIST.map((c,i)=>[c,i]).filter(([c])=>!q||(c.name+" "+c.fx+" "+c.slots.map(s=>s.bee).join(" ")).toLowerCase().includes(q)).map(([c,i])=>
- `<button class="combo ${held&&held.i===i?"on":""}" data-i="${i}">${shape(i)}<span><b>${c.name}</b><em>${c.fx}</em>${needs(i)}</span></button>`).join("")||`<p class="hint">No combos match.</p>`}
+ `<button class="combo${held&&held.i===i?" on":""}${live.has(i)?" live":""}" data-i="${i}">${shape(i)}<span><b>${c.name}</b><em>${c.fx}</em>${needs(i)}<span class="cstate"></span></span></button>`).join("")||`<p class="hint">No combos match.</p>`}

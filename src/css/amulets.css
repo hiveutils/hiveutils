@@ -48,3 +48,5 @@ dialog{-webkit-user-select:none;user-select:none}
 #preview .dbtns button{flex:1}
 /* a group that has all it can hold greys the rest */
 #amdlg .amcard li.off{opacity:.45}.amcard li.off label{cursor:default}
+/* desktop has room for a larger rack */
+@media(min-width:1101px){#rack{right:8px;gap:5px}#rack b{font-size:13px}#rack button.amslot,#rack button.amslot:hover:not(:disabled){width:clamp(38px,7.8vh,66px);height:clamp(38px,7.8vh,66px)}#board{width:calc(100% - 132px)}}

@@ -12,3 +12,10 @@ body.fold-left #tools .tabs,body.fold-right #activewin .tabs{display:flex;flex:1
 body.fold-left #tools .tabs .fold,body.fold-right #activewin .tabs .fold{flex:1;align-self:stretch;width:auto;height:auto;margin:0;justify-content:flex-start;padding:14px 2px}
 body.fold-left #tools .fold::after,body.fold-right #activewin .fold::after{writing-mode:vertical-rl;font-size:15px}body.fold-left #tools .fold::after{content:'Add to your hive'}body.fold-right #activewin .fold::after{content:'What is on your hive'}
 }
+/* the hive gets the whole height: slimmer margins, and the hint sits in the spare room beside it */
+@media(min-width:1101px){
+header.top{padding-top:5px;padding-bottom:5px}main{padding-top:6px;padding-bottom:6px}
+.stage{gap:0}
+#hint{position:absolute;left:0;top:4px;width:min(180px,23%);min-height:0;z-index:1;flex-direction:column;pointer-events:none;font-size:13px}
+#hint>*{pointer-events:auto}#hint p{padding:6px 9px}#hint.holding{width:min(180px,23%);padding:8px;text-align:center}
+}

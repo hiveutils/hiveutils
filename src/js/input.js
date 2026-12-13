@@ -11,7 +11,7 @@ addEventListener("pointermove",e=>{if(stickerHeld())return;const n=slotAt(e);
   else if(!held&&hive[drag.n-1])held=lift([drag.n],drag.n,hive[drag.n-1].bee)}
  if(drag&&drag.painted){if(n&&n!==drag.n&&held){drag.n=n;if(held.kind==="brush")brushAt(n);else{hive=result(held,n).next;all()}}return}
  ghost(e);if(n!==hover){hover=n;if(held)draw()}
- if(!held&&!drag&&e.pointerType!=="touch"){tip(e,n);const k=n?OWN[n]??null:null;if(k!==hi&&!e.target.closest("#active")){hi=k;draw()}}});
+ if(!held&&!drag&&e.pointerType!=="touch"){tip(e,n);const k=n?OWN[n]??null:null;if(k!==hi&&!e.target.closest("#active,#combolist")){hi=k;draw()}}});
 addEventListener("pointerup",e=>{const d=drag;if(!d)return;const n=slotAt(e);drag=null;ghost();
  if(d.painted)return;
  if(d.on){if(!held)return;const h=held;
@@ -25,6 +25,10 @@ $("board").addEventListener("pointerleave",e=>{if(e.pointerType==="touch")return
 $("board").addEventListener("contextmenu",e=>{e.preventDefault();const n=slotAt(e);if(held){drop();panels();return draw()}if(n&&hive[n-1]){remove([n]);toast("Removed. Ctrl+Z brings it back")}});
 $("active").onmouseover=e=>{if(stickerHeld())return;const l=e.target.closest("li[data-k]");const k=l?+l.dataset.k:null;if(k!==hi){hi=k;draw()}};
 $("active").onmouseleave=()=>{hi=null;draw()};
+/* pointing at a combo you already have lights it up on the hive, as the right panel does */
+$("combolist").onmouseover=e=>{if(stickerHeld()||held)return;const b=e.target.closest("[data-i]"),at=b?ACT.findIndex(m=>m.i===+b.dataset.i):-1,k=at<0?null:at;if(k!==hi){hi=k;draw()}};
+$("combolist").onmouseleave=()=>{hi=null;draw()};
+$("tocombos").onclick=()=>{tab="combos";panels()};
 $("tools").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.close!==undefined)return sheet();
  if(d.bulk){const bees=hive.filter(Boolean);if(!bees.length)return toast("Add some bees first");
@@ -51,7 +55,7 @@ function rfilter(){const q=(rwords[rtab]||"").trim().toLowerCase(),list=$(rtab);
  list.querySelector(".nomatch")?.remove();if(q&&rows&&!shown)list.insertAdjacentHTML("beforeend",`<li class="nomatch">Nothing matches.</li>`)}
 function rshow(){$("rsearch").hidden=!RFIND[rtab];$("rsearch").placeholder=RFIND[rtab]||"";$("rsearch").setAttribute("aria-label",RFIND[rtab]||"Search");$("rsearch").value=rwords[rtab]||"";rfilter()}
 {const hexes=`<svg viewBox="0 0 24 24">${[[7.95,12],[16.05,7.32],[16.05,16.68]].map(([x,y])=>`<polygon points="${hexPts(x,y,5.4)}" fill="#ffb000" stroke="#1b2a35" stroke-width="1.6" stroke-linejoin="round"/>`).join("")}</svg>`,
- bee=`<svg viewBox="0 0 24 24"><polygon points="${hexPts(12,12,11.5)}" fill="#ffb000" stroke="#a87300" stroke-width="1.2" stroke-linejoin="round"/><image href="${URLS.Basic}" x="3" y="3" width="18" height="18"/></svg>`,TI={bees:bee,combos:hexes,muts:wimg(NEONURL),equips:wimg(CASEURL),decor:wimg("img/sticker/round-basic-bee.webp"),active:hexes,hive:`<svg viewBox="0 0 24 24">${[[12,12],[18.3,15.64],[12.0,19.27],[5.7,15.64],[5.7,8.36],[12.0,4.73],[18.3,8.36]].map(([x,y])=>`<polygon points="${hexPts(x,y,4.2)}" fill="#ffd509" stroke="#1b2a35" stroke-width="1.4"/>`).join("")}</svg>`,bonuses:wimg(STARURL),abils:wimg(abUrl("Haste")),curmuts:wimg(NEONURL),curequips:wimg(CASEURL)};
+ TI={bees:wimg("img/icon/basic-egg.webp"),combos:hexes,muts:wimg(NEONURL),equips:wimg(CASEURL),decor:wimg("img/sticker/round-basic-bee.webp"),active:hexes,hive:`<svg viewBox="0 0 24 24">${[[12,12],[18.3,15.64],[12.0,19.27],[5.7,15.64],[5.7,8.36],[12.0,4.73],[18.3,8.36]].map(([x,y])=>`<polygon points="${hexPts(x,y,4.2)}" fill="#ffd509" stroke="#1b2a35" stroke-width="1.4"/>`).join("")}</svg>`,bonuses:wimg(STARURL),abils:wimg(abUrl("Haste")),curmuts:wimg(NEONURL),curequips:wimg(CASEURL)};
  document.querySelectorAll("#dock [data-open]").forEach(b=>{const k=b.dataset.open==="active"?"hive":b.dataset.open;b.insertAdjacentHTML("afterbegin",`<span class="ti" aria-hidden="true">${TI[k]}</span>`)});
  document.querySelectorAll("[data-tab],[data-rtab]").forEach(b=>{const k=b.dataset.tab||b.dataset.rtab;const txt=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(txt){const l=document.createElement("span");l.className="lbl";l.textContent=txt.textContent.trim();txt.replaceWith(l)}
   b.title=b.querySelector(".lbl")?.textContent||"";if(TI[k])b.insertAdjacentHTML("afterbegin",`<span class="ti" aria-hidden="true">${TI[k]}</span>`)});

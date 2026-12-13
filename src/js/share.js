@@ -68,14 +68,21 @@ $("savehive").onclick=()=>{if(!hive.some(Boolean))return $("hivename").placehold
 $("hivename").onkeydown=e=>{if(e.key==="Enter")$("savehive").click()};
 $("hivelist").onclick=e=>{const b=e.target.closest("button");if(!b)return;const list=saves(),d=b.dataset;
  if(d.del!==undefined){if(b.textContent!=="Sure?")return b.textContent="Sure?";list.splice(+d.del,1);if(keep(list))hiveList();return}
- const x=list[+d.load];let next;try{next=decode(x.code)}catch(err){$("hives").close();return toast("That saved hive is damaged")}snap();hive=next;useDecor(next);useAmulets(next);$("hives").close();panels();all();toast(`Loaded ${esc(x.name)}. Undo goes back`)};
+ const x=list[+d.load];let next;try{next=decode(x.code)}catch(err){$("hives").close();return toast("That saved hive is damaged")}
+ const load=()=>{snap();hive=next;useDecor(next);useAmulets(next);$("hives").close();panels();all();toast(`Loaded ${esc(x.name)}. Undo goes back`)};
+ if(!hive.some(Boolean))return load();ask(`Load ${x.name}?`,"It replaces the hive you have now. Undo brings the bees back.","Load hive",load)};
 $("save").onclick=()=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([encode()],{type:"text/plain"}));l.download="my-hive.txt";l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000)};
 $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$("code").value=t;$("shareerr").textContent=""});e.target.value=""};
 $("pickfile").onclick=()=>$("file").click();
 $("apply").onclick=()=>{let next;try{next=decode($("code").value)}catch(err){$("shareerr").textContent=err;return}snap();hive=next;useDecor(next);useAmulets(next);$("share").close();panels();all();toast("Hive imported")};
-$("clear").onclick=()=>{drop();if(!hive.some(Boolean))return toast("The hive is already empty");snap();hive=Array(50).fill(null);panels();all();toast("Cleared. Undo brings it back")};
+/* Anything that wipes work asks first. */
+let askDo;
+function ask(title,text,yes,fn){$("asktitle").textContent=title;$("asktext").textContent=text;$("askyes").textContent=yes;askDo=fn;$("ask").showModal()}
+$("askno").onclick=()=>$("ask").close();$("askyes").onclick=()=>{$("ask").close();askDo()};
+$("clear").onclick=()=>{drop();if(!hive.some(Boolean))return toast("The hive is already empty");const n=hive.filter(Boolean).length;
+ ask("Clear the hive?",`This removes ${n===1?"your 1 bee":`all ${n} bees`}. Undo brings them back.`,"Clear hive",()=>{snap();hive=Array(50).fill(null);panels();all();toast("Cleared. Undo brings it back")})};
 $("undo").onclick=()=>step(past,future);$("redo").onclick=()=>step(future,past);
-addEventListener("keydown",e=>{const k=e.key.toLowerCase();if($("share").open||$("hives").open||$("amdlg").open||$("preview").open||(e.target.matches("input,select,textarea")&&k!=="escape"))return;
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if($("share").open||$("hives").open||$("amdlg").open||$("preview").open||$("tour").open||$("ask").open||(e.target.matches("input,select,textarea")&&k!=="escape"))return;
  if(k==="escape"){sheet();drop();panels();draw()}
  if((k==="delete"||k==="backspace")&&sel&&hive[sel-1]){e.preventDefault();remove([sel])}
  if((e.ctrlKey||e.metaKey)&&(k==="z"||k==="y")){e.preventDefault();$(k==="y"||e.shiftKey?"redo":"undo").click()}});

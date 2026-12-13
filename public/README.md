@@ -25,7 +25,7 @@ which got them from the wiki. The fonts, Fredoka and Nunito, are under the SIL O
 
 Amulet stats and ranges come from the Bee Swarm Simulator Wiki's
 [Module:Amulet Stats/data](https://bee-swarm-simulator.fandom.com/wiki/Module:Amulet_Stats/data) (CC BY-SA), so
-`tools/amulets.json` and `src/js/amulet-data.js` are under that licence. The amulet icons are game art from the wiki, via
+`tools/amulets.json` and `src/js/amulet-data.js` are under that licence. The amulet icons and the Basic Egg are game art from the wiki, via
 [Hub-Fan-Bee-Swarm-Simulator](https://github.com/Faucheuselamort/Hub-Fan-Bee-Swarm-Simulator).
 
 Bee abilities are taken from [BSS Tools](https://bss-tools.com/tools/hive-builder), beequip stat
