@@ -6,19 +6,20 @@ function readDecor(t){const[skin,...list]=String(t).split(";"),out={skin:Object.
  list.forEach(p=>{const[k,x,y]=p.split("@");if(out.st.length<50&&Object.hasOwn(STK_BY,k)&&isFinite(+x)&&isFinite(+y)){const[a,b]=clampSt(+x,+y);out.st.push({k,x:a,y:b})}});return out}
 const writeDecor=()=>decor.skin||decor.st.length?[decor.skin,...decor.st.map(s=>s.k+"@"+s.x+"@"+s.y)].join(";"):"";
 let decor={skin:"",st:[]},stSel=null,stDrag=null;try{decor=readDecor(localStorage.getItem("decor")||"")}catch(e){}
-/* A skin is the hive's backing, as in the game: [backing, empty cells, their edge], colours taken from each skin's own icon */
-const SKINCOL={"basic-red":["#f05848","#903018","#6a200e"],"basic-blue":["#4068f8","#2848b8","#1b327f"],"basic-pink":["#e090c0","#a06088","#73405f"],
- "basic-green":["#40d850","#107820","#0a5415"],"basic-white":["#f0f0f0","#b4b4b4","#888880"],"basic-black":["#404040","#181818","#000000"],
- "wavy-yellow":["#f8e058","#b89820","#887018"],"wavy-cyan":["#78e8f0","#386870","#27494e"],"wavy-purple":["#8848e0","#381070","#240850"],
- "wavy-festive":["#287838","#881818","#5c0e0e"],"wavy-doodle":["#f0f0f8","#60d868","#35a83e"],"icy-crowned":["#c0f8f8","#68b8c0","#3f868e"]};
-/* the frame follows the honeycomb itself; empty cells take a pale wash of the skin's colour */
-const wash=(hex,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-t)+255*t).toString(16).padStart(2,"0")).join("");
-function drawDecor(){const st=decor.st.length,key=decor.skin.replace(/-hive-skin$/,""),c=SKINCOL[key],b=$("board");
- b.setAttribute("viewBox",c?`${st?-104:-10} 0 ${st?606:416} 884`:`${st?-104:4} 13 ${st?606:390} 858`);
- const dark=key==="basic-black";
- [["--cell",c&&wash(c[0],dark?.12:.62)],["--cellline",c&&c[1]],["--cellnum",c&&(dark?"#cfcfcf":c[2])]].forEach(([k,v])=>v?b.style.setProperty(k,v):b.style.removeProperty(k));
- const comb=(r,fill)=>`<g fill="${fill}">`+Array.from({length:50},(_,i)=>`<polygon points="${hexPts(...pos(i+1),r)}"/>`).join("")+"</g>";
- $("wall").innerHTML=c?comb(R+17,c[2])+comb(R+12,c[0]):"";
+/* A skin is the hive's backing: its outline traced from the skin's own icon and its colours measured there (tools/make_hives.py) */
+const shade=(hex,t)=>"#"+[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16);return Math.round(t<0?v*(1+t):v+(255-v)*t).toString(16).padStart(2,"0")}).join("");
+function hiveArt(a){const edge=shade(a.shades[1],-.45),rim=shade(a.ground,-.35),[cx,cy,rx,ry,mid,out]=a.pad,stops=(l)=>l.map(([o,c,op])=>`<stop offset="${o}" stop-color="${c}"${op!==undefined?` stop-opacity="${op}"`:""}/>`).join("");
+ return`<defs><linearGradient id="hw" x2="0" y2="1">${stops(a.shades.map((c,i)=>[i/2,c]))}</linearGradient>`+
+  `<linearGradient id="hs">${stops([[0,"#000",.22],[.18,"#000",0],[.55,"#fff",.06],[.85,"#000",0],[1,"#000",.16]])}</linearGradient>`+
+  `<radialGradient id="hp" cy=".42" r=".6">${stops([[.35,mid],[1,out]])}</radialGradient></defs>`+
+  `<path d="${a.wall}" fill="url(#hw)" stroke="${edge}" stroke-width="6" stroke-linejoin="round"/><path d="${a.wall}" fill="url(#hs)"/>`+
+  `<path d="${a.floor}" transform="translate(0 14)" fill="${rim}" stroke="${shade(rim,-.3)}" stroke-width="3" stroke-linejoin="round"/>`+
+  `<path d="${a.floor}" fill="${a.ground}" stroke="${rim}" stroke-width="3" stroke-linejoin="round"/>`+
+  `<ellipse cx="${cx}" cy="${cy+4}" rx="${rx}" ry="${ry}" fill="#0002"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#hp)" stroke="${out}" stroke-width="2"/>`}
+function drawDecor(){const st=decor.st.length,key=decor.skin.replace(/-hive-skin$/,""),a=SKINART[key],c=a&&a.slot,b=$("board");
+ b.setAttribute("viewBox",c?`-108 ${a.top-8} 612 ${1078-a.top}`:`${st?-104:4} 13 ${st?606:390} 858`);
+ [["--cell",c],["--cellline",c&&shade(c,-.35)],["--cellnum",c&&shade(c,.6)]].forEach(([k,v])=>v?b.style.setProperty(k,v):b.style.removeProperty(k));
+ $("wall").innerHTML=a?hiveArt(a):"";
  $("decor").innerHTML=decor.st.map((s,i)=>`<g class="stk" data-s="${i}"><image href="img/sticker/${s.k}.webp" x="${s.x-32}" y="${s.y-32}" width="64" height="64"><title>${STK_BY[s.k]}</title></image>${stSel===i?`<g class="stkx"><circle cx="${s.x+26}" cy="${s.y-26}" r="17" fill="#d0021b" stroke="#fff" stroke-width="3"/><path d="M${s.x+19} ${s.y-33}l14 14m0-14l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:""}</g>`).join("")}
 function saveDecor(){try{localStorage.setItem("decor",writeDecor())}catch(e){}drawDecor();if(tab==="decor")decorPanel()}
 /* a code that carries a look brings it along; one without leaves yours alone */
