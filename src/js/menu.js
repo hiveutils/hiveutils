@@ -1,4 +1,12 @@
-function ghost(e){const g=$("ghost");if(!drag||!drag.on||!e){g.hidden=true;return}g.hidden=false;g.textContent=held?held.name:"";g.style.left=e.clientX+14+"px";g.style.top=e.clientY+14+"px"}
+/* What is being dragged is drawn as itself, at the size it will be on the hive, held by the bee that lands on the slot. */
+let ghostOf;
+function ghost(e){const g=$("ghost");if(!drag||!drag.on||!e||!held||!held.shape){g.hidden=true;return}
+ const scale=$("board").getScreenCTM()?.a||1,key=held.shape.map(s=>[s.bee,s.g,s.c,s.u]).join()+"|"+held.grab+"|"+scale.toFixed(3);
+ if(key!==ghostOf){ghostOf=key;const q=held.shape,mc=q.reduce((a,s)=>a+s.c,0)/q.length,mu=q.reduce((a,s)=>a+s.u,0)/q.length;
+  const at=held.grab>=0?q[held.grab]:q.slice().sort((a,b)=>Math.hypot(a.c-mc,a.u-mu)-Math.hypot(b.c-mc,b.u-mu))[0];
+  const P=q.map(s=>[(s.c-at.c)*R*1.5,-(s.u-at.u)*H/2]),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs)-R,y0=Math.min(...ys)-R,w=Math.max(...xs)+R-x0,h=Math.max(...ys)+R-y0;
+  g.innerHTML=`<svg viewBox="${x0} ${y0} ${w} ${h}" width="${w*scale}" height="${h*scale}">${q.map((s,i)=>face(s.bee,...P[i],R-1,s.g??gift)).join("")}</svg>`;g.dataset.x=x0*scale;g.dataset.y=y0*scale}
+ g.hidden=false;g.style.left=e.clientX+ +g.dataset.x+"px";g.style.top=e.clientY+ +g.dataset.y+"px"}
 function closeMenu(){$("menu").hidden=true}
 const COMPACT=matchMedia("(max-width:1100px)"),TOUCH=matchMedia("(pointer:coarse)");
 const sheet=name=>{document.body.dataset.sheet=name||"";document.querySelectorAll("#dock button").forEach(b=>b.classList.toggle("on",!!name&&b.dataset.open===(name==="active"?"active":tab)))};

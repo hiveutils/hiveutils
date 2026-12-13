@@ -1,26 +1,49 @@
 /* One pointer handler covers clicking, painting and dragging. */
+/* where a drag is aiming: a finger hides what is under it, so touch aims a little above */
+const aim=e=>({clientX:e.clientX,clientY:drag&&drag.on&&drag.type==="touch"?e.clientY-36:e.clientY});
+/* the slot under a point; while dragging, the gaps and the rim count as the nearest slot, so a near miss still lands */
+function slotNear(p){const n=slotAt(p);if(n)return n;
+ const el=document.elementFromPoint(p.clientX,p.clientY);if(!el||!el.closest(".stage")||el.closest("button"))return null;
+ const m=$("board").getScreenCTM();if(!m)return null;const q=new DOMPoint(p.clientX,p.clientY).matrixTransform(m.inverse());
+ let best=null,far=R*1.3;for(let k=1;k<=50;k++){const[x,y]=pos(k),d=Math.hypot(q.x-x,q.y-y);if(d<far){far=d;best=k}}return best}
+function startDrag(){const touch=drag.type==="touch";drag.on=true;sel=null;closeMenu();$("tip").hidden=true;document.body.classList.add("dragging");
+ if(drag.src){const d=drag.src.dataset;held=d.b?pickUp(d.b):group(+d.i);
+  /* the list isn't redrawn under a finger, which would lose the touch */
+  if(!touch)panels();if(COMPACT.matches)sheet()}
+ else if(!held&&hive[drag.n-1])held=lift([drag.n],drag.n,hive[drag.n-1].bee)}
+function endDrag(){const d=drag;drag=null;if(d)clearTimeout(d.press);document.body.classList.remove("dragging");ghost();return d}
 addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("#menu"))return;const n=slotAt(e),card=e.target.closest("#bees [data-b],#combolist [data-i]");
  if(sel&&!n){sel=null;closeMenu();draw()}
- if(card){if(e.pointerType!=="touch"){e.preventDefault();drag={x:e.clientX,y:e.clientY,src:card,on:false}}return}
+ if(card){drag={x:e.clientX,y:e.clientY,src:card,on:false,type:e.pointerType};
+  /* a mouse drags at once; a finger holds a moment first, so that swiping still scrolls the list */
+  if(e.pointerType==="touch")drag.press=setTimeout(()=>{if(!drag||drag.src!==card)return;startDrag();navigator.vibrate?.(12);ghost({clientX:drag.x,clientY:drag.y-36})},230);
+  else e.preventDefault();return}
  if(!n)return;e.preventDefault();$("tip").hidden=true;drag={x:e.clientX,y:e.clientY,n,on:false,type:e.pointerType,painted:false};
  if(held&&held.kind==="brush"){drag.painted=true;stroke=false;brushAt(n)}
  else if(held&&held.kind==="bee"){drag.painted=true;snap();const r=result(held,n);hive=r.next;if(RARITY[held.name]==="Event"){toast(held.name+" placed");held=null;panels()}all()}});
-addEventListener("pointermove",e=>{if(stickerHeld())return;const n=slotAt(e);
- if(drag&&!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){drag.on=true;sel=null;closeMenu();
-  if(drag.src){const d=drag.src.dataset;held=d.b?pickUp(d.b):group(+d.i);panels()}
-  else if(!held&&hive[drag.n-1])held=lift([drag.n],drag.n,hive[drag.n-1].bee)}
- if(drag&&drag.painted){if(n&&n!==drag.n&&held){drag.n=n;if(held.kind==="brush")brushAt(n);else{hive=result(held,n).next;all()}}return}
- ghost(e);if(n!==hover){hover=n;if(held)draw()}
+addEventListener("pointermove",e=>{if(stickerHeld())return;
+ if(drag&&!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){
+  if(drag.src&&drag.type==="touch")return void endDrag();
+  startDrag()}
+ if(drag&&drag.painted){const n=slotAt(e);if(n&&n!==drag.n&&held){drag.n=n;if(held.kind==="brush")brushAt(n);else{hive=result(held,n).next;all()}}return}
+ const p=aim(e),n=drag&&drag.on?slotNear(p):slotAt(e),fits=!!(n&&held&&result(held,n));
+ /* over a slot it fits, the hive itself shows where it will go; anywhere else the bees follow the pointer */
+ ghost(fits?null:p);if(n!==hover){hover=n;if(held)draw()}
  if(!held&&!drag&&e.pointerType!=="touch"){tip(e,n);const k=n?OWN[n]??null:null;if(k!==hi&&!e.target.closest("#active,#combolist")){hi=k;draw()}}});
-addEventListener("pointerup",e=>{const d=drag;if(!d)return;const n=slotAt(e);drag=null;ghost();
+addEventListener("pointerup",e=>{const d=drag;if(!d)return;const p=aim(e),n=d.on?slotNear(p):slotAt(e);endDrag();
  if(d.painted)return;
- if(d.on){if(!held)return;const h=held;
-  if(n)put(n);held=null;hover=null;panels();return draw()}
+ if(d.on){
+  /* the press that began a drag must not also count as a tap on the card */
+  if(d.src){const eat=c=>{c.stopPropagation();c.preventDefault()};addEventListener("click",eat,{capture:true,once:true});setTimeout(()=>removeEventListener("click",eat,true),60)}
+  if(!held)return;if(n)put(n);held=null;hover=null;panels();return draw()}
  if(d.src)return;
  if(n!==d.n)return;
  if(held){if(d.type==="touch"&&armed!==n){armed=hover=n;return draw()}armed=null;hover=null;put(n);return}
  open(n)});
-addEventListener("pointercancel",()=>{if(drag){const was=drag.on;drag=null;ghost();if(was){held=null;panels();draw()}}});
+addEventListener("pointercancel",()=>{const d=endDrag();if(d&&d.on){held=null;hover=null;panels();draw()}});
+document.addEventListener("touchmove",e=>{if(drag&&drag.on)e.preventDefault()},{passive:false});
+/* holding a finger on a card picks it up, so the browser's own menu stays out of the way */
+$("tools").addEventListener("contextmenu",e=>{if(e.target.closest("[data-b],[data-i]"))e.preventDefault()});
 $("board").addEventListener("pointerleave",e=>{if(e.pointerType==="touch")return;$("tip").hidden=true;hi=null;if(!drag){hover=armed=null}draw()});
 $("board").addEventListener("contextmenu",e=>{e.preventDefault();const n=slotAt(e);if(held){drop();panels();return draw()}if(n&&hive[n-1]){remove([n]);toast("Removed. Ctrl+Z brings it back")}});
 $("active").onmouseover=e=>{if(stickerHeld())return;const l=e.target.closest("li[data-k]");const k=l?+l.dataset.k:null;if(k!==hi){hi=k;draw()}};
