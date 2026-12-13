@@ -17,7 +17,7 @@ let amOn={},amPicks={},amType=AMTYPES[0],amView="one";
 try{const v=JSON.parse(localStorage.getItem("amulets"));amParse(v.picks).forEach(([k,p])=>amPicks[k]=p);v.on.forEach(k=>{if(Object.hasOwn(AMU,k))amOn[AMU[k].type]=k})}catch(e){}
 const amWorn=()=>AMTYPES.flatMap(t=>amOn[t]?[amOn[t]]:[]);
 const writeAmulets=()=>amText(amWorn().map(k=>[k,amPicks[k]||{}]));
-function saveAmulets(){try{localStorage.setItem("amulets",JSON.stringify({on:amWorn(),picks:amText(Object.entries(amPicks))}))}catch(e){}drawRack();if($("amdlg").open)amDraw()}
+function saveAmulets(){if(!demoing)try{localStorage.setItem("amulets",JSON.stringify({on:amWorn(),picks:amText(Object.entries(amPicks))}))}catch(e){}drawRack();if($("amdlg").open)amDraw()}
 /* a code that carries amulets brings them along; one without leaves yours alone */
 const useAmulets=next=>{if(next.amulets){amOn=next.amulets.on;Object.assign(amPicks,next.amulets.picks);saveAmulets()}};
 const amLine=([id,v])=>`${amVal(id,v)} ${AMSTATS[id][0]}`.trim();

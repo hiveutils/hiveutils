@@ -88,7 +88,7 @@ function build(placed,cells50,slots,asGifted){
 /* ---- the screen ---- */
 let goals=[];try{goals=JSON.parse(localStorage.getItem("goals")||"[]").map(g=>({i:LIST.findIndex(c=>c.name===g.n),must:!!g.must})).filter(g=>g.i>=0)}catch(e){goals=[]}
 let found=null;
-const keepGoals=()=>{try{localStorage.setItem("goals",JSON.stringify(goals.map(g=>({n:LIST[g.i].name,must:g.must}))))}catch(e){}};
+const keepGoals=()=>{if(!demoing)try{localStorage.setItem("goals",JSON.stringify(goals.map(g=>({n:LIST[g.i].name,must:g.must}))))}catch(e){}};
 function goalList(){found=null;$("optout").innerHTML="";view("pick");keepGoals();
  $("optgoals").innerHTML=goals.map((g,k)=>`<li data-k="${k}"><span class="rank" title="Drag to reorder"><i aria-hidden="true">⠿</i>${k+1}</span>${shape(g.i)}<div class="what"><b>${LIST[g.i].name}</b><small>${LIST[g.i].fx}</small>${needs(g.i)}</div>
   <label class="must"><input type="checkbox" data-o="must" ${g.must?"checked":""}>Must</label>

@@ -26,7 +26,7 @@ $("pvok").onclick=()=>$("preview").close();
 $("export").onclick=()=>{if(!hive.some(Boolean))return toast("Add some bees first, then share");share("export")};$("back").onclick=()=>{$("share").close();$("myhives").click()};
 /* Both windows close from the corner button, Escape, or a press that starts and ends on the darkened page around them. */
 document.querySelectorAll("dialog").forEach(d=>{const outside=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};let from=false;
- d.addEventListener("pointerdown",e=>from=outside(e));d.addEventListener("click",e=>{if(from&&outside(e))d.close()});d.querySelector(".xbtn").onclick=()=>d.close()});
+ if(d.id!=="tour"){d.addEventListener("pointerdown",e=>from=outside(e));d.addEventListener("click",e=>{if(from&&outside(e))d.close()})}d.querySelector(".xbtn").onclick=()=>d.close()});
 $("import").onclick=()=>{$("hives").close();share("import")};
 function copy(text,done,c=$("code")){const ok=()=>{$("share").close();toast(done)},manual=()=>{c.value=text;c.select();if(document.execCommand("copy"))ok();else $("shareerr").textContent="Couldn't copy automatically. Press Ctrl+C or Cmd+C."};
  navigator.clipboard?navigator.clipboard.writeText(text).then(ok,manual):manual()}
