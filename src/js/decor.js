@@ -20,10 +20,12 @@ function hiveArt(a){const edge=shade(a.shades[1],-.45),rim=shade(a.ground,-.35),
   `<path d="${a.floor}" transform="translate(0 14)" fill="${rim}" stroke="${shade(rim,-.3)}" stroke-width="3" stroke-linejoin="round"/>`+
   `<path d="${a.floor}" fill="${a.ground}" stroke="${rim}" stroke-width="3" stroke-linejoin="round"/>`+
   `<ellipse cx="${cx}" cy="${cy+4}" rx="${rx}" ry="${ry}" fill="#0002"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#hp)" stroke="${out}" stroke-width="2"/>`}
-function drawDecor(){const st=decor.st.length,key=decor.skin.replace(/-hive-skin$/,""),a=SKINART[key],c=a&&a.slot,b=$("board");
+/* while a sticker is in hand, light up where it can go: both sides, and the base when there is a skin */
+const stZones=()=>[[-98,13,112,858],[384,13,112,858]].concat(decor.skin?[[-94,886,584,174]]:[]).map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18"/>`).join("");
+function drawDecor(){const st=decor.st.length||stickerHeld(),key=decor.skin.replace(/-hive-skin$/,""),a=SKINART[key],c=a&&a.slot,b=$("board");
  b.setAttribute("viewBox",c?`-108 ${a.top-8} 612 ${1078-a.top}`:`${st?-104:4} 13 ${st?606:390} 858`);
  [["--cell",c],["--cellline",c&&shade(c,-.35)],["--cellnum",c&&shade(c,.6)]].forEach(([k,v])=>v?b.style.setProperty(k,v):b.style.removeProperty(k));
- $("wall").innerHTML=a?hiveArt(a):"";
+ $("wall").innerHTML=a?hiveArt(a):"";$("stzone").innerHTML=stickerHeld()?stZones():"";
  $("decor").innerHTML=decor.st.map((s,i)=>{const[x,y]=stAt(s);return`<g class="stk" data-s="${i}"><image href="img/sticker/${s.k}.webp" x="${x-32}" y="${y-32}" width="64" height="64"><title>${STK_BY[s.k]}</title></image>${stSel===i?`<g class="stkx"><circle cx="${x+26}" cy="${y-26}" r="17" fill="#d0021b" stroke="#fff" stroke-width="3"/><path d="M${x+19} ${y-33}l14 14m0-14l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`:""}</g>`}).join("")}
 function saveDecor(){try{localStorage.setItem("decor",writeDecor())}catch(e){}drawDecor();if(tab==="decor")decorPanel()}
 /* a code that carries a look brings it along; one without leaves yours alone */
@@ -44,8 +46,8 @@ function decorPanel(){if($("stks").firstChild)decorMarks();else decorList();
 /* drag a sticker out of the panel onto the hive; like bees, by mouse or pen, since a finger scrolls the list */
 let stNew=null,stDropped=false;
 const stickerHeld=()=>!!(stDrag&&stDrag.moved||stNew&&stNew.ghost);
-function stHush(){document.body.classList.add("stkdrag");$("tip").hidden=true;if(hi!==null||hover!==null){hi=hover=null;draw()}}
-const stWake=()=>document.body.classList.remove("stkdrag");
+function stHush(){document.body.classList.add("stkdrag");$("tip").hidden=true;if(hi!==null||hover!==null){hi=hover=null;draw()}drawDecor()}
+const stWake=()=>{if(document.body.classList.contains("stkdrag")){document.body.classList.remove("stkdrag");drawDecor()}};
 $("tab-decor").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-stk]");stDropped=false;if(!b||e.button!==0||e.pointerType==="touch")return;e.preventDefault();stNew={k:b.dataset.stk,x:e.clientX,y:e.clientY,ghost:null}});
 addEventListener("pointermove",e=>{const d=stNew;if(!d)return;if(!d.ghost){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;d.ghost=document.body.appendChild(Object.assign(new Image(),{id:"stkghost",src:`img/sticker/${d.k}.webp`,alt:""}));stHush()}
  d.ghost.style.left=e.clientX+"px";d.ghost.style.top=e.clientY+"px"});
