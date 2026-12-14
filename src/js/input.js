@@ -48,6 +48,8 @@ $("board").addEventListener("pointerleave",e=>{if(e.pointerType==="touch")return
 $("board").addEventListener("contextmenu",e=>{e.preventDefault();const n=slotAt(e);if(held){drop();panels();return draw()}if(n&&hive[n-1]){remove([n]);toast("Removed. Ctrl+Z brings it back")}});
 $("active").onmouseover=e=>{if(stickerHeld())return;const l=e.target.closest("li[data-k]");const k=l?+l.dataset.k:null;if(k!==hi){hi=k;draw()}};
 $("active").onmouseleave=()=>{hi=null;draw()};
+/* a combo that is almost there is picked up by clicking it, ready to place */
+$("active").addEventListener("click",e=>{const l=e.target.closest("li[data-near]");if(!l)return;hold(group(+l.dataset.near));if(COMPACT.matches)sheet()});
 /* pointing at a combo you already have lights it up on the hive, as the right panel does */
 $("combolist").onmouseover=e=>{if(stickerHeld()||held)return;const b=e.target.closest("[data-i]"),at=b?ACT.findIndex(m=>m.i===+b.dataset.i):-1,k=at<0?null:at;if(k!==hi){hi=k;draw()}};
 $("combolist").onmouseleave=()=>{hi=null;draw()};
@@ -73,7 +75,7 @@ document.querySelectorAll("[data-fold]").forEach(b=>b.onclick=e=>{e.stopPropagat
 const RLISTS=["active","bonuses","abils","curmuts","curequips"],RFIND={active:"Search combos, effects or bees",bonuses:"Search bonuses or bees",abils:"Search abilities",curmuts:"Search mutations or bees",curequips:"Search beequips"},rwords={};let rtab="active";
 /* Rows are matched on their text plus the names of the bees they involve. */
 function rfilter(){const q=(rwords[rtab]||"").trim().toLowerCase(),list=$(rtab);let shown=0,rows=0;
- [...list.children].forEach(li=>{if(li.matches(".none,.nomatch"))return;rows++;const bees=rtab==="active"?ACT[+li.dataset.k].cells.map(c=>hive[c-1].bee):[];
+ [...list.children].forEach(li=>{if(li.matches(".none,.nomatch,.nearhead"))return;rows++;const bees=rtab==="active"&&li.dataset.k?ACT[+li.dataset.k].cells.map(c=>hive[c-1].bee):[];
   li.hidden=!!q&&!(li.textContent+" "+bees.map(b=>b+" bee").join(" ")).toLowerCase().includes(q);if(!li.hidden)shown++});
  list.querySelector(".nomatch")?.remove();if(q&&rows&&!shown)list.insertAdjacentHTML("beforeend",`<li class="nomatch">Nothing matches.</li>`)}
 function rshow(){$("rsearch").hidden=!RFIND[rtab];$("rsearch").placeholder=RFIND[rtab]||"";$("rsearch").setAttribute("aria-label",RFIND[rtab]||"Search");$("rsearch").value=rwords[rtab]||"";rfilter()}

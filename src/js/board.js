@@ -33,8 +33,15 @@ function all(){clean();ACT=best(matches(hive));OWN={};ACT.forEach((m,k)=>m.cells
  const nc=bs.length-r-b,g=bs.filter(h=>h.g).length;
  $("stats").innerHTML=`<div class="line"><strong>${bs.length}<small> / 50 bees</small></strong><span class="gcount">${wimg(STARURL)}${g} gifted</span></div><div class="meter" role="img" aria-label="${r} red, ${b} blue, ${nc} colourless"><i style="width:${r*2}%;background:var(--red)"></i><i style="width:${b*2}%;background:var(--blue)"></i><i style="width:${nc*2}%;background:#f4f6f8"></i></div><div class="line key"><span>${wimg(FLOWER.R,"fl")}${r} red</span><span>${wimg(FLOWER.B,"fl")}${b} blue</span><span>${wimg(FLOWER.W,"fl")}${nc} colourless</span></div>`;
  $("acount").textContent=$("dcount").textContent=ACT.length;
- $("active").innerHTML=ACT.map((m,k)=>`<li data-k="${k}" style="--k:${hue(m.i)}">${shape(m.i)}<div><b>${LIST[m.i].name}</b><p>${LIST[m.i].fx}</p></div></li>`).join("")||empty(comboPic(),"No combos yet","Drag one from the Combos tab onto the hive.");
+ const done=ACT.map((m,k)=>{const n=LIST[m.i].slots.length;return`<li data-k="${k}" class="crow">${shape(m.i)}<div><b>${LIST[m.i].name}</b><p>${LIST[m.i].fx}</p></div><span class="cn">${n}/${n}</span></li>`}).join(""),close=nearCombos();
+ $("active").innerHTML=(done||empty(comboPic(),"No combos yet","Drag one from the Combos tab onto the hive."))+(close.length?`<li class="nearhead">Almost there</li>`+close.map(x=>`<li class="crow near" data-near="${x.i}" title="Pick up ${LIST[x.i].name} to place it">${shape(x.i)}<div><b>${LIST[x.i].name}</b><p>${x.miss.length?"Needs "+x.miss.join(", "):"All the bees are here: place them in this shape"}</p></div><span class="cn">${x.got}/${x.n}</span></li>`).join(""):"");
  bonuses();abilities();loadout();document.querySelectorAll("#bees [data-b],#menu [data-pick]").forEach(b=>b.classList.toggle("down",!!downAt(b.dataset.b||b.dataset.pick)));$("undo").disabled=!past.length;$("redo").disabled=!future.length;draw();hint();markCombos();if(!demoing)try{localStorage.setItem("hive",JSON.stringify(hive))}catch(e){}}
+/* Combos not on the hive yet that its bees already half fill or more, closest first: how many of the combo's bees the hive has, and what is missing */
+function nearCombos(){const live=new Set(ACT.map(m=>m.i)),have={},gifted={};
+ hive.forEach(h=>{if(!h)return;have[h.bee]=(have[h.bee]||0)+1;if(h.g)gifted[h.bee]=(gifted[h.bee]||0)+1});
+ return LIST.map((c,i)=>{if(live.has(i))return null;const need=new Map();c.slots.forEach(s=>{const k=s.bee+(s.g?"*":"");need.set(k,(need.get(k)||0)+1)});
+  let got=0;const miss=[];need.forEach((n,k)=>{const g=k.endsWith("*"),b=k.replace("*",""),a=Math.min(n,(g?gifted[b]:have[b])||0);got+=a;if(a<n)miss.push(`${n-a} × ${g?"gifted ":""}${b}`)});
+  return{i,got,n:c.slots.length,miss}}).filter(x=>x&&x.got>0&&x.got/x.n>=.5).sort((a,b)=>b.got/b.n-a.got/a.n||b.got-a.got).slice(0,5)}
 function bonuses(){const got={};hive.forEach((h,k)=>{if(h&&h.g)(got[h.bee]=got[h.bee]||[]).push(k+1)});
  const list=Object.keys(RARITY).filter(b=>got[b]);$("bcount").textContent=list.length;
  $("bonuses").innerHTML=list.map(b=>`<li data-b="${b}"><svg viewBox="-30 -28 60 56">${face(b,0,0,27,true)}${marks(0,0,27,true,"")}</svg><div><b>${b}</b><p>${BONUS[b]}</p></div></li>`).join("")||empty(wimg(STARURL),"No hive bonuses yet","Add a gifted bee to the hive.")}

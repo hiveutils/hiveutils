@@ -173,3 +173,18 @@ dialog>p{margin:0 0 12px;line-height:1.45}
  #menu{gap:6px}#menu .msec{padding:0 8px 8px;gap:6px}#menu .msec>h4{margin:0 -8px 2px}
  .muts button{padding:3px 6px;min-height:28px;font-size:11px}.acts button{padding:4px}
 }
+
+/* Combos on the hive, as rows with a count at the right; under them the closest unfinished ones, greyed, with what is missing */
+#active li.crow{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;padding:7px 10px;margin:0;border:0;border-bottom:1px solid #d5dbe1;border-radius:0;background:none;box-shadow:none}
+#active li.crow:hover{background:#f3f6f8}
+#active li.crow svg{width:52px;height:46px}
+#active li.crow p{font-size:12px;margin:1px 0 0}
+#active .cn{font:800 13px/1 Nunito,sans-serif;padding:5px 8px;border-radius:6px;background:var(--honey);border:1px solid #8a5a00;color:var(--ink)}
+#active li.near{cursor:pointer}#active li.near>svg,#active li.near>div{opacity:.6}#active li.near>svg{filter:grayscale(1)}
+#active li.near:hover>svg,#active li.near:hover>div{opacity:1}#active li.near:hover>svg{filter:none}
+#active li.near .cn{background:#e9edf1;border-color:#9aa4ad;color:#3d4954}
+#active li.nearhead{margin:16px 10px 4px;font:800 11px/1 Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5d6873}
+#active{background:#fff;border-radius:8px;border:1px solid #c5ccd3;padding:0}
+#active li.none{border-bottom:0}
+#active li.nearhead{display:block;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none;min-height:0}
+#active li.crow,#active li.nearhead{background-image:none!important}
