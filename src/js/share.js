@@ -50,10 +50,12 @@ async function svgImage(svg,width,height){svg.setAttribute("xmlns",SVGNS);svg.se
  try{return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url})}finally{URL.revokeObjectURL(url)}}
 const markupSvg=html=>{const d=document.createElement("div");d.innerHTML=html;return d.firstElementChild};
 const loadImage=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+/* the logo is the tab icon, so there is one copy of it */
+const LOGO=document.querySelector('link[rel=icon][type="image/svg+xml"]').href;
 /* each kind of bee on the hive, the most common first */
 const beeKinds=()=>Object.entries(hive.filter(Boolean).reduce((o,b)=>{const x=o[b.bee]||(o[b.bee]={n:0,g:false});x.n++;x.g=x.g||b.g;return o},{})).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]));
 async function picture(){const vb=$("board").viewBox.baseVal;
- const art=await svgImage(boardCopy(),vb.width*3,vb.height*3),logo=await loadImage(document.querySelector(".brand img").src),ams=await Promise.all(amWorn().map(k=>loadImage(amPic(k))));
+ const art=await svgImage(boardCopy(),vb.width*3,vb.height*3),logo=await loadImage(LOGO),ams=await Promise.all(amWorn().map(k=>loadImage(amPic(k))));
  const combos=new Map(),bees=new Map();
  for(const m of ACT)if(!combos.has(m.i)){const s=markupSvg(shape(m.i)),[,,w,h]=s.getAttribute("viewBox").split(" ").map(Number);combos.set(m.i,await svgImage(s,w*2,h*2))}
  for(const[name,k]of beeKinds())bees.set(name,await svgImage(markupSvg(`<svg viewBox="-30 -28 60 56">${face(name,0,0,27,k.g)}</svg>`),120,112));

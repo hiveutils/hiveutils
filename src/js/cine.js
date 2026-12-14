@@ -133,6 +133,7 @@ function cineWake(){const d=$("cine");d.classList.add("awake");clearTimeout(cine
 function showCine(){drop();panels();draw();$("share").close();$("cineopts").hidden=true;cineNow=localStorage.getItem("cinegrid2")?"":"Default";for(const k in cineCopies)delete cineCopies[k];cineClear();
  $("cine").showModal();$("cine").focus();cineFit();cineHive();document.body.classList.add("cineon");cineDraw();cineTexts();cineArrows();cineWake()}
 $("cinego").onclick=showCine;
+$("cinemark").firstElementChild.src=LOGO;
 /* the choices */
 $("cineopts").querySelector("ul").innerHTML=CINEPARTS.map(([id,name,parent])=>`<li class="${parent?"sub":""}"><label><input type="checkbox" value="${id}">${name}</label></li>`).join("");
 $("cineopts").querySelector("ul").onchange=e=>{cineSet.on[e.target.value]=e.target.checked;cineDraw();cineKeep()};
