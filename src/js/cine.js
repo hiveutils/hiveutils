@@ -4,16 +4,15 @@
 let cineScale=1;
 function cineFit(){const d=$("cine");if(!d.open)return;cineScale=Math.min(innerWidth/1600,innerHeight/900);$("cinestage").style.transform=`translate(-50%,-50%) scale(${cineScale})`}
 /* only what this bee's beequip really has: a waxed stat is left out unless it was actually waxed on */
-function cineStats(h){const got=(ROLLS[h.q]||[]).map(([kind,name,range],i)=>{const v=(h.ev||{})[i],wax=range==="wax";
-  if(kind==="A")return wax&&!(h.ex||[]).includes(name)?"":`+Ability: ${name}`;
-  if(wax&&!v)return"";return`${kind==="H"?"Hive: ":""}${v?esc(v):range} ${name}`}).filter(Boolean);
- return got.length?`<p>${got.join(" · ")}</p>`:""}
+function cineStats(h){return(ROLLS[h.q]||[]).map(([kind,name,range],i)=>{const v=(h.ev||{})[i],wax=range==="wax";
+  if(kind==="A")return wax&&!(h.ex||[]).includes(name)?"":`<p><span>${name}</span><em>Ability</em></p>`;
+  if(wax&&!v)return"";return`<p><span>${name}${kind==="H"?" (hive)":""}</span><em>${v?esc(v):range}</em></p>`}).join("")}
 /* What is on screen, and where. The screen is a grid of compartments, 4 across and 4 down, and each piece takes a
    rectangle of them: [across, down, wide, tall]. All of it is chosen in the view itself and kept in this browser. */
 const CINEPARTS=[["hive","Hive"],["combos","Combos"],["desc","Combo descriptions","combos"],["bees","Bees"],["abils","Ability counts"],["muts","Mutations"],["equips","Beequips"],["eqstats","Beequip stats","equips"],["amulets","Amulets"],["amstats","Amulet stats","amulets"]];
 const CINEBLOCKS=["hive","combos","equips","amulets","muts","abils","bees"],COLS=4,ROWS=4,PX=385,PY=215,GAP=20;
 const cineDefault=()=>({on:{hive:true,combos:true,desc:true,bees:false,abils:false,muts:true,equips:true,eqstats:true,amulets:true,amstats:true},
- at:{hive:[1,0,1,4],combos:[0,0,1,2],equips:[0,2,1,2],amulets:[2,0,2,3],muts:[2,3,1,1],abils:[3,3,1,1],bees:[3,3,1,1]}});
+ at:{hive:[1,0,1,4],combos:[0,0,1,2],equips:[0,2,1,2],amulets:[2,0,2,3],muts:[2,3,2,1],abils:[3,3,1,1],bees:[3,3,1,1]}});
 let cineSet=cineDefault();
 try{const s=JSON.parse(localStorage.getItem("cinegrid2"));if(s&&CINEBLOCKS.every(id=>{const r=s.at[id];return r&&r.length===4&&r[0]>=0&&r[1]>=0&&r[2]>0&&r[3]>0&&r[0]+r[2]<=COLS&&r[1]+r[3]<=ROWS}))cineSet={on:{...cineSet.on,...s.on},at:s.at}}catch(e){}
 const cineKeep=()=>{try{localStorage.setItem("cinegrid2",JSON.stringify(cineSet))}catch(e){}};
@@ -34,7 +33,9 @@ function cineBlock(id){const bees=hive.filter(Boolean),on=cineSet.on;if(!on[id])
  if(id==="bees"){const n=count(bees,h=>h.bee);return panel("Bees",most(n).map(b=>row(`<svg viewBox="-30 -28 60 56">${face(b,0,0,27,bees.some(h=>h.bee===b&&h.g))}</svg>`,b,n[b])).join(""),rows(n))}
  if(id==="abils"){const got=bees.flatMap(h=>[...(ABIL[h.bee]||"").split("|").filter(a=>a&&(h.g||!GIFTED_ONLY.includes(a))),...(ROLLS[h.q]||[]).filter(([kind,name,range])=>kind==="A"&&(range!=="wax"||(h.ex||[]).includes(name))).map(r=>r[1])]),n=count(got,a=>a);
   return panel("Abilities",most(n).map(a=>row(abUrl(a)?`<img src="${abUrl(a)}" alt="" onerror="this.remove()">`:"",a,n[a])).join(""),rows(n))}
- if(id==="muts"){const n=count(bees.filter(h=>h.m),h=>h.m);return panel("Mutations",most(n).map(k=>row(`<svg viewBox="-9 -9 18 18">${badge(0,0,9,k)}</svg>`,k,n[k])).join(""),"rows")}
+ if(id==="muts"){const n=count(bees.filter(h=>h.m),h=>h.m);return panel("Mutations",most(n).map(k=>{/* who has it: the same bee with the same number is listed once */
+  const who=new Map();bees.filter(h=>h.m===k).forEach(h=>{const key=h.bee+"|"+(h.mv||""),x=who.get(key)||who.set(key,{h,n:0}).get(key);x.n++});
+  return`<li><header><svg viewBox="-9 -9 18 18">${badge(0,0,9,k)}</svg><b>${k} × ${n[k]}</b></header><div class="who">${[...who.values()].map(({h,n})=>`<p>${miniBee(h.bee)}<span>${h.bee}${n>1?" × "+n:""}</span>${h.mv?`<em>${esc(h.mv)}</em>`:""}</p>`).join("")}</div></li>`}).join(""))}
  if(id==="equips"){/* bees wearing the same beequip with the same numbers share a card */
   const wear=new Map();bees.filter(h=>h.q).forEach(h=>{const key=h.q+"|"+rolled(h),x=wear.get(key)||wear.set(key,{h,on:[]}).get(key);x.on.push(h)});
   return panel("Beequips",[...wear.values()].sort((a,b)=>a.h.q.localeCompare(b.h.q)).map(({h,on:who})=>`<li class="${rolled(h)?"rolled":""}"><header>${eqIcon(h.q)}<b>${h.q}${who.length>1?" × "+who.length:""}</b></header><span class="on">${[...new Set(who.map(x=>x.bee))].map(miniBee).join("")}</span>${on.eqstats?cineStats(h):""}</li>`).join(""),on.eqstats?"":"brief")}
@@ -49,24 +50,29 @@ function cineZoom(d,most=1,floor=0){const list=d.firstElementChild,lines=[...lis
  if(fits(most))return most;if(floor&&!fits(floor))return 0;
  let lo=floor||.15,hi=most;for(let k=0;k<6;k++){const mid=(lo+hi)/2;fits(mid)?lo=mid:hi=mid}cineSize(list,lo);return lo}
 /* packed into however many columns leave it largest */
-function cinePack(d,most){const list=d.firstElementChild;if(list.classList.contains("rows")&&list.classList.contains("brief"))return cineZoom(d);
+function cinePack(d,most,cap=1){const list=d.firstElementChild;if(list.classList.contains("rows")&&list.classList.contains("brief"))return cineZoom(d,cap);
  let best=[0,1];
- for(let n=1;n<=Math.min(most,list.children.length);n++){list.style.columnCount=n;const z=cineZoom(d,1,best[0]&&best[0]+.02);if(z>best[0])best=[z,n];if(best[0]===1)break}
+ for(let n=1;n<=Math.min(most,list.children.length);n++){list.style.columnCount=n;const z=cineZoom(d,cap,best[0]&&best[0]+.02);if(z>best[0])best=[z,n];if(best[0]===cap)break}
  list.style.columnCount=best[1];cineSize(list,best[0]);return best[0]}
 /* make one piece's writing as large as its compartments allow */
-function cineFill(s){const id=s.dataset.part,d=s.querySelector(":scope>div");if(!d)return;const list=d.firstElementChild,wide=d.clientWidth,most=Math.max(1,Math.round(wide/190));
+function cineFill(s){const id=s.dataset.part,d=s.querySelector(":scope>div");if(!d)return;const list=d.firstElementChild,wide=d.clientWidth,most=Math.max(1,Math.round(wide/190)),r=cineSet.at[id],big=r[2]*r[3]>=8,cap=big?2.6:1;
+ if(big)s.classList.add("slide");
  if(id==="combos"){list.style.columnCount=1;
   /* a lot of combos go side by side, and past that they keep their picture and name only */
-  if(cineZoom(d,1.25)<.9&&cinePack(d,most+1)<.8){list.classList.add("brief");cinePack(d,most+1)}}
+  if(big)cinePack(d,most,cap);else if(cineZoom(d,1.25)<.9&&cinePack(d,most+1)<.8){list.classList.add("brief");cinePack(d,most+1)}}
  else if(id==="equips"){/* too many to read: the standard ranges go, and the numbers typed in stay */
-  if(cinePack(d,most+2)<.7){list.classList.add("brief");cinePack(d,most+2)}}
+  if(cinePack(d,most+2,cap)<.45){list.classList.add("brief");cinePack(d,most+2,cap)}}
  else if(id==="amulets"){const cards=[...list.querySelectorAll(".am")];
   /* dealt into columns of about the same length, whichever number leaves the text larger */
   const deal=n=>{const cols=Array.from({length:n},()=>document.createElement("li")),long=Array(n).fill(0);
    cards.forEach(c=>{const i=long.indexOf(Math.min(...long));cols[i].append(c);long[i]+=c.children.length+1.5});list.replaceChildren(...cols)};
-  let best=[0,1];for(let n=1;n<=Math.min(Math.max(1,Math.floor(wide/210)),cards.length);n++){deal(n);const z=cineZoom(d,1.3,best[0]&&best[0]+.05);if(z>best[0])best=[z,n]}
+  let best=[0,1];for(let n=1;n<=Math.min(Math.max(1,Math.floor(wide/210)),cards.length);n++){deal(n);const z=cineZoom(d,big?cap:1.3,best[0]&&best[0]+.05);if(z>best[0])best=[z,n]}
   deal(best[1]);cineSize(list,best[0])}
- else cinePack(d,most)}
+ else if(id==="muts"){/* too many to name: the bees' pictures and any numbers stay */
+  if(cinePack(d,most+1,cap)<.55){list.classList.add("brief");cinePack(d,most+1,cap)}}
+ else cinePack(d,most,cap);
+ /* on a full slide the writing sits in the middle, not along the top */
+ if(big){const z=+list.style.transform.slice(6,-1)||1;d.style.flex=`0 0 ${Math.ceil(list.offsetHeight*z)}px`}}
 /* a place for a piece whose own is taken: the same size if there is room, else smaller, else half of the biggest */
 function cineRoom([x,y,w,h],taken){for(let tall=h;tall>0;tall--)for(let wide=w;wide>0;wide--)for(let j=0;j+tall<=ROWS;j++)for(let i=0;i+wide<=COLS;i++){const r=[i,j,wide,tall];if(!taken.some(o=>crosses(r,o)))return r}
  const big=taken.slice().sort((a,b)=>b[2]*b[3]-a[2]*a[3])[0],half=big.slice(),cut=big[3]>1?3:2,first=Math.ceil(big[cut]/2);
@@ -83,17 +89,38 @@ function cineDraw(){const stage=$("cinestage"),html={};CINEBLOCKS.forEach(id=>{c
   m?m.el.replaceWith(el):stage.append(el);cineMade[id]={el,key};
   if(id==="hive")el.append(cineHive());el.insertAdjacentHTML("beforeend",`<i class="cinename">${CINEPARTS.find(p=>p[0]===id)[1]}</i><i class="cinesize"></i>`);cineFill(el)});
  $("cineopts").querySelectorAll("input").forEach(i=>{const p=CINEPARTS.find(x=>x[0]===i.value);i.checked=!!cineSet.on[i.value];i.disabled=!!p[2]&&!cineSet.on[p[2]]})}
+/* ready-made slides: what each shows and where. Picking one doesn't overwrite your own layout until you change
+   something. The left and right arrows step through them, for recording. */
+const FULL=[0,0,4,4],CINEPRESETS=[["Default"],
+ ["Everything",["hive","combos","equips","amulets","muts","abils","bees"],{combos:[0,0,1,2],equips:[0,2,1,2],amulets:[2,0,2,2],abils:[2,2,1,1],bees:[3,2,1,1],muts:[2,3,2,1]}],
+ ["Hive only",["hive"],{hive:[1,0,2,4]}],
+ ["Hive, combos and mutations",["hive","combos","muts"],{combos:[0,0,1,4],hive:[1,0,2,4],muts:[3,0,1,4]}],
+ ["Combos only",["combos"],{combos:FULL}],["Amulets only",["amulets"],{amulets:FULL}],
+ ["Beequips only",["equips"],{equips:FULL}],["Mutations only",["muts"],{muts:FULL}]];
+/* a slide with nothing to put on it is not offered */
+const cineHas=id=>id==="hive"||(id==="combos"?ACT.length:id==="amulets"?amWorn().length:hive.some(h=>h&&(id==="muts"?h.m:id==="equips"?h.q:true)));
+const cineReady=([,show])=>!show||show.some(cineHas);
+let cineAt=0;
+function cinePreset(i){const[,show,at]=CINEPRESETS[cineAt=i],base=cineDefault();
+ cineLet();cineSet=show?{on:Object.fromEntries(CINEPARTS.map(([id,,parent])=>[id,!!parent||show.includes(id)])),at:{...base.at,...at}}:base;cineClear();cineDraw()}
+function cineStep(by){let i=cineAt;do i=(i+by+CINEPRESETS.length)%CINEPRESETS.length;while(!cineReady(CINEPRESETS[i]));cinePreset(i)}
 function cineClear(){$("cinestage").querySelectorAll("[data-part]").forEach(e=>e.remove());cineMade={}}
 let cineIdle;
 function cineWake(){const d=$("cine");d.classList.add("awake");clearTimeout(cineIdle);if($("cineopts").hidden&&!cineMove)cineIdle=setTimeout(()=>d.classList.remove("awake"),2200)}
-function showCine(){drop();panels();draw();$("share").close();$("cineopts").hidden=true;for(const k in cineCopies)delete cineCopies[k];cineClear();
+function showCine(){drop();panels();draw();$("share").close();$("cineopts").hidden=true;cineAt=0;for(const k in cineCopies)delete cineCopies[k];cineClear();
  document.documentElement.requestFullscreen?.().catch(()=>{});
  $("cine").showModal();$("cine").focus();cineFit();cineHive();document.body.classList.add("cineon");cineDraw();cineWake()}
 $("cinego").onclick=showCine;
 /* the choices */
 $("cineopts").querySelector("ul").innerHTML=CINEPARTS.map(([id,name,parent])=>`<li class="${parent?"sub":""}"><label><input type="checkbox" value="${id}">${name}</label></li>`).join("");
 $("cineopts").onchange=e=>{cineSet.on[e.target.value]=e.target.checked;cineDraw();cineKeep()};
-$("cinepick").onclick=()=>{$("cineopts").hidden=!$("cineopts").hidden;cineWake()};
+$("cinepick").onclick=()=>{$("cineopts").hidden=!$("cineopts").hidden;
+ $("cinesets").querySelectorAll("button").forEach((b,i)=>b.disabled=!cineReady(CINEPRESETS[i]));cineWake()};
+$("cinesets").innerHTML=CINEPRESETS.map(([name],i)=>`<button type="button" data-preset="${i}">${name}</button>`).join("");
+$("cineprev").onclick=$("cinenext").onclick=e=>{$("cineopts").hidden=true;cineStep(e.currentTarget.id==="cinenext"?1:-1);cineWake()};
+/* the choices close so the screen is clean for the picture */
+$("cinesets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b)return;$("cineopts").hidden=true;cinePreset(+b.dataset.preset);$("cine").focus();cineWake()};
+$("cine").addEventListener("keydown",e=>{const by={ArrowRight:1,ArrowLeft:-1}[e.key];if(by&&!e.target.closest("#cineopts")){e.preventDefault();e.stopPropagation();cineStep(by)}});
 $("cinereset").onclick=()=>{cineSet={...cineDefault(),on:cineSet.on};cineClear();cineDraw();cineKeep()};
 /* Moving things. Drag a piece, or click it and click again where it should go: the compartments show, and nothing
    moves until it is put down. Over another piece the two swap. The corner changes a piece's size. */
