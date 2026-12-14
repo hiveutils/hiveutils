@@ -17,9 +17,15 @@ function tourDraw(){const s=tourSteps[tourAt],compact=COMPACT.matches;if(s.tab&&
 /* the card goes wherever there is room beside what it points at, and never off the screen */
 function tourPlace(el=tourEl(tourSteps[tourAt])){const r=el.getBoundingClientRect(),spot=$("spot"),card=$("tourcard"),p=5;
  Object.assign(spot.style,{left:r.left-p+"px",top:r.top-p+"px",width:r.width+2*p+"px",height:r.height+2*p+"px"});
- const w=card.offsetWidth,h=card.offsetHeight,g=34,fit=(v,size,max)=>Math.min(Math.max(8,v),max-size-8),midX=fit(r.left+r.width/2-w/2,w,innerWidth),midY=fit(r.top+r.height/2-h/2,h,innerHeight);
+ /* on a phone or tablet there is no room beside things: the card keeps to one place, and the windows the tutorial
+    opens are fitted into what is left (see --tourh) */
+ if(COMPACT.matches){const w=card.offsetWidth,h=card.offsetHeight;document.body.style.setProperty("--tourh",h+"px");
+  if(innerHeight>=innerWidth){card.style.left=(innerWidth-w)/2+"px";/* the top, unless what is being shown is up there */
+   card.style.top=(r.top<h+14&&r.height<innerHeight/2?innerHeight-h-8:8)+"px"}
+  else{card.style.left=(r.left+r.width/2>innerWidth/2?8:innerWidth-w-8)+"px";card.style.top=Math.max(8,innerHeight-h-8)+"px"}}
+ else{const w=card.offsetWidth,h=card.offsetHeight,g=34,fit=(v,size,max)=>Math.min(Math.max(8,v),max-size-8),midX=fit(r.left+r.width/2-w/2,w,innerWidth),midY=fit(r.top+r.height/2-h/2,h,innerHeight);
  const at=[[r.bottom+g+h<innerHeight,midX,r.bottom+g],[r.top-g-h>0,midX,r.top-g-h],[r.right+g+w<innerWidth,r.right+g,midY],[r.left-g-w>0,r.left-g-w,midY]].find(o=>o[0])||[0,midX,innerHeight-h-8];
- card.style.left=at[1]+"px";card.style.top=at[2]+"px";
+ card.style.left=at[1]+"px";card.style.top=at[2]+"px"}
  $("tourline").innerHTML=leader({left:r.left-p,top:r.top-p,right:r.right+p,bottom:r.bottom+p,width:r.width+2*p,height:r.height+2*p},card.getBoundingClientRect())}
 function startTour(){drop();panels();draw();sheet();tourTab=tab;tourSteps=TOUR.filter(seen);if(!tourSteps.length)return;tourAt=0;$("tour").show();demoBegin();tourDraw();$("tournext").focus()}
 $("helpbtn").onclick=startTour;

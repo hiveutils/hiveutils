@@ -55,3 +55,19 @@ body.touring #lines{z-index:33}body.touring #tourcard{z-index:34}
 .dhand svg{position:absolute;left:-4px;top:-3px;width:30px;height:30px;fill:#fff;stroke:#1b2a35;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 3px 3px #0008)}
 .dhand.tap::after{content:"";position:absolute;left:-16px;top:-16px;width:26px;height:26px;border-radius:50%;border:3px solid #fff;background:#ffffff66;box-shadow:0 2px 8px #0009}
 .dripple{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:4px solid var(--honey)}
+/* phones and tablets: a shorter card, and everything the tutorial opens kept clear of it */
+@media(max-width:1100px){
+ body.touring #tourcard{padding:7px 10px 8px}
+ body.touring #tourcard .dhead{margin:0 0 2px}body.touring #tourcard h2{font-size:16px;margin:0}
+ body.touring #tourcard .xbtn{width:28px;height:28px;min-height:0;padding:0}
+ body.touring #tourcard p{font-size:13px;line-height:1.3;margin:0 0 6px}
+ body.touring #tourcard .dbtns{margin:0}body.touring #tourcard .dbtns button{min-height:0;padding:5px 14px}
+ body.touring #tournote{display:none}
+}
+@media(max-width:1100px) and (orientation:portrait){
+ body.touring dialog[open]:not(#tour):not(#cine){margin:calc(var(--tourh) + 16px) auto auto;max-height:calc(100dvh - var(--tourh) - 24px)}
+ body.touring dialog#amdlg[open],body.touring dialog#optim[open]{height:calc(100dvh - var(--tourh) - 24px);max-height:calc(100dvh - var(--tourh) - 24px);margin:calc(var(--tourh) + 16px) auto auto}
+ body.touring #tools,body.touring #activewin{max-height:calc(100dvh - var(--tourh) - 24px)!important}
+ body.touring #menu,body.touring #menu.up{top:auto;bottom:8px;max-height:calc(100dvh - var(--tourh) - 24px)}
+}
+@media(max-width:1100px) and (orientation:landscape){body.touring #tourcard{width:240px}}

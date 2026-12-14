@@ -16,6 +16,10 @@ const beeBtn=(b,attr)=>`<button class="bee ${held&&held.kind==="bee"&&held.name=
 const folds=new Set();
 const applyFolds=()=>["left","right","top"].forEach(f=>{const shut=folds.has(f),b=document.querySelector(`[data-fold=${f}]`);document.body.classList.toggle("fold-"+f,shut);b.title=(shut?"Show ":"Hide ")+(f==="top"?"toolbar":"panel");b.setAttribute("aria-expanded",!shut)});
 function flip(k){folds.has(k)?folds.delete(k):folds.add(k);applyFolds()}
+/* Hive settings folds away to leave more room for the bees; open unless it was closed before. */
+function setupFold(shut){$("setupfold").closest(".setup").classList.toggle("shut",shut);$("setupfold").setAttribute("aria-expanded",!shut)}
+try{setupFold(localStorage.getItem("setup")==="shut")}catch(e){}
+$("setupfold").onclick=()=>{const shut=$("setupfold").getAttribute("aria-expanded")==="true";setupFold(shut);try{localStorage.setItem("setup",shut?"shut":"open")}catch(e){}};
 const beeGroups=attr=>Object.entries(RG).map(([r,l])=>{const list=attr==="data-b";const q=list?$("beesearch").value.trim().toLowerCase():"",bees=l.split(" ").filter(b=>!q||(b+" bee").toLowerCase().includes(q)||[r,RED.includes(b)?"red":BLUE.includes(b)?"blue":"colourless"].some(w=>w.toLowerCase()===q));if(!bees.length)return"";
  return`<section class="well" data-r="${r}"><h4>${r}</h4><div class="grid">${bees.map(b=>beeBtn(b,attr)).join("")}</div></section>`}).join("")||`<p class="hint">No bees match.</p>`;
 const eqIcon=q=>`<span class="eqicon">${!q?"✕":eqOk[q]?`<img src="${eqUrl(q)}" alt="" referrerpolicy="no-referrer">`:initials(q)}</span>`;
