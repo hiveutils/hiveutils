@@ -66,8 +66,8 @@ body.cineon>header,body.cineon>main,body.cineon>nav{content-visibility:hidden}
 #cinestage [contenteditable=plaintext-only]{outline:3px dashed #ffc21a;outline-offset:4px;user-select:text;-webkit-user-select:text;caret-color:#ffc21a}
 /* a long list becomes pictures with their counts, which stays readable */
 #cinestage ul.rows.brief{display:flex;flex-wrap:wrap;gap:8px 16px}#cinestage ul.rows.brief li{margin:0;gap:5px}.rows.brief li p{display:none}
-/* the name, in the margin under the compartments; it is part of the stage, so saved pictures carry it */
-#cinemark{position:absolute;left:40px;bottom:1px;display:flex;align-items:center;gap:8px;margin:0;font:600 27px/28px Fredoka,Nunito,"Segoe UI",sans-serif;color:#fff;opacity:.85;pointer-events:none}#cinemark img{width:28px;height:28px}
+/* the name, in a strip kept free under the compartments, clear of the screen edge; it is part of the stage, so saved pictures carry it */
+#cinemark{position:absolute;left:40px;bottom:22px;display:flex;align-items:center;gap:8px;margin:0;font:600 27px/28px Fredoka,Nunito,"Segoe UI",sans-serif;color:#fff;opacity:.85;pointer-events:none}#cinemark img{width:28px;height:28px}
 /* the choices, shown with the pointer and gone with it */
 #cinebar{position:fixed;right:60px;top:12px;display:flex;gap:6px;opacity:0;transition:opacity .3s}#cinebar button{height:38px;text-shadow:none}#cinetools{display:flex;gap:6px}#cinetools[hidden]{display:none}#cinemore{width:42px;padding:0;font-size:18px}#cineprev,#cinenext{width:42px;padding:0;font-size:20px}
 #cine.awake>#cinebar,#cinebar:focus-within{opacity:1}
@@ -83,7 +83,7 @@ body.cineon>header,body.cineon>main,body.cineon>nav{content-visibility:hidden}
 #cinesets>div{cursor:grab;user-select:none}#cinesets button:not(:disabled){cursor:grab}#cinesets .grip{flex:none;font-size:20px;line-height:1;color:#c3d0da;touch-action:none}#cinesets>div.held{cursor:grabbing;outline:2px solid #ffc21a;outline-offset:2px;border-radius:6px}#cinesets button:disabled{opacity:.45}
 #cineopts p{margin:8px 0;font-size:13px;color:#c3d0da}
 /* the compartments, shown while something is being moved */
-#cinegrid{position:absolute;left:40px;top:30px;width:1520px;height:840px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:20px;visibility:hidden;pointer-events:none}
+#cinegrid{position:absolute;left:40px;top:30px;width:1520px;height:808px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:20px;visibility:hidden;pointer-events:none}
 #cinegrid b{border:2px dashed #ffffff55;border-radius:8px}
 #cinestage.arranging #cinegrid{visibility:visible}
 #cinestage.arranging [data-part]{outline:3px solid #ffffffb0!important;outline-offset:4px;border-radius:8px;cursor:grabbing}

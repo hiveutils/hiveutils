@@ -12,7 +12,7 @@ function cineStats(h){return(ROLLS[h.q]||[]).map(([kind,name,range],i)=>{const v
 /* What is on screen, and where. The screen is a grid of compartments, 4 across and 4 down, and each piece takes a
    rectangle of them: [across, down, wide, tall]. All of it is chosen in the view itself and kept in this browser. */
 const CINEPARTS=[["hive","Hive"],["combos","Combos"],["desc","Combo descriptions","combos"],["bees","Bees"],["abils","Ability counts"],["muts","Mutations"],["equips","Beequips"],["eqstats","Beequip stats","equips"],["amulets","Amulets"],["amstats","Amulet stats","amulets"]];
-const CINEBLOCKS=["hive","combos","equips","amulets","muts","abils","bees"],COLS=4,ROWS=4,PX=385,PY=215,GAP=20;
+const CINEBLOCKS=["hive","combos","equips","amulets","muts","abils","bees"],COLS=4,ROWS=4,PX=385,PY=207,GAP=20;
 const cineDefault=()=>({on:{hive:true,combos:true,desc:true,bees:false,abils:false,muts:true,equips:true,eqstats:true,amulets:true,amstats:true},
  at:{hive:[1,0,1,4],combos:[0,0,1,2],equips:[0,2,1,2],amulets:[2,0,2,3],muts:[2,3,2,1],abils:[3,3,1,1],bees:[3,3,1,1]}});
 let cineSet=cineDefault();
