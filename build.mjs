@@ -4,7 +4,7 @@ import {Script} from "node:vm";
 
 const read=p=>readFileSync(new URL(p,import.meta.url),"utf8");
 // order matters: the scripts share one scope, and later files use what earlier ones define
-const CSS=["fonts","base","desktop","small-screens","optimise","decor","amulets","tour","rarity","share","cine"];
+const CSS=["fonts","base","desktop","small-screens","optimise","decor","amulets","tour","rarity","share","cine","polish"];
 const JS=["data","art","rules","board","panels","menu","lines","input","skinart","decor","amulet-data","amulets","share","compare","optimise","cine","demo","tour","count"];
 
 const css=CSS.map(n=>read(`src/css/${n}.css`)).join("");

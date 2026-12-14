@@ -42,7 +42,7 @@ function demoPlay(name){demoStop();const run=demoRun,layer=$("demo"),still=STILL
  const scenes={
   async bees(){up($("board"));await openSheet("bees");await tap(q('#bees [data-b="Basic"]')||q("#bees [data-b]"));shut();
    /* one press, then across the slots without letting go */
-   for(let k=0;k<5&&held;k++){const n=nearest().find(n=>!hive[n-1]);if(!n)break;await move(mid(slotEl(n)),k?260:700);if(!k)await press();hive=result(held,n).next;all()}
+   for(let k=0;k<5&&held;k++){const n=nearest().find(n=>!hive[n-1]);if(!n)break;await move(mid(slotEl(n)),k?260:700);if(!k)await press();const r=held&&result(held,n);if(!r)break;hive=r.next;all()}
    await wait(500);drop();panels();draw()},
   async swap(){up($("board"));const free=open50(),a=free[free.length>>1],b=free.find(n=>n!==a&&Math.abs(n-a)>5)||free.find(n=>n!==a);
    hive[a-1]={bee:"Bomber",g:true,m:"",q:""};hive[b-1]={bee:"Cool",g:false,m:"",q:""};all();

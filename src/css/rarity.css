@@ -120,10 +120,6 @@ header.top{background-color:#ffc21a;border-color:#8a5a00}
  #stats{grid-area:stats;display:flex;flex-direction:column;justify-content:center}
  header nav{grid-area:nav}
 }
-/* a phone on its side: the header is a narrow column, so it wraps and nothing runs off the edge */
-@media(max-width:1100px) and (orientation:landscape){
- .brand{flex-wrap:wrap;gap:4px 8px;min-width:0}.brand small{display:none}.brand .support{margin-left:auto}
-}
 /* the key under the label depends on what is in hand */
 @media(min-width:1101px){#hint.holding.equipping::after{content:"Green: can wear it. Red: can't."}#hint.holding.brushing::after{display:none}}
 /* on a phone the panels and the bee menu take the whole screen (the tutorial keeps them clear of its own card) */

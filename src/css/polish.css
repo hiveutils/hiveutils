@@ -1,0 +1,133 @@
+/* A tidier pass, kept in one file so any part of it can be taken back.
+   The header is one plain bar across the top; colours fill a picture rather than run along an edge as a strip;
+   labels are text or ordinary buttons, not capsules. */
+
+/* Buttons as on an ordinary website: plain text face, a thin border, a soft shadow, no raised 3D edge or paper grain. */
+:is(button,.tabs button,#dock button){background-image:none!important}
+button{font-family:Nunito,"Segoe UI",system-ui,sans-serif;font-weight:700;border-width:1px;border-bottom-width:1px;border-radius:7px;box-shadow:0 1px 2px #1b2a3524}
+button:active:not(:disabled){transform:none;border-bottom-width:1px}
+button.main,button.main:hover:not(:disabled){border-color:#c48800}
+.tabs button.on,.tabs button.on:hover:not(:disabled){border-width:1px 1px 0}
+#menu .mfoot .danger,#tools>.tabs button.x,#activewin>.tabs button.x,#menu:not(.picker)>header button,#menu.picker>header button{border-color:#b52a17}
+.switch,.switch:active:not(:disabled){border-width:2px}
+.well[data-r] .bee,.bee,.eq,#combolist .combo{border-width:1px;border-bottom-width:1px}
+
+/* The header: the site's honey bar across the top, with a firm edge. Each part sits in its own bordered box:
+   the name, the totals, and the buttons in joined groups (editing; saving and sharing). One filled button: Share. */
+header.top{margin:0;border:0;border-bottom:3px solid #8a5a00;border-radius:0;background-color:#ffc21a;box-shadow:0 3px 10px #7a4b0033}
+.brand .logo{width:36px;height:36px;flex:none;filter:none}
+.brand small{color:#5c3d00}
+.brand .support,.brand .support:hover{border:1px solid #8a5a00;border-radius:7px;box-shadow:0 1px 2px #7a4b0033;background:#fffdf2}
+.brand .support:hover{background:#fff}
+#stats{background:#fff8e1!important;border:1px solid #8a5a00!important;border-radius:8px!important}
+#stats .meter{background:#e9dcb4}
+/* buttons on the bar: white with a brown edge; groups share their borders */
+header nav{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:10px!important;align-items:center}
+header nav .grp{background:none!important;border:0!important;padding:0!important;gap:0!important;display:flex}
+header nav button,header nav button:hover:not(:disabled){background:#fffdf5;border:1px solid #8a5a00;color:var(--ink);box-shadow:none;font-weight:700}
+header nav button:hover:not(:disabled){background:#fff}
+header nav button:disabled{opacity:1;color:#8c7a55;background:#f6e7b8}
+header nav .grp>button{border-radius:0;margin:0}
+header nav .grp>button+button{border-left:0}
+header nav .grp>button:first-child{border-radius:7px 0 0 7px}header nav .grp>button:last-child{border-radius:0 7px 7px 0}
+header nav .grp{box-shadow:0 1px 2px #7a4b0033;border-radius:7px}
+header nav #clear,header nav #clear:hover:not(:disabled){color:#b3261e}
+header nav #export,header nav #export:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:#fff}
+header nav #export:hover:not(:disabled){background:#2f4152}
+header nav #openopt2,header nav #openopt2:hover{background:#fffdf5;color:var(--ink);box-shadow:0 1px 2px #7a4b0033}
+header nav #openopt2:hover{background:#fff}#openopt2 svg{fill:#c48800}
+#navfold,#navfold:hover:not(:disabled){background:#fffdf5;border:1px solid #8a5a00}
+@media(min-width:1101px){
+ header.top{padding:8px 16px;gap:16px}
+ .brand{background:none!important;border:0!important;padding:0!important}
+ #stats{padding:5px 14px!important}
+}
+@media(max-width:1100px){
+ .brand{background:none!important;border:0!important}
+ #stats{padding:4px 9px 5px!important}
+ /* the same joined groups as on a computer, in one row: Undo, Redo and Clear; My hives and Share; then the arrow */
+ header nav{display:flex!important;flex-wrap:wrap;gap:6px!important;align-items:stretch}
+ header nav .grp{display:flex!important;flex:1 1 auto;min-width:0}
+ header nav .grp:first-of-type{flex-grow:3}header nav .grp:last-of-type{flex-grow:2}
+ header nav .grp>button{flex:1 1 0;min-width:0;padding:7px 4px;font-size:13.5px}
+ header nav #openopt2{flex:1 0 100%;margin:0}
+ #navfold{flex:none;width:34px}
+}
+/* the side buttons by the hive follow the same plain style */
+#corner button{background:#fffffff2}
+
+/* combos: the colour is already in each combo's picture, so no strip along the top */
+#combolist .combo,#active li[data-k],#combolist .combo.live,#combolist .combo.live:hover:not(:disabled){box-shadow:none;padding-top:6px}
+
+/* "+ Add to hive" reads as a small button, not a capsule */
+.cstate{border-radius:5px;padding:2px 9px 3px}
+
+/* the hover card: level, gifted and the rest as one line of text, and the combo with its own picture */
+#tip .facts{gap:2px 0}
+#tip .fact{background:none;border:0;border-radius:0;padding:0 8px 0 0;margin-right:8px;border-right:1px solid var(--line)}
+#tip .fact:last-child{border-right:0;margin-right:0}
+#tip .in,#menu .incombo,.incombo{border-left-width:2px;border-top-width:2px;border-left-color:var(--line)}
+#menu .incombo{border-left-color:#2f4152}
+.incombo{border-top:0;padding-top:0}
+.cmbhead{display:flex;align-items:center;gap:8px}.cmbhead svg{width:40px;height:36px;flex:none}.cmbhead>div{min-width:0}.cmbhead b,.cmbhead small{display:block}
+
+/* a mutation card's colour is in its badge; the heading keeps a plain edge */
+.mutcard header{border-left:0}
+
+/* small labels with bees in them: rounded boxes, not capsules */
+.req .pill{border-radius:6px}
+.gift em{border-radius:5px}
+
+/* the About window */
+#about{width:min(600px,calc(100vw - 24px));padding:0}
+#about .dhead{position:sticky;top:0;z-index:1;margin:0;padding:14px 18px;background:#1f2d38;color:#fff}
+#about .dhead h2{display:flex;align-items:center;gap:10px;font-size:20px}#about .dhead img{width:32px;height:32px}
+#about .dhead small{display:block;color:#a9b8c6;font:600 12.5px Nunito,"Segoe UI",sans-serif}
+#about .abody{padding:14px 18px 18px}
+#about h3{margin:18px 0 8px;font-size:15px;color:var(--ink)}
+#about p{margin:0 0 8px;line-height:1.5}
+#about .feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+#about .feats li{display:flex;gap:10px;align-items:flex-start;line-height:1.35}
+#about .feats i{flex:none;width:34px;height:32px;display:flex;align-items:center;justify-content:center}
+#about .feats i>*{max-width:34px;max-height:32px}#about .feats svg{width:34px;height:32px}
+#about .feats b{display:block}#about .feats span{font-size:13px;color:var(--soft)}
+#about .counts{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 0;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px}
+#about .counts b{display:block;font-size:20px;line-height:1.1}#about .counts span{font-size:12px;color:var(--soft)}
+#about .links{display:flex;flex-wrap:wrap;gap:8px}
+#about .links a{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font-weight:700;text-decoration:none;box-shadow:0 1px 2px #1b2a3524}
+#about .links a:hover{border-color:var(--edge)}
+#about .credits{font-size:13px;color:var(--soft);margin:0;padding-left:18px}#about .credits li{margin:3px 0}
+#about .fine{margin-top:16px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--soft)}
+#about a{color:#1c5a9b}
+@media(max-width:560px){#about .feats{grid-template-columns:1fr}}
+/* on a short screen the four side buttons keep only their pictures, so they stay clear of the hint */
+@media(max-height:500px){#corner span{display:none}#corner button{padding:5px 6px}}
+
+/* nothing twice: Optimize Combos lives in the header (the bar at the bottom on phones), cinematic view by the hive */
+#openopt{display:none!important}
+#share .way:has(#cinego){display:none}
+
+/* text that was hard to read */
+.well[data-r=Epic]{--a:#8a6200}
+.tabs button .count{background:#55606b}
+
+/* scroll bars drawn to match: a slim rounded handle, no arrows, the track left plain */
+/* Chrome, Edge and Safari draw the handle below; they ignore it once scrollbar-color is set, so that is only for Firefox */
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#8a96a3 transparent}}
+@supports selector(::-webkit-scrollbar){*,.scroll,#ambody{scrollbar-width:auto;scrollbar-color:auto}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#8a96a3;border-radius:6px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#5d6873;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+/* narrower desktop windows: the tip button keeps just its heart, and Optimize stays on one line */
+@media(min-width:1101px) and (max-width:1300px){.brand .support span{display:none}.brand .support{padding:6px 8px}#openopt2 span{max-width:none;white-space:nowrap}header.top{gap:10px}}
+
+/* A phone on its side has too little height for the hive and its controls, so it is asked to turn upright.
+   Windows opened on top (cinematic view, the tutorial) still show over this. */
+#turnup{display:none}
+@media(max-width:1100px) and (orientation:landscape) and (max-height:500px){
+ #turnup{display:flex;position:fixed;inset:0;z-index:100;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#ffc21a;color:var(--ink)}
+ #turnup svg{width:48px;height:48px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;transform:rotate(90deg)}
+ #turnup p{margin:0;max-width:360px;font-size:15px;line-height:1.45}#turnup b{display:block;font-size:20px;margin-bottom:4px}
+}

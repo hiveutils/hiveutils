@@ -25,4 +25,18 @@ function showCompare(name,other){const now=sideBy(hive),then=sideBy(other);let h
  $("cmpnote").textContent=differs?"What would change if you switched.":"Both have the same bees, combos, abilities, mutations and beequips.";
  $("cmptable").innerHTML=`<thead><tr><td></td><th scope="col">Now</th><th scope="col">${esc(name)}</th><td></td></tr></thead>`+html;
  $("hives").close();$("cmp").showModal();$("cmp").focus();$("cmp").scrollTop=0}
+/* About: what the site does, with the game's own pictures, and where to get help */
+document.querySelectorAll(".brand .logo,#about .dhead img").forEach(i=>i.src=LOGO);
+function showAbout(){const f=[[miniBee("Basic"),"Build a hive","Place bees by hand or swipe across slots, gifted or not."],
+ [shape(0),"See your combos","Every combo the hive makes, outlined on the board."],
+ [wimg(STARURL),"Hive bonuses and abilities","What each gifted bee adds, and every ability the hive can use."],
+ [wimg(CASEURL),"Beequips, mutations, amulets","With the numbers you rolled."],
+ [wimg(NEONURL),"Optimize combos","Pick the combos you want; it moves as few bees as it can."],
+ [`<svg viewBox="0 0 24 24" fill="none" stroke="#1b2a35" stroke-width="2" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>`,"Cinematic view","A clean 16:9 screen for videos and streams."],
+ [`<svg viewBox="0 0 24 24" fill="none" stroke="#1b2a35" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>`,"Share and compare","A link or picture to share; compare with a saved hive."]];
+ $("aboutfeats").innerHTML=f.map(([i,b,s])=>`<li><i>${i}</i><div><b>${b}</b><span>${s}</span></div></li>`).join("");
+ $("aboutcounts").innerHTML=[[LIST.length,"combos"],[Object.keys(RARITY).length,"bees"],[Object.keys(EQUIP).length,"beequips"],[Object.keys(MUT).length,"mutations"]].map(([n,w])=>`<div><b>${n}</b><span>${w}</span></div>`).join("");
+ openedBy=null;$("about").showModal();$("about").focus();$("about").scrollTop=0}
+$("aboutbtn").onclick=showAbout;
+$("abouttour").onclick=e=>{e.preventDefault();$("about").close();$("helpbtn").click()};
 $("cmpback").onclick=()=>{$("cmp").close();$("myhives").click()};
