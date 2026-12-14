@@ -1,11 +1,15 @@
 /* A floating card is tied by a line to what it is about, so there is never a doubt which bee or button it means. */
-function leader(a,b){const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi),
- x=clamp(b.left+b.width/2,a.left,a.right),y=clamp(b.top+b.height/2,a.top,a.bottom),u=clamp(x,b.left,b.right),v=clamp(y,b.top,b.bottom);
+function leader(a,b,hex){const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);let x,y,u,v;
+ if(hex){/* a hive slot is a flat-topped hexagon, so the corners of its box are empty: start on its outline, aimed from its middle */
+  const w=a.width/2,h=a.height/2,cx=a.left+w,cy=a.top+h;u=clamp(cx,b.left,b.right);v=clamp(cy,b.top,b.bottom);
+  if(u!==cx&&v!==cy){u+=Math.sign(u-cx)*4;v+=Math.sign(v-cy)*4}/* the card's corners are rounded */
+  const dx=u-cx,dy=v-cy,t=Math.min(1,h/Math.abs(dy),w*h/(Math.abs(dx)*h+Math.abs(dy)*w/2));x=cx+dx*t;y=cy+dy*t}
+ else{x=clamp(b.left+b.width/2,a.left,a.right);y=clamp(b.top+b.height/2,a.top,a.bottom);u=clamp(x,b.left,b.right);v=clamp(y,b.top,b.bottom)}
  if(Math.hypot(u-x,v-y)<6)return"";const d=`M${x} ${y}L${u} ${v}`;
  return`<path class="edge" d="${d}"/><path d="${d}"/><circle cx="${x}" cy="${y}" r="5"/>`}
 /* the hover card and the slot menu; on narrow screens the menu is a sheet, not a floating card */
 function slotLines(){$("lines").innerHTML=["tip","menu"].map(id=>{const card=$(id),slot=!card.hidden&&!COMPACT.matches&&$("board").querySelector(`g[data-n="${card.dataset.n}"]`);
- return slot?leader(slot.getBoundingClientRect(),card.getBoundingClientRect()):""}).join("")}
+ return slot?leader((slot.querySelector("polygon")||slot).getBoundingClientRect(),card.getBoundingClientRect(),true):""}).join("")}
 const lineWatch=new MutationObserver(slotLines),lineSize=new ResizeObserver(slotLines);
 ["tip","menu"].forEach(id=>{lineWatch.observe($(id),{attributes:true,attributeFilter:["hidden","style","data-n"]});lineSize.observe($(id))});
 addEventListener("resize",()=>requestAnimationFrame(slotLines));

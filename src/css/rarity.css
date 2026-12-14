@@ -6,6 +6,8 @@
 .well[data-r=Mythic]{--a:#8350c4;--b:#653a9c;--w:#d3c0ef;--t:#f0e8fc}
 .well[data-r=Event]{--a:#2f8f43;--b:#236e33;--w:#b9e1c0;--t:#e4f5e7}
 .well[data-r]>h4{margin:0 -6px 7px;padding:4px 10px 3px;background:var(--a);color:#fff;font-size:13px}
+/* the heading runs edge to edge and follows the box's corners, in the bee picker too */
+.well[data-r]>h4{border-radius:7px 7px 0 0}#menu .well[data-r]>h4{margin:0 -6px 7px}
 .well[data-r] .bee{background:var(--t);border-color:var(--b);border-bottom-width:4px}
 .well[data-r] .bee:hover:not(:disabled){background:#fff}
 .well[data-r] .bee.on,.well[data-r] .bee.on:hover:not(:disabled){background:#ffd509;border-color:var(--ink)}

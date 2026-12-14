@@ -11,3 +11,22 @@
 /* the picture, seen before it is saved */
 #preview .pvbox{display:flex;justify-content:center}
 #preview #pvimg{max-width:100%;max-height:calc(100dvh - 210px);height:auto;border-radius:8px}
+/* comparing two hives: one table, shaded by row, with a picture on each */
+#cmp{width:min(520px,calc(100vw - 24px))}
+#cmpnote{margin:0 0 8px}
+#cmptable{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;table-layout:fixed;border:2px solid var(--ink);border-radius:8px;background:#fff}
+#cmptable th,#cmptable td{padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;height:36px}
+#cmptable thead>tr>*{background:#2f4152;color:#fff;font-weight:800;vertical-align:middle}
+#cmptable thead>tr>:first-child{width:44%;border-radius:5px 0 0 0}#cmptable thead th:first-of-type{width:54px}#cmptable thead>tr>:last-child{width:54px;border-radius:0 5px 0 0}
+#cmptable tbody th{text-align:left;font-weight:700}
+#cmptable tbody th[scope=rowgroup]{height:28px;background:var(--honey);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);font-weight:900}
+#cmptable tbody tr:nth-child(odd)>*{background:#eceff2}
+#cmptable tbody tr+tr>*{border-top:1px solid #c3cad1}
+#cmptable th>span{display:flex;align-items:center;gap:8px}
+#cmptable th i{flex:none;width:30px;height:28px;display:flex;align-items:center;justify-content:center}
+#cmptable th i>*{max-width:30px;max-height:28px;object-fit:contain}#cmptable th i svg{width:30px;height:28px}
+#cmptable th .eqicon{width:28px;height:28px;border:0;background:none;font-size:9px}#cmptable th .eqicon img{width:100%;height:100%;object-fit:contain}
+#cmptable td:nth-of-type(2){font-weight:900}
+#cmptable tbody tr td.up{background:#bfe8c6;color:#0d5421;font-weight:900}#cmptable tbody tr td.down{background:#f7c6c0;color:#8c1d14;font-weight:900}
+#cmptable tbody:last-child tr:last-child>:first-child{border-radius:0 0 0 5px}#cmptable tbody:last-child tr:last-child>:last-child{border-radius:0 0 5px 0}
+#cmpback{margin-top:12px}

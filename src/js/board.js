@@ -43,10 +43,12 @@ const slotsBy=key=>{const got={};hive.forEach((h,k)=>{if(h&&h[key])(got[h[key]]=
 /* The numbers typed in for one bee's beequip, as one line of text. */
 const rolled=h=>Object.entries(h.ev||{}).map(([i,v])=>((ROLLS[h.q]||[])[i]||[])[1]+" "+v).concat((h.ex||[]).map(a=>a+" (waxed)")).join(", ");
 /* Every ability the hive can produce: what each bee drops, plus what its beequip grants. */
-function abilities(){const got={};
- hive.forEach((h,k)=>{if(!h)return;const add=a=>(got[a]=got[a]||[]).push(k+1);
+function abilitySlots(cells){const got={};
+ cells.forEach((h,k)=>{if(!h)return;const add=a=>(got[a]=got[a]||[]).push(k+1);
   (ABIL[h.bee]||"").split("|").forEach(a=>{if(a&&(h.g||!GIFTED_ONLY.includes(a)))add(a)});
   (ROLLS[h.q]||[]).forEach(([kind,name,range])=>{if(kind==="A"&&(range!=="wax"||(h.ex||[]).includes(name)))add(name)})});
+ return got}
+function abilities(){const got=abilitySlots(hive);
  const list=Object.keys(got).sort((a,b)=>got[b].length-got[a].length||a.localeCompare(b));
  $("abcount").textContent=list.length;
  $("abils").innerHTML=list.map(a=>`<li><span class="abicon">${abUrl(a)?`<img src="${abUrl(a)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span><div><b>${a} × ${got[a].length}</b></div></li>`).join("")||empty(wimg(abUrl("Haste")),"No abilities yet","Add bees to the hive.")}
