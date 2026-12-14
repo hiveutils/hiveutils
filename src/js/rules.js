@@ -24,8 +24,11 @@ const fits=(s,h)=>h&&h.bee===s.bee&&(!s.g||h.g);
 function matches(hive){const out=[];LIST.forEach((co,i)=>{const s0=co.slots[0];for(let n=1;n<=50;n++){const[c,u]=cell(n),dc=c-s0.c,du=u-s0.u;if((dc+du)&1)continue;
  const cells=[];if(co.slots.every(s=>{const m=at[[s.c+dc,s.u+du]];if(!m)return false;const h=hive[m-1];if(!fits(s,h)||(co.mut&&h.m!==co.mut))return false;cells.push(m);return true}))out.push({i,cells})}});return out}
 /* When the same bees could form a combo in several places, the spot the player put it in wins: those slots carry the combo's name in "k". */
-function best(ms,v=hive){let top=[],score=0,steps=0;const own=m=>m.cells.filter(c=>v[c-1]&&v[c-1].k===LIST[m.i].name).length;(function go(k,used,ids,pick,sc){if(sc>score){score=sc;top=pick.slice()}if(k>=ms.length||steps++>60000)return;
- const m=ms[k];if(!ids.has(m.i)&&m.cells.every(c=>!used.has(c))){m.cells.forEach(c=>used.add(c));ids.add(m.i);pick.push(m);go(k+1,used,ids,pick,sc+100+m.cells.length+own(m)*10);pick.pop();ids.delete(m.i);m.cells.forEach(c=>used.delete(c))}
+function best(ms,v=hive){let top=[],score=0,steps=0;const own=m=>m.cells.filter(c=>v[c-1]&&v[c-1].k===LIST[m.i].name).length;
+ /* the most that could still be added from each match on: a branch that can't beat the best found is skipped */
+ const worth=ms.map(m=>100+m.cells.length+own(m)*10),rest=[];rest[ms.length]=0;for(let k=ms.length-1;k>=0;k--)rest[k]=rest[k+1]+worth[k];
+ (function go(k,used,ids,pick,sc){if(sc>score){score=sc;top=pick.slice()}if(k>=ms.length||sc+rest[k]<=score||steps++>60000)return;
+ const m=ms[k];if(!ids.has(m.i)&&m.cells.every(c=>!used.has(c))){m.cells.forEach(c=>used.add(c));ids.add(m.i);pick.push(m);go(k+1,used,ids,pick,sc+worth[k]);pick.pop();ids.delete(m.i);m.cells.forEach(c=>used.delete(c))}
  go(k+1,used,ids,pick,sc)})(0,new Set(),new Set(),[],0);return top}
 const snap=()=>{past.push(JSON.stringify(hive));future=[];if(past.length>80)past.shift()};
 const step=(from,to)=>{if(!from.length)return;to.push(JSON.stringify(hive));hive=JSON.parse(from.pop());drop();all()};

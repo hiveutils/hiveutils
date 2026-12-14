@@ -67,6 +67,9 @@ function needs(i){const n=new Map();LIST[i].slots.forEach(s=>{const k=s.bee+(s.g
 /* combos already on the hive are marked in the list */
 const liveCombos=()=>new Set(ACT.map(m=>m.i));
 function markCombos(){const live=liveCombos();document.querySelectorAll("#combolist [data-i]").forEach(b=>b.classList.toggle("live",live.has(+b.dataset.i)))}
+/* the last list drawn: rebuilding thousands of elements to get the same ones back is wasted work */
+let comboDrawn="";
 function combos(){const q=$("search").value.trim().toLowerCase(),live=liveCombos();
- $("combolist").innerHTML=LIST.map((c,i)=>[c,i]).filter(([c])=>!q||(c.name+" "+c.fx+" "+c.slots.map(s=>s.bee).join(" ")).toLowerCase().includes(q)).map(([c,i])=>
- `<button class="combo${held&&held.i===i?" on":""}${live.has(i)?" live":""}" data-i="${i}" style="--k:${hue(i)}">${shape(i)}<span><b>${c.name}</b><em>${c.fx}</em>${needs(i)}<span class="cstate"></span></span></button>`).join("")||`<p class="hint">No combos match.</p>`}
+ const html=LIST.map((c,i)=>[c,i]).filter(([c])=>!q||(c.name+" "+c.fx+" "+c.slots.map(s=>s.bee).join(" ")).toLowerCase().includes(q)).map(([c,i])=>
+ `<button class="combo${held&&held.i===i?" on":""}${live.has(i)?" live":""}" data-i="${i}" style="--k:${hue(i)}">${shape(i)}<span><b>${c.name}</b><em>${c.fx}</em>${needs(i)}<span class="cstate"></span></span></button>`).join("")||`<p class="hint">No combos match.</p>`;
+ if(html!==comboDrawn)$("combolist").innerHTML=comboDrawn=html}
