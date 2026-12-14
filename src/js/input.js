@@ -83,7 +83,7 @@ function rshow(){$("rsearch").hidden=!RFIND[rtab];$("rsearch").placeholder=RFIND
  document.querySelectorAll("[data-tab],[data-rtab]").forEach(b=>{const k=b.dataset.tab||b.dataset.rtab;const txt=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(txt){const l=document.createElement("span");l.className="lbl";l.textContent=txt.textContent.trim();txt.replaceWith(l)}
   b.title=b.querySelector(".lbl")?.textContent||"";if(TI[k])b.insertAdjacentHTML("afterbegin",`<span class="ti" aria-hidden="true">${TI[k]}</span>`)});
  /* when a strip runs out of room, the tabs that aren't open show just their icon */
- const fit=t=>{t.classList.remove("tight");if([...t.querySelectorAll("[data-tab],[data-rtab]")].some(b=>{const l=b.querySelector(".lbl");return b.scrollWidth>b.clientWidth+1||(l&&l.scrollWidth>l.clientWidth+1)}))t.classList.add("tight")},ro=new ResizeObserver(es=>es.forEach(e=>fit(e.target)));
+ const fit=t=>{t.classList.remove("tight");if([...t.querySelectorAll("[data-tab],[data-rtab]")].some(b=>{const l=b.querySelector(".lbl");return b.scrollWidth>b.clientWidth+1||(l&&l.scrollWidth>l.clientWidth+1)}))t.classList.add("tight")},ro=new ResizeObserver(es=>requestAnimationFrame(()=>es.forEach(e=>fit(e.target))));
  document.querySelectorAll(".tabs").forEach(t=>{ro.observe(t);t.addEventListener("click",()=>requestAnimationFrame(()=>fit(t)))})}
 $("rsearch").oninput=e=>{rwords[rtab]=e.target.value;rfilter()};
 document.querySelectorAll("[data-rtab]").forEach(t=>t.onclick=()=>{rtab=t.dataset.rtab;document.querySelectorAll("[data-rtab]").forEach(x=>x.classList.toggle("on",x===t));RLISTS.forEach(id=>$(id).hidden=id!==rtab);rshow();hi=null;draw()});
