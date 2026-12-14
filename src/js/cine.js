@@ -142,8 +142,8 @@ $("cinesets").onchange=e=>{const name=e.target.dataset.in;e.target.checked?cineS
  first?cinePreset(first):cineArrows()};
 /* the buttons are folded into one, out of the picture, until asked for; the choice is remembered */
 function cineBar(open){$("cinetools").hidden=!open;$("cinemore").setAttribute("aria-expanded",open);$("cinemore").setAttribute("aria-label",open?"Hide the buttons":"Show the buttons");if(!open)$("cineopts").hidden=true}
-cineBar(localStorage.getItem("cinebar")==="open");
-$("cinemore").onclick=()=>{const open=$("cinetools").hidden;cineBar(open);try{localStorage.setItem("cinebar",open?"open":"")}catch(e){}cineWake()};
+cineBar(localStorage.getItem("cinebar")!=="shut");
+$("cinemore").onclick=()=>{const open=$("cinetools").hidden;cineBar(open);try{localStorage.setItem("cinebar",open?"open":"shut")}catch(e){}cineWake()};
 $("cineprev").onclick=$("cinenext").onclick=e=>{$("cineopts").hidden=true;cineStep(e.currentTarget.id==="cinenext"?1:-1);cineWake()};
 /* The whole set-up as a file: the layout, the words, and the slides in order. A file from someone else is
    read field by field, and anything unexpected is left out. */
