@@ -4,8 +4,9 @@ function draw(){let s="",lines="",mk="",lv="";const r=held&&hover?result(held,ho
  /* with a beequip in hand, every bee is coloured by whether it can wear it */
  const eq=held&&held.kind==="brush"&&held.type==="q"&&held.value,full=eq&&worn(hive,eq)>=EQUIP[eq].max;
  if(r&&!eq){r.cells.forEach(n=>{const old=was.includes(n)?null:hive[n-1];change[n]=!old?"new":old.bee===view[n-1]?.bee?"kept":"swap"});
-  for(let n=1;n<=50;n++)if(hive[n-1]&&!view[n-1]&&!was.includes(n))change[n]="gone"}
- else if(!eq&&fresh&&fresh.on===hive)fresh.cells.forEach(n=>{if(hive[n-1])change[n]="new"});
+  for(let n=1;n<=50;n++)if(hive[n-1]&&!view[n-1]&&!was.includes(n))change[n]="gone";
+  (r.swapped||[]).forEach(n=>change[n]="swap");(r.moved||[]).forEach(n=>change[n]="out")}
+ else if(!eq&&fresh&&fresh.on===hive)fresh.cells.forEach(n=>{if(hive[n-1])change[n]=fresh.out.includes(n)?"out":fresh.swapped.includes(n)?"swap":"new"});
  const fade=r&&held.kind!=="brush",label=r?held.kind==="move"||held.kind==="brush"?"":"NEW":fresh&&fresh.label;
  for(let n=1;n<=50;n++){const[x,y]=pos(n),h=view[n-1],k=OWN[n];
   const o=lifted(n)?.35:n>owned?.28:fade&&h&&!change[n]?.4:op(k);s+=`<g data-n="${n}" opacity="${o}">`+(h?split(h,x,y,R-1,n):`<polygon points="${hexPts(x,y,R-2)}" class="empty"/><text x="${x}" y="${y+9}" text-anchor="middle" class="num">+</text>`)+`</g>`;
@@ -19,14 +20,14 @@ function draw(){let s="",lines="",mk="",lv="";const r=held&&hover?result(held,ho
    top+=`<polygon points="${hexPts(x,y,R-5)}" fill="${ok?"#1fae4b":"#d0021b"}" fill-opacity="${h.q===eq?.2:.55}" stroke="${ok?"#0f6b2c":"#8a0010"}" stroke-width="6" ${ok?"":'stroke-dasharray="10 5"'} stroke-linejoin="round"/>`}}
  const ring=(n,c,dash)=>{const[x,y]=pos(n);return`<polygon points="${hexPts(x,y,R-6)}" fill="none" stroke="${c}" stroke-width="4" ${dash?'stroke-dasharray="9 6"':""} stroke-linejoin="round"/>`};
  if(sel)top+=ring(sel,"#1b2a35");
- let tags="";const COLOUR={new:"#178a34",swap:"#d0021b",gone:"#d0021b",kept:"#1b2a35"},WORD={new:label,swap:"SWAP",gone:"OUT"};
+ let tags="";const COLOUR={new:"#178a34",swap:"#1565c0",out:"#d0021b",gone:"#d0021b",kept:"#1b2a35"},WORD={new:label,swap:"SWAPPING",out:"SWAPPED",gone:"OUT"};
  Object.entries(change).forEach(([n,c])=>{const[x,y]=pos(+n),word=WORD[c];
   tags+=`<g class="fx">`+(c==="kept"?ring(+n,COLOUR[c],1):`<polygon points="${hexPts(x,y,R-4)}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><polygon points="${hexPts(x,y,R-4)}" fill="none" stroke="${COLOUR[c]}" stroke-width="6" ${c==="gone"?'stroke-dasharray="9 6"':""} stroke-linejoin="round"/>`)
-   +(word?`<rect x="${x-19}" y="${y+R*.4}" width="38" height="16" rx="8" fill="${COLOUR[c]}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+R*.4+12}" text-anchor="middle" style="font-size:11px;font-weight:800;fill:#fff">${word}</text>`:"")+`</g>`});
+   +(word?`<rect x="${x-Math.max(19,word.length*3.8)}" y="${y+R*.4}" width="${Math.max(38,word.length*7.6)}" height="16" rx="8" fill="${COLOUR[c]}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+R*.4+12}" text-anchor="middle" style="font-size:${word.length>4?10:11}px;font-weight:800;fill:#fff">${word}</text>`:"")+`</g>`});
  $("grid").innerHTML=s+`<g pointer-events="none">${lines}${top}${mk}${lv}${tags}</g>`}
 /* bees just placed stay marked for a moment; on a phone there is no preview, so this is where you see them */
 let fresh=null,freshTimer;
-function flash(cells,label){fresh={on:hive,cells,label};clearTimeout(freshTimer);freshTimer=setTimeout(()=>{fresh=null;draw()},2600)}
+function flash(cells,label,swapped=[],out=[]){fresh={on:hive,cells,label,swapped,out};clearTimeout(freshTimer);freshTimer=setTimeout(()=>{fresh=null;draw()},2600)}
 function all(){clean();ACT=best(matches(hive));OWN={};ACT.forEach((m,k)=>m.cells.forEach(c=>OWN[c]=k));
  const bs=hive.filter(Boolean),r=bs.filter(h=>RED.includes(h.bee)).length,b=bs.filter(h=>BLUE.includes(h.bee)).length;
  const nc=bs.length-r-b,g=bs.filter(h=>h.g).length;

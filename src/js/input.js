@@ -10,7 +10,7 @@ function startDrag(){const touch=drag.type==="touch";drag.on=true;sel=null;close
  if(drag.src){const d=drag.src.dataset;held=d.b?pickUp(d.b):group(+d.i);
   /* the list isn't redrawn under a finger, which would lose the touch */
   if(!touch)panels();if(COMPACT.matches)sheet()}
- else if(!held&&hive[drag.n-1])held=lift([drag.n],drag.n,hive[drag.n-1].bee)}
+ else if(!held&&!drag.painted&&hive[drag.n-1])held=lift([drag.n],drag.n,hive[drag.n-1].bee)}
 function endDrag(){const d=drag;drag=null;if(d)clearTimeout(d.press);document.body.classList.remove("dragging");ghost();return d}
 addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("#menu"))return;const n=slotAt(e),card=e.target.closest("#bees [data-b],#combolist [data-i]");
  if(sel&&!n){sel=null;closeMenu();draw()}

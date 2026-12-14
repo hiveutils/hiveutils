@@ -9,10 +9,10 @@ function cineStats(h){return(ROLLS[h.q]||[]).map(([kind,name,range],i)=>{const v
   if(wax&&!v)return"";return`<p><span>${name}${kind==="H"?" (hive)":""}</span><em>${v?esc(v):range}</em></p>`}).join("")}
 /* What is on screen, and where. The screen is a grid of compartments, 4 across and 4 down, and each piece takes a
    rectangle of them: [across, down, wide, tall]. All of it is chosen in the view itself and kept in this browser. */
-const CINEPARTS=[["hive","Hive"],["combos","Combos"],["desc","Combo descriptions","combos"],["bees","Bees"],["abils","Ability counts"],["muts","Mutations"],["equips","Beequips"],["eqstats","Beequip stats","equips"],["amulets","Amulets"],["amstats","Amulet stats","amulets"],["text","Text box"]];
-const CINEBLOCKS=["hive","combos","equips","amulets","muts","abils","bees","text"],COLS=4,ROWS=4,PX=385,PY=215,GAP=20;
-const cineDefault=()=>({on:{hive:true,combos:true,desc:true,bees:false,abils:false,muts:true,equips:true,eqstats:true,amulets:true,amstats:true,text:false},
- at:{hive:[1,0,1,4],combos:[0,0,1,2],equips:[0,2,1,2],amulets:[2,0,2,3],muts:[2,3,2,1],abils:[3,3,1,1],bees:[3,3,1,1],text:[0,3,4,1]}});
+const CINEPARTS=[["hive","Hive"],["combos","Combos"],["desc","Combo descriptions","combos"],["bees","Bees"],["abils","Ability counts"],["muts","Mutations"],["equips","Beequips"],["eqstats","Beequip stats","equips"],["amulets","Amulets"],["amstats","Amulet stats","amulets"]];
+const CINEBLOCKS=["hive","combos","equips","amulets","muts","abils","bees"],COLS=4,ROWS=4,PX=385,PY=215,GAP=20;
+const cineDefault=()=>({on:{hive:true,combos:true,desc:true,bees:false,abils:false,muts:true,equips:true,eqstats:true,amulets:true,amstats:true},
+ at:{hive:[1,0,1,4],combos:[0,0,1,2],equips:[0,2,1,2],amulets:[2,0,2,3],muts:[2,3,2,1],abils:[3,3,1,1],bees:[3,3,1,1]}});
 let cineSet=cineDefault();
 try{const s=JSON.parse(localStorage.getItem("cinegrid2"));if(s){s.at={...cineSet.at,...s.at}}if(s&&CINEBLOCKS.every(id=>{const r=s.at[id];return r&&r.length===4&&r[0]>=0&&r[1]>=0&&r[2]>0&&r[3]>0&&r[0]+r[2]<=COLS&&r[1]+r[3]<=ROWS}))cineSet={on:{...cineSet.on,...s.on},at:s.at}}catch(e){}
 const cineKeep=()=>{try{localStorage.setItem("cinegrid2",JSON.stringify(cineSet))}catch(e){}};
@@ -23,12 +23,17 @@ const cineBox=([x,y,w,h])=>({left:40+x*PX+"px",top:30+y*PY+"px",width:w*PX-GAP+"
 const cineCopies={};
 function cineHive(){const real=hive,on=cineSet.on,key=!!on.equips+"|"+!!on.muts;if(cineCopies[key])return cineCopies[key];
  hive=hive.map(h=>h&&{...h,q:on.equips?h.q:"",m:on.muts?h.m:""});draw();const copy=boardCopy();hive=real;draw();return cineCopies[key]=copy}
-let cineWords={titles:{},text:""};
-try{const w=JSON.parse(localStorage.getItem("cinewords"));if(w)cineWords={titles:{...w.titles},text:String(w.text||"")}}catch(e){}
+/* Words the player has typed: a title for any piece, and text boxes that sit anywhere on the screen.
+   A box is its centre in stage pixels, its letter size and its words; the same ones are on every slide. */
+let cineWords={titles:{},boxes:[]};
+const cineBoxes=list=>(Array.isArray(list)?list:[]).filter(b=>b&&typeof b.text==="string"&&b.text&&[b.x,b.y,b.s].every(Number.isFinite)).slice(0,20)
+ .map(b=>({x:Math.max(0,Math.min(1600,b.x)),y:Math.max(0,Math.min(900,b.y)),s:Math.max(14,Math.min(200,b.s)),text:b.text.slice(0,300)}));
+/* the first version kept one box inside the grid; its words carry over */
+const cineOld=text=>typeof text==="string"&&text?[{x:800,y:80,s:52,text}]:[];
+try{const w=JSON.parse(localStorage.getItem("cinewords"));if(w)cineWords={titles:{...w.titles},boxes:cineBoxes(w.boxes||(cineSet.on.text?cineOld(w.text):[]))}}catch(e){}
 /* each block's writing; nothing at all for a block with nothing to say */
 function cineBlock(id){const bees=hive.filter(Boolean),on=cineSet.on;if(!on[id])return"";
  if(id==="hive")return`<section class="chive" data-part="hive" data-copy></section>`;
- if(id==="text")return`<section class="ctext" data-part="text"><div><ul><li><p>${esc(cineWords.text)||"Click to write"}</p></li></ul></div></section>`;
  const panel=(title,items,cls="")=>items?`<section class="c${id}" data-part="${id}"><h3>${esc(cineWords.titles[id]||title)}</h3><div><ul class="${cls}">${items}</ul></div></section>`:"";
  const count=(list,key)=>list.reduce((o,x)=>(o[key(x)]=(o[key(x)]||0)+1,o),{}),most=o=>Object.keys(o).sort((a,b)=>o[b]-o[a]||a.localeCompare(b));
  const row=(pic,name,n)=>`<li title="${name}">${pic}<p><b>${name}</b></p><em>× ${n}</em></li>`,rows=n=>Object.keys(n).length>12?"rows brief":"rows";
@@ -60,7 +65,6 @@ function cinePack(d,most,cap=1){const list=d.firstElementChild;if(list.classList
 /* make one piece's writing as large as its compartments allow */
 function cineFill(s){const id=s.dataset.part,d=s.querySelector(":scope>div");if(!d)return;const list=d.firstElementChild,wide=d.clientWidth,most=Math.max(1,Math.round(wide/190)),r=cineSet.at[id],big=r[2]*r[3]>=8,cap=big?2.6:1;
  if(big)s.classList.add("slide");
- if(id==="text"){const z=cinePack(d,1,4);d.style.flex=`0 0 ${Math.ceil(list.offsetHeight*z)}px`;return}
  if(id==="combos"){list.style.columnCount=1;
   /* a lot of combos go side by side, and past that they keep their picture and name only */
   if(big)cinePack(d,most,cap);else if(cineZoom(d,1.25)<.9&&cinePack(d,most+1)<.8){list.classList.add("brief");cinePack(d,most+1)}}
@@ -86,7 +90,7 @@ let cineMade={};
 function cineDraw(){const stage=$("cinestage"),html={};CINEBLOCKS.forEach(id=>{const h=cineBlock(id);if(h)html[id]=h});
  for(const id in cineMade)if(!html[id]){cineMade[id].el.remove();delete cineMade[id]}
  /* those already on screen keep their places; a newcomer finds room around them */
- const taken=[],order=Object.keys(html).sort((a,b)=>!!cineMade[b]-!!cineMade[a]||(b==="text")-(a==="text"));
+ const taken=[],order=Object.keys(html).sort((a,b)=>!!cineMade[b]-!!cineMade[a]);
  order.forEach(id=>{let r=cineSet.at[id];if(taken.some(o=>crosses(r,o)))r=cineSet.at[id]=cineRoom(r,taken);else cineSet.at[id]=r=r.slice();taken.push(r)});
  order.forEach(id=>{const r=cineSet.at[id],on=cineSet.on,key=r[2]+"x"+r[3]+html[id]+(id==="hive"?!!on.equips+"|"+!!on.muts:"");let m=cineMade[id];
   if(m&&m.key===key){Object.assign(m.el.style,cineBox(r));return}
@@ -111,8 +115,8 @@ let cineNow="Default",cineOrder=CINEPRESETS.map(p=>p[0]),cineSkip=new Set();
 try{const saved=(JSON.parse(localStorage.getItem("cineorder"))||[]).filter(cineNamed);cineOrder=[...new Set([...saved,...cineOrder])]}catch(e){}
 try{cineSkip=new Set(JSON.parse(localStorage.getItem("cineskip"))||[])}catch(e){}
 function cinePreset(name){const[,show,at]=cineNamed(cineNow=name),base=cineDefault();
- cineLet();const text=cineSet.on.text,spot=cineSet.at.text;
- cineSet=show?{on:Object.fromEntries(CINEPARTS.map(([id,,parent])=>[id,!!parent||show.includes(id)])),at:{...base.at,...at}}:base;cineSet.on.text=text;cineSet.at.text=spot.slice();cineClear();cineDraw();cineArrows()}
+ cineLet();
+ cineSet=show?{on:Object.fromEntries(CINEPARTS.map(([id,,parent])=>[id,!!parent||show.includes(id)])),at:{...base.at,...at}}:base;cineClear();cineDraw();cineArrows()}
 function cineStep(by){const n=cineOrder.length,at=cineOrder.indexOf(cineNow),from=at<0&&by<0?0:at;
  for(let k=1;k<=n;k++){const name=cineOrder[(((from+by*k)%n)+n)%n];if(!cineSkip.has(name)&&cineReady(cineNamed(name)))return cinePreset(name)}}
 /* a message would sit behind this view, so the arrows are greyed out instead */
@@ -125,28 +129,75 @@ function cineClear(){$("cinestage").querySelectorAll("[data-part]").forEach(e=>e
 let cineIdle;
 function cineWake(){const d=$("cine");d.classList.add("awake");clearTimeout(cineIdle);if($("cineopts").hidden&&!cineMove&&!cineEdit)cineIdle=setTimeout(()=>d.classList.remove("awake"),2200)}
 function showCine(){drop();panels();draw();$("share").close();$("cineopts").hidden=true;cineNow=localStorage.getItem("cinegrid2")?"":"Default";for(const k in cineCopies)delete cineCopies[k];cineClear();
- $("cine").showModal();$("cine").focus();cineFit();cineHive();document.body.classList.add("cineon");cineDraw();cineArrows();cineWake()}
+ $("cine").showModal();$("cine").focus();cineFit();cineHive();document.body.classList.add("cineon");cineDraw();cineTexts();cineArrows();cineWake()}
 $("cinego").onclick=showCine;
 /* the choices */
 $("cineopts").querySelector("ul").innerHTML=CINEPARTS.map(([id,name,parent])=>`<li class="${parent?"sub":""}"><label><input type="checkbox" value="${id}">${name}</label></li>`).join("");
 $("cineopts").querySelector("ul").onchange=e=>{cineSet.on[e.target.value]=e.target.checked;cineDraw();cineKeep()};
 $("cinepick").onclick=()=>{$("cineopts").hidden=!$("cineopts").hidden;cineSay("");cineSets();cineWake()};
 const cineStore=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
-$("cinesets").onchange=e=>{const name=e.target.dataset.in;e.target.checked?cineSkip.delete(name):cineSkip.add(name);cineStore("cineskip",[...cineSkip]);cineArrows()};
+$("cinesets").onchange=e=>{const name=e.target.dataset.in;e.target.checked?cineSkip.delete(name):cineSkip.add(name);cineStore("cineskip",[...cineSkip]);
+ /* turning off the slide on screen moves to the first one still ticked */
+ const first=name===cineNow&&!e.target.checked&&cineOrder.find(n=>!cineSkip.has(n)&&cineReady(cineNamed(n)));
+ first?cinePreset(first):cineArrows()};
+/* the buttons are folded into one, out of the picture, until asked for; the choice is remembered */
+function cineBar(open){$("cinetools").hidden=!open;$("cinemore").setAttribute("aria-expanded",open);$("cinemore").setAttribute("aria-label",open?"Hide the buttons":"Show the buttons");if(!open)$("cineopts").hidden=true}
+cineBar(localStorage.getItem("cinebar")==="open");
+$("cinemore").onclick=()=>{const open=$("cinetools").hidden;cineBar(open);try{localStorage.setItem("cinebar",open?"open":"")}catch(e){}cineWake()};
 $("cineprev").onclick=$("cinenext").onclick=e=>{$("cineopts").hidden=true;cineStep(e.currentTarget.id==="cinenext"?1:-1);cineWake()};
 /* The whole set-up as a file: the layout, the words, and the slides in order. A file from someone else is
    read field by field, and anything unexpected is left out. */
 const cineSpot=r=>Array.isArray(r)&&r.length===4&&r.every(Number.isInteger)&&r[0]>=0&&r[1]>=0&&r[2]>0&&r[3]>0&&r[0]+r[2]<=COLS&&r[1]+r[3]<=ROWS;
 const cineSay=m=>{$("cinemsg").textContent=m;$("cinemsg").hidden=!m};
-function cineExport(){download(new Blob([JSON.stringify({app:"hiveutils-slides",on:cineSet.on,at:cineSet.at,titles:cineWords.titles,text:cineWords.text,order:cineOrder,skip:[...cineSkip]})],{type:"application/json"}),"my-slides.json");cineSay("Saved as my-slides.json")}
+function cineExport(){download(new Blob([JSON.stringify({app:"hiveutils-slides",on:cineSet.on,at:cineSet.at,titles:cineWords.titles,boxes:cineWords.boxes,order:cineOrder,skip:[...cineSkip]})],{type:"application/json"}),"my-slides.json");cineSay("Saved as my-slides.json")}
 function cineImport(raw){let d;try{d=JSON.parse(raw)}catch(e){}
  if(!d||d.app!=="hiveutils-slides"||!d.at||!d.on||!CINEBLOCKS.every(id=>cineSpot(d.at[id])))return cineSay("That isn't a slides file.");
  cineLet();cineSet={on:Object.fromEntries(CINEPARTS.map(([id])=>[id,d.on[id]===true])),at:Object.fromEntries(CINEBLOCKS.map(id=>[id,d.at[id].slice()]))};
- cineWords={titles:Object.fromEntries(CINEBLOCKS.filter(id=>d.titles&&typeof d.titles[id]==="string").map(id=>[id,d.titles[id].slice(0,40)])),text:typeof d.text==="string"?d.text.slice(0,300):""};
+ cineWords={titles:Object.fromEntries(CINEBLOCKS.filter(id=>d.titles&&typeof d.titles[id]==="string").map(id=>[id,d.titles[id].slice(0,40)])),boxes:cineBoxes(d.boxes||cineOld(d.text))};
  const names=v=>Array.isArray(v)?v.filter(cineNamed):[];
  cineOrder=[...new Set([...names(d.order),...CINEPRESETS.map(p=>p[0])])];cineSkip=new Set(names(d.skip));cineNow="";
  cineKeep();cineStore("cinewords",cineWords);cineStore("cineorder",cineOrder);cineStore("cineskip",[...cineSkip]);
- cineClear();cineDraw();cineSets();cineSay("Layout imported.");cineWake()}
+ cineClear();cineDraw();cineTexts();cineSets();cineSay("Layout imported.");cineWake()}
+/* The slides as pictures. The stage is written out with its own styles, fonts and pictures embedded, so that the
+   browser can draw it exactly as it shows it. */
+let cineCss;
+async function cineStyles(){if(cineCss)return cineCss;
+ const all=[...document.styleSheets].flatMap(s=>[...s.cssRules]).map(r=>r.cssText),faces=all.filter(c=>c.startsWith("@font-face"));
+ const fonts=await Promise.all(faces.map(async css=>{const url=/url\("?([^")]+)"?\)/.exec(css)?.[1];return url?css.replace(url,await(artCache[url]=artCache[url]||asData(url))):""}));
+ return cineCss=fonts.concat(all.filter(c=>!c.startsWith("@font-face")).map(c=>c.replace(/url\((?!"?#)[^)]*\)/g,"none"))).join("\n")}
+const cineEmbed=async url=>url.startsWith("data:")?url:await(artCache[url]=artCache[url]||asData(url));
+async function cinePicture(back){const stage=$("cinestage").cloneNode(true),look=getComputedStyle($("cine"));
+ stage.querySelectorAll(".cinesize,.cinename,.cinedel,.cinegrow,#cineland,#cinefrom,#cinegrid,[hidden]").forEach(e=>e.remove());
+ stage.setAttribute("style","position:absolute;left:0;top:0;transform:none");
+ await Promise.all([...stage.querySelectorAll("img,image")].map(async el=>{const at=el.localName==="img"?"src":"href",url=el.getAttribute(at);
+  try{el.setAttribute(at,await cineEmbed(url))}catch(e){el.remove()}}));
+ const wrap=document.createElement("div"),style=document.createElement("style"),defs=document.createElementNS(SVGNS,"svg");
+ wrap.id="cine";wrap.setAttribute("style",`width:1600px;height:900px;margin:0;position:relative;overflow:hidden;background:none!important;font:${look.font};color:${look.color}`);
+ style.textContent=await cineStyles()+"\n#cine::before{display:none}";defs.setAttribute("width","0");defs.setAttribute("height","0");defs.setAttribute("style","position:absolute");defs.append(faceDefs());
+ wrap.append(style,defs,stage);
+ const svg=`<svg xmlns="${SVGNS}" width="1920" height="1080" viewBox="0 0 1600 900"><foreignObject width="1600" height="900">${new XMLSerializer().serializeToString(wrap)}</foreignObject></svg>`;
+ const art=await loadImage("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg));
+ /* the fonts inside a picture can be a moment behind its "loaded" */
+ await new Promise(r=>setTimeout(r,250));
+ const cv=document.createElement("canvas"),g=cv.getContext("2d");cv.width=1920;cv.height=1080;
+ const cover=Math.max(1920/back.width,1080/back.height);g.drawImage(back,(1920-back.width*cover)/2,(1080-back.height*cover)/2,back.width*cover,back.height*cover);
+ g.fillStyle="rgba(8,13,18,.76)";g.fillRect(0,0,1920,1080);g.drawImage(art,0,0,1920,1080);
+ return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(),"image/png"))}
+/* every ticked slide in its order, after your own layout if you have made one */
+async function cineSlides(){const button=$("cineslides"),was={set:JSON.stringify(cineSet),now:cineNow},own=localStorage.getItem("cinegrid2")?JSON.parse(was.set):null;
+ let saved=null;try{saved=JSON.parse(localStorage.getItem("cinegrid2"))}catch(e){}
+ const list=cineOrder.filter(name=>!cineSkip.has(name)&&cineReady(cineNamed(name)));if(saved&&own)list.unshift("");
+ if(!list.length)return cineSay("Tick a slide first.");
+ button.disabled=true;cineWake();
+ try{const back=await loadImage("background.jpg?v=2");
+  for(const[i,name]of list.entries()){if(!$("cine").open)return;cineSay(`Making picture ${i+1} of ${list.length}…`);
+   if(name)cinePreset(name);else{cineLet();cineSet={on:{...own.on,...saved.on},at:{...own.at,...saved.at}};cineNow="";cineClear();cineDraw()}
+   /* each is its own download, numbered in order; browsers drop ones that come too close together */
+   download(await cinePicture(back),`${String(i+1).padStart(2,"0")} ${name||"My layout"}.png`);await new Promise(r=>setTimeout(r,400))}
+  cineSay(list.length>1?`Saved ${list.length} pictures. If only one arrived, allow this site to download several files.`:"Saved one picture.")}
+ catch(e){cineSay("This browser couldn't make the pictures. Try Chrome, Edge or Firefox.")}
+ finally{button.disabled=false;if($("cine").open){cineSet=JSON.parse(was.set);cineNow=was.now;cineClear();cineDraw();cineArrows()}}}
+$("cineslides").onclick=cineSlides;
 $("cineexport").onclick=cineExport;
 $("cineimport").onclick=()=>$("cinefile").click();
 $("cinefile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(f)cineImport(f.size<1e5?await f.text():"")};
@@ -168,15 +219,34 @@ $("cinereset").onclick=()=>{cineSet={...cineDefault(),on:cineSet.on};cineClear()
 /* Moving things. Drag a piece, or click it and click again where it should go: the compartments show, and nothing
    moves until it is put down. Over another piece the two swap. The corner changes a piece's size. */
 let cineMove=null,cineEdit=null,cineHeld=null;
-/* Click a title or the text box to write in it, right where it is. */
-function cineType(el){const id=el.closest("[data-part]").dataset.part;cineEdit=el;el.contentEditable="plaintext-only";if(id==="text"&&!cineWords.text)el.textContent="";
+/* text boxes are a layer of their own over the pieces, free of the grid */
+function cineTexts(){const stage=$("cinestage");stage.querySelectorAll(".cinetext").forEach(e=>e.remove());
+ cineWords.boxes.forEach((b,i)=>stage.insertAdjacentHTML("beforeend",`<div class="cinetext" data-box="${i}" style="left:${b.x}px;top:${b.y}px;font-size:${b.s}px"><p>${esc(b.text)}</p><button type="button" class="cinedel" aria-label="Remove this text">&#10005;</button><i class="cinegrow"></i></div>`))}
+const cineSaveWords=()=>cineStore("cinewords",cineWords);
+const cinePoint=e=>{const r=$("cinestage").getBoundingClientRect();return[(e.clientX-r.left)/cineScale,(e.clientY-r.top)/cineScale]};
+$("cineaddtext").onclick=()=>{if(cineWords.boxes.length>=20)return;$("cineopts").hidden=true;const n=cineWords.boxes.length%6;
+ cineWords.boxes.push({x:800+n*30,y:450+n*60,s:52,text:""});cineTexts();cineType($("cinestage").querySelector(`[data-box="${cineWords.boxes.length-1}"] p`))};
+let cineDrag=null;
+function cineTextDown(e,el){const i=+el.dataset.box,b=cineWords.boxes[i];
+ if(e.target.closest(".cinedel")){cineWords.boxes.splice(i,1);cineSaveWords();cineTexts();return}
+ const[px,py]=cinePoint(e);cineDrag={el,b,px,py,x:b.x,y:b.y,s:b.s,grow:!!e.target.closest(".cinegrow"),moved:false};
+ try{$("cinestage").setPointerCapture(e.pointerId)}catch(err){}}
+function cineTextMove(e){const d=cineDrag,[px,py]=cinePoint(e);if(!d.moved&&Math.hypot(px-d.px,py-d.py)<6)return;d.moved=true;
+ if(d.grow){d.b.s=Math.max(14,Math.min(200,d.s*Math.hypot(px-d.x,py-d.y)/Math.max(20,Math.hypot(d.px-d.x,d.py-d.y))));d.el.style.fontSize=d.b.s+"px"}
+ else{d.b.x=Math.max(0,Math.min(1600,d.x+px-d.px));d.b.y=Math.max(0,Math.min(900,d.y+py-d.py));d.el.style.left=d.b.x+"px";d.el.style.top=d.b.y+"px"}}
+function cineTextUp(){const d=cineDrag;cineDrag=null;if(d.moved)cineSaveWords();else if(!d.grow)cineType(d.el.querySelector("p"));cineWake()}
+/* Click a title or a text box to write in it, right where it is. */
+function cineType(el){const box=el.closest("[data-box]");cineEdit=el;el.contentEditable="plaintext-only";
  el.focus();getSelection().selectAllChildren(el);cineWake();
  el.onblur=()=>cineTyped(true);
- el.onkeydown=e=>{e.stopPropagation();if(e.key==="Escape"){e.preventDefault();cineTyped(false)}else if(e.key==="Enter"&&!(id==="text"&&e.shiftKey)){e.preventDefault();cineTyped(true)}}}
-function cineTyped(keep){const el=cineEdit;if(!el)return;cineEdit=null;el.onblur=el.onkeydown=null;el.contentEditable="false";const id=el.closest("[data-part]").dataset.part;
- if(keep){const v=el.innerText.trim().slice(0,id==="text"?300:40);if(id==="text")cineWords.text=v;else if(v)cineWords.titles[id]=v;else delete cineWords.titles[id];
-  try{localStorage.setItem("cinewords",JSON.stringify(cineWords))}catch(e){}}
- if(cineMade[id])cineMade[id].key="";if($("cine").open){cineDraw();$("cine").focus();cineWake()}}
+ el.onkeydown=e=>{e.stopPropagation();if(e.key==="Escape"){e.preventDefault();cineTyped(false)}else if(e.key==="Enter"&&!(box&&e.shiftKey)){e.preventDefault();cineTyped(true)}}}
+function cineTyped(keep){const el=cineEdit;if(!el)return;cineEdit=null;el.onblur=el.onkeydown=null;el.contentEditable="false";const box=el.closest("[data-box]");
+ if(box){const i=+box.dataset.box,b=cineWords.boxes[i];if(keep)b.text=el.innerText.trim().slice(0,300);
+  /* a box with nothing in it goes away */
+  if(!b.text)cineWords.boxes.splice(i,1);cineSaveWords();cineTexts()}
+ else{const id=el.closest("[data-part]").dataset.part;if(keep){const v=el.innerText.trim().slice(0,40);if(v)cineWords.titles[id]=v;else delete cineWords.titles[id];cineSaveWords()}
+  if(cineMade[id])cineMade[id].key=""}
+ if($("cine").open){cineDraw();$("cine").focus();cineWake()}}
 const cineCell=e=>{const r=$("cinestage").getBoundingClientRect();return[Math.max(0,Math.min(COLS-1,Math.floor(((e.clientX-r.left)/cineScale-30)/PX))),Math.max(0,Math.min(ROWS-1,Math.floor(((e.clientY-r.top)/cineScale-20)/PY)))]};
 /* where the piece would end up, and what else that changes */
 function cineAim(e){const m=cineMove,[cx,cy]=cineCell(e),[x,y,w,h]=m.from,others=Object.keys(cineMade).filter(id=>id!==m.id);
@@ -205,19 +275,21 @@ $("cinestage").addEventListener("pointerdown",e=>{e.stopPropagation();if(e.butto
  if(cineEdit){if(cineEdit.contains(e.target))return;e.preventDefault();return cineTyped(true)}
  e.preventDefault();
  if(cineMove){cineShow(cineAim(e));return cinePut()}
+ const text=e.target.closest(".cinetext");if(text){$("cineopts").hidden=true;return cineTextDown(e,text)}
  const el=e.target.closest("[data-part]");if(!el)return;$("cineopts").hidden=true;
  /* on writing: a click types in it, a drag still moves the piece */
- const words=e.target.closest("h3,.ctext p");if(words)cineHeld={el,words,clientX:e.clientX,clientY:e.clientY};else cinePick(e,el,!!e.target.closest(".cinesize"));
+ const words=e.target.closest("h3");if(words)cineHeld={el,words,clientX:e.clientX,clientY:e.clientY};else cinePick(e,el,!!e.target.closest(".cinesize"));
  try{$("cinestage").setPointerCapture(e.pointerId)}catch(err){}});
 $("cinestage").addEventListener("pointermove",e=>{e.stopPropagation();cineWake();
+ if(cineDrag)return cineTextMove(e);
  const held=cineHeld;if(held&&Math.hypot(e.clientX-held.clientX,e.clientY-held.clientY)>8){cineHeld=null;cinePick(held,held.el,false)}
  const m=cineMove;if(!m)return;
  if(Math.hypot(e.clientX-m.x,e.clientY-m.y)>8)m.dragged=true;
  cineFollow(e);
  const to=cineAim(e);if(to.swap!==m.to.swap||to.bad!==m.to.bad||to.rect.join()!==m.to.rect.join())cineShow(to)});
 /* let go after dragging puts it down; let go after a plain click keeps hold of it until the next click */
-$("cinestage").addEventListener("pointerup",e=>{e.stopPropagation();const held=cineHeld;cineHeld=null;if(held)return cineType(held.words);if(cineMove&&cineMove.dragged)cinePut()});
-$("cinestage").addEventListener("pointercancel",()=>{cineHeld=null;cineLet()});
+$("cinestage").addEventListener("pointerup",e=>{e.stopPropagation();if(cineDrag)return cineTextUp();const held=cineHeld;cineHeld=null;if(held)return cineType(held.words);if(cineMove&&cineMove.dragged)cinePut()});
+$("cinestage").addEventListener("pointercancel",()=>{cineHeld=cineDrag=null;cineLet()});
 $("cine").addEventListener("cancel",e=>{if(cineEdit){e.preventDefault();return cineTyped(false)}if(cineMove){e.preventDefault();cineLet();cineWake()}});
 $("cine").addEventListener("pointermove",cineWake);$("cine").addEventListener("pointerdown",cineWake);
 $("cine").addEventListener("close",()=>{cineLet();document.body.classList.remove("cineon");cineClear()});

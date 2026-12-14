@@ -40,6 +40,7 @@
 .setup>*:not(h4){padding:5px 8px}
 .setup>*+*:not(#giftslot){border-top:2px solid #c3cad1}
 #beesearch{background:#fff;border:2px solid var(--ink)}
+.paintnote{flex:none;margin:6px 10px 0;font-size:12px;font-weight:700;line-height:1.35}
 #bees{border-top:3px solid var(--edge);padding-top:8px}
 /* no up and down arrows on number boxes: they cover the number */
 input[type=number]{appearance:textfield;-moz-appearance:textfield;text-align:center}
