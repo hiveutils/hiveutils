@@ -88,7 +88,7 @@ function cineDraw(){const stage=$("cinestage"),html={};CINEBLOCKS.forEach(id=>{c
   const box=document.createElement("div");box.innerHTML=html[id];const el=box.firstElementChild;Object.assign(el.style,cineBox(r));
   m?m.el.replaceWith(el):stage.append(el);cineMade[id]={el,key};
   if(id==="hive")el.append(cineHive());el.insertAdjacentHTML("beforeend",`<i class="cinename">${CINEPARTS.find(p=>p[0]===id)[1]}</i><i class="cinesize"></i>`);cineFill(el)});
- $("cineopts").querySelectorAll("input").forEach(i=>{const p=CINEPARTS.find(x=>x[0]===i.value);i.checked=!!cineSet.on[i.value];i.disabled=!!p[2]&&!cineSet.on[p[2]]})}
+ $("cineopts").querySelectorAll("ul input").forEach(i=>{const p=CINEPARTS.find(x=>x[0]===i.value);i.checked=!!cineSet.on[i.value];i.disabled=!!p[2]&&!cineSet.on[p[2]]})}
 /* ready-made slides: what each shows and where. Picking one doesn't overwrite your own layout until you change
    something. The left and right arrows step through them, for recording. */
 const FULL=[0,0,4,4],CINEPRESETS=[["Default"],
@@ -100,26 +100,48 @@ const FULL=[0,0,4,4],CINEPRESETS=[["Default"],
 /* a slide with nothing to put on it is not offered */
 const cineHas=id=>id==="hive"||(id==="combos"?ACT.length:id==="amulets"?amWorn().length:hive.some(h=>h&&(id==="muts"?h.m:id==="equips"?h.q:true)));
 const cineReady=([,show])=>!show||show.some(cineHas);
-let cineAt=0;
-function cinePreset(i){const[,show,at]=CINEPRESETS[cineAt=i],base=cineDefault();
- cineLet();cineSet=show?{on:Object.fromEntries(CINEPARTS.map(([id,,parent])=>[id,!!parent||show.includes(id)])),at:{...base.at,...at}}:base;cineClear();cineDraw()}
-function cineStep(by){let i=cineAt;do i=(i+by+CINEPRESETS.length)%CINEPRESETS.length;while(!cineReady(CINEPRESETS[i]));cinePreset(i)}
+/* the slides in the player's own order, and the one on screen */
+const cineNamed=name=>CINEPRESETS.find(p=>p[0]===name);
+let cineNow="Default",cineOrder=CINEPRESETS.map(p=>p[0]),cineSkip=new Set();
+try{const saved=(JSON.parse(localStorage.getItem("cineorder"))||[]).filter(cineNamed);cineOrder=[...new Set([...saved,...cineOrder])]}catch(e){}
+try{cineSkip=new Set(JSON.parse(localStorage.getItem("cineskip"))||[])}catch(e){}
+function cinePreset(name){const[,show,at]=cineNamed(cineNow=name),base=cineDefault();
+ cineLet();cineSet=show?{on:Object.fromEntries(CINEPARTS.map(([id,,parent])=>[id,!!parent||show.includes(id)])),at:{...base.at,...at}}:base;cineClear();cineDraw();cineArrows()}
+function cineStep(by){const n=cineOrder.length,at=cineOrder.indexOf(cineNow),from=at<0&&by<0?0:at;
+ for(let k=1;k<=n;k++){const name=cineOrder[(((from+by*k)%n)+n)%n];if(!cineSkip.has(name)&&cineReady(cineNamed(name)))return cinePreset(name)}}
+/* a message would sit behind this view, so the arrows are greyed out instead */
+/* also the number in the top left: where this slide comes among the ticked ones */
+const cineArrows=()=>{const list=cineOrder.filter(name=>!cineSkip.has(name)&&cineReady(cineNamed(name))),i=list.indexOf(cineNow);
+ $("cineprev").disabled=$("cinenext").disabled=!list.length;$("cinenum").hidden=i<0;$("cinenum").textContent=`${i+1} / ${list.length}`};
+/* one row for each slide: whether the arrows include it, and the slide itself. Rows drag into any order. */
+function cineSets(){$("cinesets").innerHTML=cineOrder.map(name=>`<div data-name="${name}"><input type="checkbox" data-in="${name}" aria-label="Arrows include ${name}" ${cineSkip.has(name)?"":"checked"}><button type="button" data-preset="${name}" ${cineReady(cineNamed(name))?"":"disabled"}>${name}</button><span class="grip" aria-hidden="true">≡</span></div>`).join("");cineArrows()}
 function cineClear(){$("cinestage").querySelectorAll("[data-part]").forEach(e=>e.remove());cineMade={}}
 let cineIdle;
 function cineWake(){const d=$("cine");d.classList.add("awake");clearTimeout(cineIdle);if($("cineopts").hidden&&!cineMove)cineIdle=setTimeout(()=>d.classList.remove("awake"),2200)}
-function showCine(){drop();panels();draw();$("share").close();$("cineopts").hidden=true;cineAt=0;for(const k in cineCopies)delete cineCopies[k];cineClear();
+function showCine(){drop();panels();draw();$("share").close();$("cineopts").hidden=true;cineNow=localStorage.getItem("cinegrid2")?"":"Default";for(const k in cineCopies)delete cineCopies[k];cineClear();
  document.documentElement.requestFullscreen?.().catch(()=>{});
- $("cine").showModal();$("cine").focus();cineFit();cineHive();document.body.classList.add("cineon");cineDraw();cineWake()}
+ $("cine").showModal();$("cine").focus();cineFit();cineHive();document.body.classList.add("cineon");cineDraw();cineArrows();cineWake()}
 $("cinego").onclick=showCine;
 /* the choices */
 $("cineopts").querySelector("ul").innerHTML=CINEPARTS.map(([id,name,parent])=>`<li class="${parent?"sub":""}"><label><input type="checkbox" value="${id}">${name}</label></li>`).join("");
-$("cineopts").onchange=e=>{cineSet.on[e.target.value]=e.target.checked;cineDraw();cineKeep()};
-$("cinepick").onclick=()=>{$("cineopts").hidden=!$("cineopts").hidden;
- $("cinesets").querySelectorAll("button").forEach((b,i)=>b.disabled=!cineReady(CINEPRESETS[i]));cineWake()};
-$("cinesets").innerHTML=CINEPRESETS.map(([name],i)=>`<button type="button" data-preset="${i}">${name}</button>`).join("");
+$("cineopts").querySelector("ul").onchange=e=>{cineSet.on[e.target.value]=e.target.checked;cineDraw();cineKeep()};
+$("cinepick").onclick=()=>{$("cineopts").hidden=!$("cineopts").hidden;cineSets();cineWake()};
+const cineStore=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
+$("cinesets").onchange=e=>{const name=e.target.dataset.in;e.target.checked?cineSkip.delete(name):cineSkip.add(name);cineStore("cineskip",[...cineSkip]);cineArrows()};
 $("cineprev").onclick=$("cinenext").onclick=e=>{$("cineopts").hidden=true;cineStep(e.currentTarget.id==="cinenext"?1:-1);cineWake()};
 /* the choices close so the screen is clean for the picture */
-$("cinesets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b)return;$("cineopts").hidden=true;cinePreset(+b.dataset.preset);$("cine").focus();cineWake()};
+$("cinesets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b)return;$("cineopts").hidden=true;cinePreset(b.dataset.preset);$("cine").focus();cineWake()};
+/* a mouse drags a row from anywhere on it; a finger uses the grip, so the panel can still be scrolled */
+let cineRow=null;
+$("cinesets").addEventListener("pointerdown",e=>{const row=e.target.closest("#cinesets>div");if(!row||e.button!==0||e.target.closest("input")||(e.pointerType==="touch"&&!e.target.closest(".grip")))return;e.preventDefault();cineRow={row,y:e.clientY,on:false}});
+addEventListener("pointermove",e=>{const d=cineRow;if(!d)return;if(!d.on){if(Math.abs(e.clientY-d.y)<6)return;d.on=true;d.row.classList.add("held")}
+ const rows=$("cinesets"),next=[...rows.children].filter(r=>r!==d.row).find(r=>{const b=r.getBoundingClientRect();return e.clientY<b.top+b.height/2})||null;
+ if(d.row.nextElementSibling!==next)rows.insertBefore(d.row,next)},true);
+addEventListener("pointerup",()=>{const d=cineRow;cineRow=null;if(!d||!d.on)return;
+ cineOrder=[...$("cinesets").children].map(r=>r.dataset.name);cineStore("cineorder",cineOrder);cineSets();cineWake();
+ /* the press that began the drag must not also pick the slide */
+ const eat=c=>{c.stopPropagation();c.preventDefault()};addEventListener("click",eat,{capture:true,once:true});setTimeout(()=>removeEventListener("click",eat,true),60)},true);
+addEventListener("pointercancel",()=>{if(cineRow){cineRow=null;cineSets()}},true);
 $("cine").addEventListener("keydown",e=>{const by={ArrowRight:1,ArrowLeft:-1}[e.key];if(by&&!e.target.closest("#cineopts")){e.preventDefault();e.stopPropagation();cineStep(by)}});
 $("cinereset").onclick=()=>{cineSet={...cineDefault(),on:cineSet.on};cineClear();cineDraw();cineKeep()};
 /* Moving things. Drag a piece, or click it and click again where it should go: the compartments show, and nothing

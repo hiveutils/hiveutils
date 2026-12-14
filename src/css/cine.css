@@ -59,12 +59,15 @@ body.cineon>header,body.cineon>main,body.cineon>nav{content-visibility:hidden}
 /* the choices, shown with the pointer and gone with it */
 #cinebar{position:fixed;right:60px;top:12px;display:flex;gap:6px;opacity:0;transition:opacity .3s}#cinebar button{height:38px;text-shadow:none}#cineprev,#cinenext{width:42px;padding:0;font-size:20px}
 #cine.awake>#cinebar,#cinebar:focus-within{opacity:1}
+/* the slide number comes and goes with the buttons, so it stays out of pictures */
+#cinenum{position:fixed;left:12px;top:12px;height:38px;display:flex;align-items:center;padding:0 14px;background:#10171df2;border:2px solid #ffc21a;border-radius:8px;color:#fff;font:600 20px Fredoka,Nunito,"Segoe UI",sans-serif;pointer-events:none;opacity:0;transition:opacity .3s}
+#cinenum[hidden]{display:none}#cine.awake>#cinenum{opacity:1}
 #cineopts[hidden]{display:none}#cineopts{display:flex;gap:22px;position:fixed;right:12px;top:58px;max-height:calc(100% - 72px);overflow:auto;background:#10171df2;border:2px solid #ffc21a;border-radius:8px;padding:12px 16px;color:#fff;font-weight:800;font-size:15px}
 #cineopts ul{list-style:none;margin:0;padding:0}#cineopts li.sub{padding-left:22px}
 #cineopts label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}#cineopts input{width:17px;height:17px;accent-color:#ffc21a}#cineopts input:disabled+*{opacity:.5}
 #cinereset{color:#10171d;background:#ffc21a;border-color:#b98800;width:100%}
 #cineopts h4{margin:0 0 8px;font-size:13px;color:#ffc21a}
-#cinesets{display:flex;flex-direction:column;gap:6px;width:230px}#cinesets button{color:#10171d;text-align:left}#cinesets button:disabled{opacity:.45}
+#cinesets{display:flex;flex-direction:column;gap:6px;width:300px}#cinesets div{display:flex;align-items:center;gap:8px}#cinesets input{flex:none;width:17px;height:17px;accent-color:#ffc21a}#cinesets button{color:#10171d}#cinesets [data-preset]{flex:1;text-align:left}#cinesets>div{cursor:grab;user-select:none}#cinesets button:not(:disabled){cursor:grab}#cinesets .grip{flex:none;font-size:20px;line-height:1;color:#c3d0da;touch-action:none}#cinesets>div.held{cursor:grabbing;outline:2px solid #ffc21a;outline-offset:2px;border-radius:6px}#cinesets button:disabled{opacity:.45}
 #cineopts p{margin:8px 0;font-size:13px;color:#c3d0da}
 /* the compartments, shown while something is being moved */
 #cinegrid{position:absolute;left:40px;top:30px;width:1520px;height:840px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:20px;visibility:hidden;pointer-events:none}
