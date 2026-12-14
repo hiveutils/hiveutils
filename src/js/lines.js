@@ -14,7 +14,7 @@ addEventListener("resize",()=>requestAnimationFrame(slotLines));
 let openedBy=null;const popups=[];
 const nameOf=b=>b.id?"#"+b.id:[...b.attributes].filter(a=>a.name.startsWith("data-")).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join("");
 addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&!b.classList.contains("xbtn"))openedBy={el:b,name:nameOf(b)}},true);
-function popupLines(){document.querySelectorAll("dialog:not(#home):not(#tour):not(#cine)").forEach(d=>{let svg=d.querySelector(":scope>.dlgline");
+function popupLines(){document.querySelectorAll("dialog:not(#tour):not(#cine)").forEach(d=>{let svg=d.querySelector(":scope>.dlgline");
  if(!d.open||d!==popups.at(-1)){if(svg)svg.innerHTML="";return}
  if(!svg){svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","leaders dlgline");svg.setAttribute("aria-hidden","true");d.append(svg)}
  const f=d.from,b=f&&(f.el.isConnected?f.el:f.name&&document.querySelector("button"+f.name)),a=b&&!d.contains(b)&&b.getBoundingClientRect(),c=d.getBoundingClientRect();
@@ -22,5 +22,5 @@ function popupLines(){document.querySelectorAll("dialog:not(#home):not(#tour):no
   ?`<rect x="${a.left-4}" y="${a.top-4}" width="${a.width+8}" height="${a.height+8}" rx="10"/>`+leader(a,c):""})}
 const dlgSize=new ResizeObserver(popupLines),dlgOpen=new MutationObserver(list=>{list.forEach(({target:d})=>{const i=popups.indexOf(d);
   if(!d.open){if(i>=0)popups.splice(i,1)}else if(i<0){popups.push(d);d.from=openedBy}});popupLines()});
-document.querySelectorAll("dialog:not(#home):not(#tour):not(#cine)").forEach(d=>{dlgOpen.observe(d,{attributes:true,attributeFilter:["open"]});dlgSize.observe(d)});
+document.querySelectorAll("dialog:not(#tour):not(#cine)").forEach(d=>{dlgOpen.observe(d,{attributes:true,attributeFilter:["open"]});dlgSize.observe(d)});
 addEventListener("resize",()=>requestAnimationFrame(popupLines));

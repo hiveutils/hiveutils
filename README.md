@@ -13,7 +13,6 @@ The source for https://hiveutils.github.io/, a free hive planner for Bee Swarm S
 | `src/js/panels.js` | the left-hand tabs |
 | `src/js/menu.js` | the bee menu, hints, tooltips |
 | `src/js/lines.js` | the lines from floating cards to what they describe |
-| `src/js/home.js` | the home screen over the builder |
 | `src/js/cine.js` | the full-screen view for videos |
 | `src/js/tour.js` | the tutorial |
 | `src/js/demo.js` | the tutorial acting each step out |

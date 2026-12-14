@@ -117,7 +117,7 @@ $("askno").onclick=()=>$("ask").close();$("askyes").onclick=()=>{$("ask").close(
 $("clear").onclick=()=>{drop();if(!hive.some(Boolean))return toast("The hive is already empty");const n=hive.filter(Boolean).length;
  ask("Clear the hive?",`This removes ${n===1?"your 1 bee":`all ${n} bees`}. Undo brings them back.`,"Clear hive",()=>{snap();hive=Array(50).fill(null);panels();all();toast("Cleared. Undo brings it back")})};
 $("undo").onclick=()=>step(past,future);$("redo").onclick=()=>step(future,past);
-addEventListener("keydown",e=>{const k=e.key.toLowerCase();if($("share").open||$("hives").open||$("amdlg").open||$("preview").open||$("tour").open||$("ask").open||$("cine").open||$("home").open||(e.target.matches("input,select,textarea")&&k!=="escape"))return;
+addEventListener("keydown",e=>{const k=e.key.toLowerCase();if($("share").open||$("hives").open||$("amdlg").open||$("preview").open||$("tour").open||$("ask").open||$("cine").open||(e.target.matches("input,select,textarea")&&k!=="escape"))return;
  if(k==="escape"){sheet();drop();panels();draw()}
  if((k==="delete"||k==="backspace")&&sel&&hive[sel-1]){e.preventDefault();remove([sel])}
  if((e.ctrlKey||e.metaKey)&&(k==="z"||k==="y")){e.preventDefault();$(k==="y"||e.shiftKey?"redo":"undo").click()}});

@@ -74,7 +74,7 @@ body.touring #tools.demoup,body.touring #activewin.demoup{z-index:33!important}
  #hint p::before,#hint.holding::before{content:"How it works";display:block;align-self:stretch;margin:0 -10px 7px;padding:4px 8px 5px;background:#2f4152;color:#fff;font:600 13px Fredoka,Nunito,"Segoe UI",sans-serif}
  #hint.holding::before{content:"Selected";margin:0 -8px}
 }
-/* the top bar in the same warm honey family as the home screen */
+/* the top bar in a warm honey family */
 header.top{background-color:#ffc21a;border-color:#8a5a00}
 /* the header in clear boxes: who this is, what is on the hive, editing, and saving */
 .grp{display:contents}

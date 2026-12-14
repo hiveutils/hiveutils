@@ -46,6 +46,8 @@ body.touring dialog#optim[open]{max-height:calc(100dvh - 230px);margin:8px auto 
 body.touring dialog#amdlg[open]{height:min(660px,calc(100dvh - 16px))}
 @media(max-width:1100px){body.touring dialog[open]:not(#tour){margin:8px auto auto}
 body.touring dialog#amdlg[open],body.touring dialog#optim[open]{height:calc(100dvh - 240px)}}
+/* the cinematic view fills the screen under the tutorial card */
+body.touring dialog#cine[open]{height:100dvh;margin:0;z-index:32;pointer-events:none}
 body.touring #lines{z-index:33}body.touring #tourcard{z-index:34}
 #tournote{display:block;margin:-6px 0 10px;font-size:12px;opacity:.75}
 #demo{position:fixed;inset:0;z-index:35;pointer-events:none;overflow:hidden}

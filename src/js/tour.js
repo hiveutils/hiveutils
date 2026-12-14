@@ -1,11 +1,13 @@
 /* The tutorial: a spotlight walks over the real controls, one short line each. */
 const TOUR=[
- {title:"Add bees",demo:"bees",on:["#tools","#dock [data-open=bees]"],tab:"bees",text:["Drag a bee onto the hive, or click a bee and then the slots you want.","Open Bees, tap one, then tap the slots you want."]},
+ {title:"Add bees",demo:"bees",on:["#tools","#dock [data-open=bees]"],tab:"bees",text:["Drag a bee onto the hive to place one. To place several, click a bee, then hold and swipe across the hive.","Open Bees and tap one, then tap or swipe across the slots you want."]},
  {title:"Add whole combos",demo:"combos",on:["#tools","#dock [data-open=combos]"],tab:"combos",text:["In the Combos tab, click a combo and then click the hive. Every bee lands in the right spot. A green one is already on your hive.","Open Combos, tap one, then tap the hive. Every bee lands in the right spot. A green one is already on your hive."]},
  {title:"Change a bee",demo:"change",on:["#board","#board"],text:["Click a bee on the hive to set its level, mutation and beequip. Right-click removes it.","Tap a bee on the hive to set its level, mutation and beequip, or to remove it."]},
+ {title:"Move and swap",demo:"swap",on:["#board","#board"],text:["Drag a bee on the hive to move it. Drop it on another bee and the two swap places.","Drag a bee on the hive to move it. Drop it on another bee and the two swap places."]},
  {title:"See what's active",demo:"active",on:["#activewin","#dock [data-open=active]"],text:["Every combo your hive has is listed here. Point at one to light up its bees.","Stats lists every combo you have. Tap one to light up its bees."]},
  {title:"Optimize Combos",demo:"optimize",on:["#openopt2","#openopt3"],text:["Choose the combos you want and it works out where to put each bee.","Choose the combos you want and it works out where to put each bee."]},
  {title:"Amulets",demo:"amulets",on:["#rack","#rack"],text:["Click a circle to equip an amulet and set what it rolled.","Tap a circle to equip an amulet and set what it rolled."]},
+ {title:"Videos and pictures",demo:"cinema",on:["#quickcine","#quickcine"],text:["Cinematic shows your hive on a clean screen. Step through ready-made slides, add your own text, or save the slides as pictures.","Cinematic shows your hive on a clean screen with ready-made slides and your own text. Turn your phone sideways for it."]},
  {title:"Save and share",demo:"share",on:["#export","#export"],text:["Share your hive as a link, a picture or a code. My hives keeps copies in this browser.","Share your hive as a link, a picture or a code. My hives keeps copies in this browser."]}];
 let tourAt=0,tourSteps=[],tourTab;
 const tourEl=s=>document.querySelector(s.on[COMPACT.matches?1:0]),seen=s=>{const r=tourEl(s)?.getBoundingClientRect();return r&&r.width>0&&r.height>0};
@@ -29,4 +31,4 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&$("tour").open){e.stopPropag
 /* it opens by itself on the first visit from a device and never again (the ? button replays it). The visit is noted
    straight away, so leaving halfway doesn't bring it back; someone with a hive already, or arriving on a shared one, has no need */
 try{if(!localStorage.getItem("tour")){localStorage.setItem("tour","1");if(!location.hash&&!hive.some(Boolean)&&!saves().length)
-  $("home").open?$("home").addEventListener("close",()=>setTimeout(startTour),{once:true}):requestAnimationFrame(startTour)}}catch(e){}
+  requestAnimationFrame(startTour)}}catch(e){}

@@ -2,7 +2,9 @@
    and screenshots. Nothing scrolls: a list too long for its column is shrunk until all of it shows.
    It is laid out at 1600 by 900 and scaled to the window, so a recording always looks the same. */
 let cineScale=1;
-function cineFit(){const d=$("cine");if(!d.open)return;cineScale=Math.min(innerWidth/1600,innerHeight/900);$("cinestage").style.transform=`translate(-50%,-50%) scale(${cineScale})`}
+function cineFit(){const d=$("cine");if(!d.open)return;cineScale=Math.min(innerWidth/1600,innerHeight/900);$("cinestage").style.transform=`translate(-50%,-50%) scale(${cineScale})`;
+ /* handles keep a finger-sized look however small the stage is drawn */
+ $("cinestage").style.setProperty("--k",Math.min(4,Math.max(1,1/cineScale)))}
 /* only what this bee's beequip really has: a waxed stat is left out unless it was actually waxed on */
 function cineStats(h){return(ROLLS[h.q]||[]).map(([kind,name,range],i)=>{const v=(h.ev||{})[i],wax=range==="wax";
   if(kind==="A")return wax&&!(h.ex||[]).includes(name)?"":`<p><span>${name}</span><em>Ability</em></p>`;

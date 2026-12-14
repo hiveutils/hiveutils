@@ -96,3 +96,15 @@ body.cineon>header,body.cineon>main,body.cineon>nav{content-visibility:hidden}
 #cinestage.arranging [data-part]{will-change:transform}
 #cinestage [data-part].lifted{z-index:3;opacity:.85;background:#10171de6;outline-color:#ffc21a!important}
 #cinefrom{position:absolute;box-sizing:border-box;border:3px dashed #ffffff80;border-radius:10px;pointer-events:none}#cinefrom[hidden]{display:none}
+#cineturn{display:none}
+/* phones: the buttons get a row of their own under the close button, and the choices stack in one column */
+@media(max-width:700px){
+ #cinebar{left:8px;right:12px;top:58px;justify-content:flex-end;gap:4px}#cinetools{gap:4px}
+ #cinebar button{white-space:nowrap;padding:0 9px;font-size:12px}#cineprev,#cinenext,#cinemore{width:36px;padding:0;font-size:17px}
+ #cineopts{left:8px;right:8px;top:104px;max-height:calc(100% - 112px);flex-direction:column;gap:14px}
+ #cineopts section{flex:none}#cinesets{width:auto}
+}
+@media(orientation:portrait) and (max-width:700px){#cineturn{display:block;position:fixed;left:16px;right:16px;bottom:24px;margin:0;text-align:center;color:#c3d0da;font:700 14px/1.4 Nunito,"Segoe UI",sans-serif;pointer-events:none}}
+/* a finger can't hover, so the handles show whenever the buttons do */
+@media(hover:none){#cine.awake .cinetext .cinedel,#cine.awake .cinetext .cinegrow{display:block}
+ #cinestage .cinedel,#cinestage .cinegrow,#cinestage .cinesize{transform:scale(var(--k,1))}}

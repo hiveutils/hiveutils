@@ -1,15 +1,16 @@
 /* The tutorial shows each step being done on the real interface: a pointer presses the real buttons, on a practice
    hive. Nothing is saved while it runs (see `demoing`), and your own hive is put back afterwards. */
-const STILL=matchMedia("(prefers-reduced-motion:reduce)"),DEMOWINDOWS=["amdlg","share","optim"];
+const STILL=matchMedia("(prefers-reduced-motion:reduce)"),DEMOWINDOWS=["amdlg","share","optim","cine"];
 let demoRun=0,mine=null,raised=[];
-function demoBegin(){mine={hive,goals,amOn,amPicks,past:past.slice(),future:future.slice()};demoing=true;
+function demoBegin(){mine={hive,goals,amOn,amPicks,past:past.slice(),future:future.slice(),cine:JSON.stringify(cineSet)};demoing=true;
  DEMOWINDOWS.forEach(id=>$(id).showModal=function(){this.show()});/* windows open beneath the tutorial's card */
  [...document.body.children].forEach(c=>{if(c.id!=="tour")c.inert=true});document.body.classList.add("touring")}
 /* close whatever a step opened and start it again from an empty practice hive */
-function demoClear(){DEMOWINDOWS.forEach(id=>{if($(id).open)$(id).close()});raised.forEach(e=>e.classList.remove("demoup"));raised=[];drop();sheet();hi=null;
+function demoClear(){DEMOWINDOWS.forEach(id=>{if($(id).open)$(id).close()});/* the page comes back at once, not when the view gets round to saying it closed */
+ document.body.classList.remove("cineon");raised.forEach(e=>e.classList.remove("demoup"));raised=[];drop();sheet();hi=null;
  hive=Array(50).fill(null);goals=[];amOn={};amPicks={};all();panels();drawRack()}
 function demoStop(){demoRun++;$("demo").innerHTML=""}
-function demoEnd(){demoStop();if(!mine)return;demoClear();({hive,goals,amOn,amPicks}=mine);past.splice(0,past.length,...mine.past);future.splice(0,future.length,...mine.future);
+function demoEnd(){demoStop();if(!mine)return;demoClear();({hive,goals,amOn,amPicks}=mine);cineSet=JSON.parse(mine.cine);past.splice(0,past.length,...mine.past);future.splice(0,future.length,...mine.future);
  DEMOWINDOWS.forEach(id=>delete $(id).showModal);[...document.body.children].forEach(c=>c.inert=false);document.body.classList.remove("touring");
  mine=null;demoing=false;all();panels();drawRack()}
 function demoPlay(name){demoStop();const run=demoRun,layer=$("demo"),still=STILL.matches,STOP={},compact=COMPACT.matches,home=tab;
@@ -40,7 +41,12 @@ function demoPlay(name){demoStop();const run=demoRun,layer=$("demo"),still=STILL
  const show=el=>{up(el);tourPlace(el)};
  const scenes={
   async bees(){up($("board"));await openSheet("bees");await tap(q('#bees [data-b="Basic"]')||q("#bees [data-b]"));shut();
-   for(let k=0;k<3&&held;k++){const n=nearest().find(n=>!hive[n-1]);await place(n)}},
+   /* one press, then across the slots without letting go */
+   for(let k=0;k<5&&held;k++){const n=nearest().find(n=>!hive[n-1]);if(!n)break;await move(mid(slotEl(n)),k?260:700);if(!k)await press();hive=result(held,n).next;all()}
+   await wait(500);drop();panels();draw()},
+  async swap(){up($("board"));const free=open50(),a=free[free.length>>1],b=free.find(n=>n!==a&&Math.abs(n-a)>5)||free.find(n=>n!==a);
+   hive[a-1]={bee:"Bomber",g:true,m:"",q:""};hive[b-1]={bee:"Cool",g:false,m:"",q:""};all();
+   await move(mid(slotEl(a)));await press();held=lift([a],a,"Bomber");draw();await move(mid(slotEl(b)),900);hover=b;draw();await wait(1100);put(b);hover=null;draw();await wait(900)},
   async combos(){up($("board"));await openSheet("combos");const c=q("#combolist [data-i]");if(!c)return;const i=+c.dataset.i;await tap(c);shut();const n=comboSlot(i);if(n)await place(n)},
   async change(){up($("board"));const all50=open50(),n=all50[all50.length>>1];hive[n-1]={bee:"Bomber",g:false,m:"",q:""};all();
    await move(mid(slotEl(n)));await press();open(n);show($("menu"));await wait(700);await tap(q('#menu [data-a="gift"]'));
@@ -55,6 +61,8 @@ function demoPlay(name){demoStop();const run=demoRun,layer=$("demo"),still=STILL
   async amulets(){await tap(q("#rack [data-am]"));if(!$("amdlg").open)return;show($("amdlg"));await wait(400);
    const tiers=document.querySelectorAll("#amcard [data-tier]");await tap(tiers[tiers.length-1]);
    for(let k=0;k<2;k++)await tap(q("#amcard [data-pick]:not(:checked):not(:disabled)"))},
+  async cinema(){addCombo(0);up($("board"));await tap($("quickcine"));
+   if(!$("cine").open)return;cineBar(true);tourPlace($("cinebar"));await wait(1200);for(let k=0;k<2;k++){await tap($("cinenext"));tourPlace($("cinebar"));await wait(900)}},
   async share(){addCombo(0);up($("board"));await wait(300);await tap($("export"));if(!$("share").open)return;show($("share"));await wait(500);
    await move(mid($("copylink")));await press()/* not pressed for real: that would replace what you have copied */}};
  (async()=>{do{layer.innerHTML="";demoClear();tab=home;panels();tourPlace();at=mid($("tourcard"));
