@@ -36,7 +36,9 @@
 #ask{width:min(360px,calc(100vw - 32px))}#ask h2{overflow-wrap:anywhere}#ask p{margin:4px 0 14px}
 .askbtns{display:flex;gap:8px}.askbtns button{flex:1}#askyes{background:#b3261e;border-color:#7d1a15;color:#fff}
 /* the tutorial acting it out on the real interface: dimming, then what is being used, then the card and the pointer */
-body.touring #tour[open]{display:contents}
+/* The dialog must not be a layer of its own, or its card can't sit above what is raised for it and the hive draws
+   over the tutorial. "Absolute" with no z-index makes no layer in any browser; "display:contents" is not reliable. */
+body.touring #tour[open]{position:absolute;inset:auto;left:0;top:0;width:0;height:0;overflow:visible;z-index:auto}
 #tourshield{position:fixed;inset:0;z-index:30}
 body.touring #spot{z-index:30}body.touring #tourline{z-index:31}
 body.touring .demoup{z-index:32!important;pointer-events:none}

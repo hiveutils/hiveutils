@@ -124,3 +124,8 @@ header.top{background-color:#ffc21a;border-color:#8a5a00}
 }
 /* the key under the label depends on what is in hand */
 @media(min-width:1101px){#hint.holding.equipping::after{content:"Green: can wear it. Red: can't."}#hint.holding.brushing::after{display:none}}
+/* on a phone the panels and the bee menu take the whole screen (the tutorial keeps them clear of its own card) */
+@media(max-width:700px),(max-width:1100px) and (max-height:500px){
+ body:not(.touring) main>aside.window{left:0;right:0;top:0;bottom:0;width:auto;height:100dvh;border:0;border-radius:0;padding-top:env(safe-area-inset-top)}
+ body:not(.touring) #menu,body:not(.touring) #menu.up,body:not(.touring) #menu.picker{left:0;right:0;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);width:auto;max-width:none;height:auto;max-height:none;margin:0;border:0;border-radius:0}
+}
