@@ -72,7 +72,8 @@ body.cineon>header,body.cineon>main,body.cineon>nav{content-visibility:hidden}
 #cineopts label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}#cineopts input{width:17px;height:17px;accent-color:#ffc21a}#cineopts input:disabled+*{opacity:.5}
 #cinereset{color:#10171d;background:#ffc21a;border-color:#b98800;width:100%}
 #cineopts h4{margin:0 0 8px;font-size:13px;color:#ffc21a}
-#cinesets{display:flex;flex-direction:column;gap:6px;width:300px}#cinesets div{display:flex;align-items:center;gap:8px}#cinesets input{flex:none;width:17px;height:17px;accent-color:#ffc21a}#cinesets button{color:#10171d}#cinesets [data-preset]{flex:1;text-align:left}#cinesets>div{cursor:grab;user-select:none}#cinesets button:not(:disabled){cursor:grab}#cinesets .grip{flex:none;font-size:20px;line-height:1;color:#c3d0da;touch-action:none}#cinesets>div.held{cursor:grabbing;outline:2px solid #ffc21a;outline-offset:2px;border-radius:6px}#cinesets button:disabled{opacity:.45}
+#cinesets{display:flex;flex-direction:column;gap:6px;width:300px}#cinesets div{display:flex;align-items:center;gap:8px}#cinesets input{flex:none;width:17px;height:17px;accent-color:#ffc21a}#cinesets button{color:#10171d}#cinesets [data-preset]{flex:1;text-align:left}#cinefiles{display:flex;gap:6px;margin-top:10px}#cinefiles button{flex:1;color:#10171d}
+#cinesets>div{cursor:grab;user-select:none}#cinesets button:not(:disabled){cursor:grab}#cinesets .grip{flex:none;font-size:20px;line-height:1;color:#c3d0da;touch-action:none}#cinesets>div.held{cursor:grabbing;outline:2px solid #ffc21a;outline-offset:2px;border-radius:6px}#cinesets button:disabled{opacity:.45}
 #cineopts p{margin:8px 0;font-size:13px;color:#c3d0da}
 /* the compartments, shown while something is being moved */
 #cinegrid{position:absolute;left:40px;top:30px;width:1520px;height:840px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:20px;visibility:hidden;pointer-events:none}

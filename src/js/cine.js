@@ -130,10 +130,26 @@ $("cinego").onclick=showCine;
 /* the choices */
 $("cineopts").querySelector("ul").innerHTML=CINEPARTS.map(([id,name,parent])=>`<li class="${parent?"sub":""}"><label><input type="checkbox" value="${id}">${name}</label></li>`).join("");
 $("cineopts").querySelector("ul").onchange=e=>{cineSet.on[e.target.value]=e.target.checked;cineDraw();cineKeep()};
-$("cinepick").onclick=()=>{$("cineopts").hidden=!$("cineopts").hidden;cineSets();cineWake()};
+$("cinepick").onclick=()=>{$("cineopts").hidden=!$("cineopts").hidden;cineSay("");cineSets();cineWake()};
 const cineStore=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
 $("cinesets").onchange=e=>{const name=e.target.dataset.in;e.target.checked?cineSkip.delete(name):cineSkip.add(name);cineStore("cineskip",[...cineSkip]);cineArrows()};
 $("cineprev").onclick=$("cinenext").onclick=e=>{$("cineopts").hidden=true;cineStep(e.currentTarget.id==="cinenext"?1:-1);cineWake()};
+/* The whole set-up as a file: the layout, the words, and the slides in order. A file from someone else is
+   read field by field, and anything unexpected is left out. */
+const cineSpot=r=>Array.isArray(r)&&r.length===4&&r.every(Number.isInteger)&&r[0]>=0&&r[1]>=0&&r[2]>0&&r[3]>0&&r[0]+r[2]<=COLS&&r[1]+r[3]<=ROWS;
+const cineSay=m=>{$("cinemsg").textContent=m;$("cinemsg").hidden=!m};
+function cineExport(){download(new Blob([JSON.stringify({app:"hiveutils-slides",on:cineSet.on,at:cineSet.at,titles:cineWords.titles,text:cineWords.text,order:cineOrder,skip:[...cineSkip]})],{type:"application/json"}),"my-slides.json");cineSay("Saved as my-slides.json")}
+function cineImport(raw){let d;try{d=JSON.parse(raw)}catch(e){}
+ if(!d||d.app!=="hiveutils-slides"||!d.at||!d.on||!CINEBLOCKS.every(id=>cineSpot(d.at[id])))return cineSay("That isn't a slides file.");
+ cineLet();cineSet={on:Object.fromEntries(CINEPARTS.map(([id])=>[id,d.on[id]===true])),at:Object.fromEntries(CINEBLOCKS.map(id=>[id,d.at[id].slice()]))};
+ cineWords={titles:Object.fromEntries(CINEBLOCKS.filter(id=>d.titles&&typeof d.titles[id]==="string").map(id=>[id,d.titles[id].slice(0,40)])),text:typeof d.text==="string"?d.text.slice(0,300):""};
+ const names=v=>Array.isArray(v)?v.filter(cineNamed):[];
+ cineOrder=[...new Set([...names(d.order),...CINEPRESETS.map(p=>p[0])])];cineSkip=new Set(names(d.skip));cineNow="";
+ cineKeep();cineStore("cinewords",cineWords);cineStore("cineorder",cineOrder);cineStore("cineskip",[...cineSkip]);
+ cineClear();cineDraw();cineSets();cineSay("Layout imported.");cineWake()}
+$("cineexport").onclick=cineExport;
+$("cineimport").onclick=()=>$("cinefile").click();
+$("cinefile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(f)cineImport(f.size<1e5?await f.text():"")};
 /* the choices close so the screen is clean for the picture */
 $("cinesets").onclick=e=>{const b=e.target.closest("[data-preset]");if(!b)return;$("cineopts").hidden=true;cinePreset(b.dataset.preset);$("cine").focus();cineWake()};
 /* a mouse drags a row from anywhere on it; a finger uses the grip, so the panel can still be scrolled */
