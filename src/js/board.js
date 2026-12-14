@@ -15,7 +15,7 @@ function draw(){let s="",lines="",mk="",lv="";const r=held&&hover?result(held,ho
  const blue=m=>["#3b8ed1","#4bf6e0"].includes(col(m.i));
  on.map((m,k)=>[m,k]).sort((a,b)=>blue(a[0])-blue(b[0])).forEach(([m,k])=>{const[d,c]=border(m.cells.map(pos),col(m.i),R);lines+=`<g opacity="${r?fade&&!m.cells.some(c=>change[c])?.4:1:m.cells.some(lifted)?.35:op(k)}">${d}${c}</g>`});
  let top="";
- if(eq){lines=`<g opacity=".2">${lines}</g>`;for(let n=1;n<=50;n++){const h=view[n-1];if(!h)continue;const[x,y]=pos(n),ok=h.q===eq||(!full&&!refuse(eq,h));
+ if(eq){lines=`<g opacity=".2">${lines}</g>`;for(let n=1;n<=50;n++){const h=view[n-1];if(!h)continue;const[x,y]=pos(n),ok=h.q===eq||(!full&&!equipsFull(h)&&!refuse(eq,h));
    top+=`<polygon points="${hexPts(x,y,R-5)}" fill="${ok?"#1fae4b":"#d0021b"}" fill-opacity="${h.q===eq?.2:.55}" stroke="${ok?"#0f6b2c":"#8a0010"}" stroke-width="6" ${ok?"":'stroke-dasharray="10 5"'} stroke-linejoin="round"/>`}}
  const ring=(n,c,dash)=>{const[x,y]=pos(n);return`<polygon points="${hexPts(x,y,R-6)}" fill="none" stroke="${c}" stroke-width="4" ${dash?'stroke-dasharray="9 6"':""} stroke-linejoin="round"/>`};
  if(sel)top+=ring(sel,"#1b2a35");

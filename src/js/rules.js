@@ -10,12 +10,14 @@ function refuse(q,h){const e=EQUIP[q];if(e.who&&!e.who.some(w=>w===h.bee||w===RA
  if(e.need==="mutation"&&!h.m)return`${q} needs a bee with a mutation`;
  if(e.need.endsWith(" mutation")&&h.m!==e.need.slice(0,-9))return`${q} needs the ${e.need}`;return""}
 const worn=(cells,q)=>cells.filter(x=>x&&x.q===q).length;
-function clean(){const n={};let gone=0;hive.forEach(h=>{if(!h||!h.q)return;n[h.q]=(n[h.q]||0)+1;if(!Object.hasOwn(EQUIP,h.q)||refuse(h.q,h)||n[h.q]>EQUIP[h.q].max){delete h.q;delete h.ev;delete h.ex;gone++}});if(gone)toast("Removed a beequip that no longer fits")}
+/* a hive wears 15 beequips at most; changing the one a bee already has doesn't count as another */
+const MAXEQUIPS=15,equipsFull=b=>!b.q&&hive.filter(x=>x&&x.q).length>=MAXEQUIPS,FULLTEXT=`A hive can wear ${MAXEQUIPS} beequips at most`;
+function clean(){const n={};let gone=0,total=0;hive.forEach(h=>{if(!h||!h.q)return;n[h.q]=(n[h.q]||0)+1;if(!Object.hasOwn(EQUIP,h.q)||refuse(h.q,h)||n[h.q]>EQUIP[h.q].max||++total>MAXEQUIPS){delete h.q;delete h.ev;delete h.ex;gone++}});if(gone)toast("Removed a beequip that no longer fits")}
 const brushOf=(type,value)=>({kind:"brush",type,value,name:value||(type==="m"?"no mutation":"no beequip"),shape:[]});
 let lastMut="Attack",lastEquip="Bandage",stroke=false;
 /* Apply the brush to one slot. A whole swipe counts as one undo step. */
 function brushAt(n){const h=hive[n-1];if(!h)return;const r=result(held,n);
- if(!r){const e=EQUIP[held.value];return toast(refuse(held.value,h)||`Only ${e.max} ${held.value} allowed per hive`)}
+ if(!r){const e=EQUIP[held.value];return toast(refuse(held.value,h)||equipsFull(h)&&FULLTEXT||`Only ${e.max} ${held.value} allowed per hive`)}
  if((h[held.type]||"")===held.value)return;if(!stroke){snap();stroke=true}hive=r.next;all();
  const e=held.type==="q"&&EQUIP[held.value];if(e&&e.need.endsWith("ability"))toast(`Check this bee has the ${e.need}`)}
 const fits=(s,h)=>h&&h.bee===s.bee&&(!s.g||h.g);
@@ -35,7 +37,7 @@ function spot(h,n){const q=h.shape,[c,u]=cell(n),mc=q.reduce((a,s)=>a+s.c,0)/q.l
  const order=q.slice().sort((p,r)=>Math.hypot(p.c-mc,p.u-mu)-Math.hypot(r.c-mc,r.u-mu));if(h.grab>=0)order.unshift(q[h.grab]);
  for(const k of order){const cells=q.map(s=>at[[s.c+c-k.c,s.u+u-k.u]]);if(cells.every(Boolean))return cells}return null}
 /* Work out what the hive would look like after dropping, so preview and drop always agree. */
-function result(h,n){if(h.kind==="brush"){const b=hive[n-1],v=h.value;if(!b||(h.type==="q"&&v&&b.q!==v&&(refuse(v,b)||worn(hive,v)>=EQUIP[v].max)))return null;const next=hive.slice(),nb={...b};(h.type==="q"?setEquip:setMut)(nb,v);next[n-1]=nb;return{cells:[n],next}}
+function result(h,n){if(h.kind==="brush"){const b=hive[n-1],v=h.value;if(!b||(h.type==="q"&&v&&b.q!==v&&(refuse(v,b)||equipsFull(b)||worn(hive,v)>=EQUIP[v].max)))return null;const next=hive.slice(),nb={...b};(h.type==="q"?setEquip:setMut)(nb,v);next[n-1]=nb;return{cells:[n],next}}
  const cells=spot(h,n);if(!cells)return null;const next=hive.slice(),from=h.from||[];
  const out=cells.map(m=>hive[m-1]).filter((b,k)=>b&&!from.includes(cells[k]));from.forEach(m=>next[m-1]=null);
  h.shape.forEach((s,k)=>{const old=hive[cells[k]-1],same=h.kind==="combo"&&old&&old.bee===s.bee;

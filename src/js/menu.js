@@ -16,7 +16,7 @@ function place(el,n){const b=$("board").querySelector(`g[data-n="${n}"]`).getBou
 let eqOpen=false;
 const eqMine=h=>h.q?`<span class="eqpic">${eqIcon(h.q)}</span>${statList(h.q,h)||"<p>No stats listed</p>"}`:"";
 function details(h){
- const choices=Object.keys(EQUIP).sort().filter(q=>h.q===q||(!refuse(q,h)&&worn(hive,q)<EQUIP[q].max));
+ const choices=Object.keys(EQUIP).sort().filter(q=>h.q===q||(!refuse(q,h)&&!equipsFull(h)&&worn(hive,q)<EQUIP[q].max));
  const bee=`<section class="msec"><h4>Bee</h4>${toggleRow(h.g,'data-a="gift"',"Gifted",starSvg)}
   <label class="field">Level<input data-f="lv" type="number" min="1" max="25" inputmode="numeric" placeholder="1" value="${h.lv||""}"></label>
   ${h.alt?`<div class="altrow"><svg viewBox="-30 -28 60 56">${face(h.alt.bee,0,0,27,h.alt.g)}</svg><span>Alternative: <b>${h.alt.bee}</b></span><button data-a="swap">Swap</button><button data-a="noalt" class="danger">Remove</button></div>`
@@ -25,6 +25,7 @@ function details(h){
   ${h.m?`<label class="field">${h.m} value<input data-f="mv" maxlength="12" placeholder="e.g. +35%" value="${esc(h.mv||"")}"></label>`:""}</section>`;
  let eq=`<section class="msec"><h4>Beequip</h4><div class="eqpick"><button type="button" class="eqcur" data-a="eqlist" aria-expanded="${eqOpen}">${eqIcon(h.q)}<span>${h.q||"No beequip"}</span><i class="chev"></i></button>
   ${eqOpen?`<ul class="eqopts">${["",...choices].map(q=>`<li><button type="button" data-eq="${q}" class="${(h.q||"")===q?"on":""}">${eqIcon(q)}<span>${q||"None"}</span></button></li>`).join("")}</ul>`:""}</div>`;
+ if(equipsFull(h))eq+=`<p><small>${FULLTEXT}. Take one off another bee first.</small></p>`;
  if(h.q)eq+=`<div class="eqmine">${eqMine(h)}</div>`;
  if(h.q&&ROLLS[h.q])eq+=`<div class="vals">${ROLLS[h.q].map(([kind,name,range],i)=>kind==="A"
    ?(range==="wax"?`<label class="wide2"><input type="checkbox" data-ex="${name}" ${(h.ex||[]).includes(name)?"checked":""}>${name} ability (waxed)</label>`:`<b class="wide2">Gives ${name}</b>`)

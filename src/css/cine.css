@@ -5,14 +5,15 @@
 #cine.awake>.xbtn,#cine>.xbtn:focus-visible{opacity:1}
 #cinestage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;display:grid;grid-template-columns:420px minmax(0,1fr) 700px;grid-template-rows:minmax(0,1fr);gap:30px;padding:30px 40px;box-sizing:border-box;color:#fff;text-shadow:0 2px 0 #000c,0 0 6px #000a}
 /* no panels: the writing sits straight on the dimmed game, lettered the way the game does it */
-#cinestage.noam{grid-template-columns:560px 460px;justify-content:center}
-.cleft{display:flex;flex-direction:column;gap:14px;min-height:0}
+#cinestage{justify-content:center;touch-action:none;user-select:none}
+.cside{display:flex;flex-direction:column;gap:14px;min-height:0;height:840px}
 #cinestage section{display:flex;flex-direction:column;min-height:0}
-.cleft>section{flex:1}.cleft>section.ccombos:not(:only-child){flex:0 1 auto;max-height:58%}
+#cinestage section.chive{height:840px}
+#cine.awake [data-part]{cursor:grab}
+#cine.awake [data-part]:hover{outline:2px dashed #ffc21a99;outline-offset:6px;border-radius:6px}
 #cinestage h3{margin:0 0 10px;font:600 46px/1.1 Fredoka,Nunito,"Segoe UI",sans-serif;color:#ffc21a;-webkit-text-stroke:9px #10171d;paint-order:stroke fill;text-shadow:0 5px 0 #0009}
 #cinestage h3 i{display:none}
-#cinestage section>div{flex:1 1 auto;min-height:0;overflow:hidden}
-.cleft>section.ccombos:not(:only-child)>div{flex:0 1 auto}
+#cinestage section>div{flex:1 1 auto;min-height:0;overflow:hidden;contain:layout}
 #cinestage ul{list-style:none;margin:0;padding:0;display:block;column-gap:18px}
 #cinestage section li{break-inside:avoid;margin:0 0 16px;min-width:0}
 #cinestage section li.none{font-size:22px}
@@ -22,17 +23,35 @@
 .ccombos ul.brief li span{display:none}.ccombos ul.brief li svg{width:66px;height:66px}
 #cinestage section.chive{justify-content:center}
 #cinestage .chive svg{width:100%;height:100%;min-height:0;filter:drop-shadow(0 14px 16px #000c)}
-#cinestage .cams ul{display:flex;gap:30px;align-items:flex-start}
-#cinestage .cams li{flex:1;display:flex;flex-direction:column;gap:18px;margin:0}
+#cinestage .camulets ul{display:flex;gap:30px;align-items:flex-start}
+#cinestage .camulets li{flex:1;display:flex;flex-direction:column;gap:18px;margin:0}
 .am header{display:flex;align-items:center;gap:10px;margin-bottom:3px}
 .am header img{width:52px;height:52px;flex:none;filter:drop-shadow(0 3px 0 #0009)}.am header b{font:600 24px/1.1 Fredoka,Nunito,"Segoe UI",sans-serif;color:#ffc21a;min-width:0}
 .am p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;font-size:19px;line-height:1.45;font-weight:800}
 .am p em{font-style:normal;font-weight:900;font-size:20px;color:#8ff28f;white-space:nowrap}
-.ceq li header{display:flex;align-items:center;gap:8px}
-.ceq .eqicon{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:none;border:0}.ceq .eqicon img{width:100%;height:100%;object-fit:contain}
-.ceq li header b{font:600 20px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif;min-width:0}
-.ceq .on{display:flex;flex-wrap:wrap;gap:3px;padding:4px 0}.ceq .face{width:32px;height:30px}
-#cinestage .ceq li p{margin:0;font-size:15px;line-height:1.4;font-weight:800;color:#e6eef5}
-#cinestage .ceq ul.brief li:not(.rolled) p{display:none}
-.ceq ul.brief li{text-align:center}.ceq ul.brief li header{flex-direction:column;gap:2px}.ceq ul.brief header b{align-self:stretch}
-.ceq ul.brief .on{justify-content:center}
+.cequips li header{display:flex;align-items:center;gap:8px}
+.cequips .eqicon{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:none;border:0}.cequips .eqicon img{width:100%;height:100%;object-fit:contain}
+.cequips li header b{font:600 20px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif;min-width:0}
+.cequips .on{display:flex;flex-wrap:wrap;gap:3px;padding:4px 0}.cequips .face{width:32px;height:30px}
+#cinestage .cequips li p{margin:0;font-size:15px;line-height:1.4;font-weight:800;color:#e6eef5}
+#cinestage .cequips ul.brief li:not(.rolled) p{display:none}
+.cequips ul.brief li{text-align:center}.cequips ul.brief li header{flex-direction:column;gap:2px}.cequips ul.brief header b{align-self:stretch}
+.cequips ul.brief .on{justify-content:center}
+/* bees, abilities and mutations: a picture, a name and how many */
+#cinestage ul.rows li{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.rows li svg,.rows li img{width:44px;height:44px;flex:none;object-fit:contain}
+.rows li p{margin:0;flex:1;min-width:0}.rows li b{font:600 22px/1.15 Fredoka,Nunito,"Segoe UI",sans-serif}
+.rows li em{font-style:normal;font-weight:900;font-size:21px;color:#8ff28f;white-space:nowrap}
+/* a long list becomes pictures with their counts, which stays readable */
+#cinestage ul.rows.brief{display:flex;flex-wrap:wrap;gap:8px 16px}#cinestage ul.rows.brief li{margin:0;gap:5px}.rows.brief li p{display:none}
+/* the choices, shown with the pointer and gone with it */
+#cinepick{position:fixed;right:60px;top:12px;height:38px;opacity:0;transition:opacity .3s;text-shadow:none}
+#cine.awake>#cinepick,#cinepick:focus-visible{opacity:1}
+#cineopts{position:fixed;right:12px;top:58px;max-height:calc(100% - 72px);overflow:auto;background:#10171df2;border:2px solid #ffc21a;border-radius:8px;padding:12px 16px;color:#fff;font-weight:800;font-size:15px}
+#cineopts ul{list-style:none;margin:0;padding:0}#cineopts li.sub{padding-left:22px}
+#cineopts label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}#cineopts input{width:17px;height:17px;accent-color:#ffc21a}#cineopts input:disabled+*{opacity:.5}
+#cineopts p{margin:8px 0;font-size:13px;color:#c3d0da}
+/* where the block being dragged will land */
+#cineland{position:fixed;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;border:4px dashed #ffc21a;border-radius:12px;background:#ffc21a4d;color:#fff;font:600 26px/1.2 Fredoka,Nunito,"Segoe UI",sans-serif;text-shadow:0 2px 0 #000,0 0 8px #000;pointer-events:none}
+#cineland[hidden]{display:none}
+#cinestage [data-part].lifted{opacity:.25}
