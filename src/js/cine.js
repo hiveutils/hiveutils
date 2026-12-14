@@ -9,12 +9,12 @@ function cineStats(h){return(ROLLS[h.q]||[]).map(([kind,name,range],i)=>{const v
   if(wax&&!v)return"";return`<p><span>${name}${kind==="H"?" (hive)":""}</span><em>${v?esc(v):range}</em></p>`}).join("")}
 /* What is on screen, and where. The screen is a grid of compartments, 4 across and 4 down, and each piece takes a
    rectangle of them: [across, down, wide, tall]. All of it is chosen in the view itself and kept in this browser. */
-const CINEPARTS=[["hive","Hive"],["combos","Combos"],["desc","Combo descriptions","combos"],["bees","Bees"],["abils","Ability counts"],["muts","Mutations"],["equips","Beequips"],["eqstats","Beequip stats","equips"],["amulets","Amulets"],["amstats","Amulet stats","amulets"]];
-const CINEBLOCKS=["hive","combos","equips","amulets","muts","abils","bees"],COLS=4,ROWS=4,PX=385,PY=215,GAP=20;
-const cineDefault=()=>({on:{hive:true,combos:true,desc:true,bees:false,abils:false,muts:true,equips:true,eqstats:true,amulets:true,amstats:true},
- at:{hive:[1,0,1,4],combos:[0,0,1,2],equips:[0,2,1,2],amulets:[2,0,2,3],muts:[2,3,2,1],abils:[3,3,1,1],bees:[3,3,1,1]}});
+const CINEPARTS=[["hive","Hive"],["combos","Combos"],["desc","Combo descriptions","combos"],["bees","Bees"],["abils","Ability counts"],["muts","Mutations"],["equips","Beequips"],["eqstats","Beequip stats","equips"],["amulets","Amulets"],["amstats","Amulet stats","amulets"],["text","Text box"]];
+const CINEBLOCKS=["hive","combos","equips","amulets","muts","abils","bees","text"],COLS=4,ROWS=4,PX=385,PY=215,GAP=20;
+const cineDefault=()=>({on:{hive:true,combos:true,desc:true,bees:false,abils:false,muts:true,equips:true,eqstats:true,amulets:true,amstats:true,text:false},
+ at:{hive:[1,0,1,4],combos:[0,0,1,2],equips:[0,2,1,2],amulets:[2,0,2,3],muts:[2,3,2,1],abils:[3,3,1,1],bees:[3,3,1,1],text:[0,3,4,1]}});
 let cineSet=cineDefault();
-try{const s=JSON.parse(localStorage.getItem("cinegrid2"));if(s&&CINEBLOCKS.every(id=>{const r=s.at[id];return r&&r.length===4&&r[0]>=0&&r[1]>=0&&r[2]>0&&r[3]>0&&r[0]+r[2]<=COLS&&r[1]+r[3]<=ROWS}))cineSet={on:{...cineSet.on,...s.on},at:s.at}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("cinegrid2"));if(s){s.at={...cineSet.at,...s.at}}if(s&&CINEBLOCKS.every(id=>{const r=s.at[id];return r&&r.length===4&&r[0]>=0&&r[1]>=0&&r[2]>0&&r[3]>0&&r[0]+r[2]<=COLS&&r[1]+r[3]<=ROWS}))cineSet={on:{...cineSet.on,...s.on},at:s.at}}catch(e){}
 const cineKeep=()=>{try{localStorage.setItem("cinegrid2",JSON.stringify(cineSet))}catch(e){}};
 const crosses=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
 /* pixels on the stage for a rectangle of compartments */
@@ -23,10 +23,13 @@ const cineBox=([x,y,w,h])=>({left:40+x*PX+"px",top:30+y*PY+"px",width:w*PX-GAP+"
 const cineCopies={};
 function cineHive(){const real=hive,on=cineSet.on,key=!!on.equips+"|"+!!on.muts;if(cineCopies[key])return cineCopies[key];
  hive=hive.map(h=>h&&{...h,q:on.equips?h.q:"",m:on.muts?h.m:""});draw();const copy=boardCopy();hive=real;draw();return cineCopies[key]=copy}
+let cineWords={titles:{},text:""};
+try{const w=JSON.parse(localStorage.getItem("cinewords"));if(w)cineWords={titles:{...w.titles},text:String(w.text||"")}}catch(e){}
 /* each block's writing; nothing at all for a block with nothing to say */
 function cineBlock(id){const bees=hive.filter(Boolean),on=cineSet.on;if(!on[id])return"";
  if(id==="hive")return`<section class="chive" data-part="hive" data-copy></section>`;
- const panel=(title,items,cls="")=>items?`<section class="c${id}" data-part="${id}"><h3>${title}</h3><div><ul class="${cls}">${items}</ul></div></section>`:"";
+ if(id==="text")return`<section class="ctext" data-part="text"><div><ul><li><p>${esc(cineWords.text)||"Click to write"}</p></li></ul></div></section>`;
+ const panel=(title,items,cls="")=>items?`<section class="c${id}" data-part="${id}"><h3>${esc(cineWords.titles[id]||title)}</h3><div><ul class="${cls}">${items}</ul></div></section>`:"";
  const count=(list,key)=>list.reduce((o,x)=>(o[key(x)]=(o[key(x)]||0)+1,o),{}),most=o=>Object.keys(o).sort((a,b)=>o[b]-o[a]||a.localeCompare(b));
  const row=(pic,name,n)=>`<li title="${name}">${pic}<p><b>${name}</b></p><em>× ${n}</em></li>`,rows=n=>Object.keys(n).length>12?"rows brief":"rows";
  if(id==="combos")return panel("Combos",ACT.map(m=>`<li style="--k:${hue(m.i)}">${shape(m.i)}<p><b>${LIST[m.i].name}</b><span>${LIST[m.i].fx}</span></p></li>`).join("")||`<li class="none">No combos yet</li>`,on.desc?"":"brief");
@@ -57,6 +60,7 @@ function cinePack(d,most,cap=1){const list=d.firstElementChild;if(list.classList
 /* make one piece's writing as large as its compartments allow */
 function cineFill(s){const id=s.dataset.part,d=s.querySelector(":scope>div");if(!d)return;const list=d.firstElementChild,wide=d.clientWidth,most=Math.max(1,Math.round(wide/190)),r=cineSet.at[id],big=r[2]*r[3]>=8,cap=big?2.6:1;
  if(big)s.classList.add("slide");
+ if(id==="text"){const z=cinePack(d,1,4);d.style.flex=`0 0 ${Math.ceil(list.offsetHeight*z)}px`;return}
  if(id==="combos"){list.style.columnCount=1;
   /* a lot of combos go side by side, and past that they keep their picture and name only */
   if(big)cinePack(d,most,cap);else if(cineZoom(d,1.25)<.9&&cinePack(d,most+1)<.8){list.classList.add("brief");cinePack(d,most+1)}}
@@ -74,14 +78,15 @@ function cineFill(s){const id=s.dataset.part,d=s.querySelector(":scope>div");if(
  /* on a full slide the writing sits in the middle, not along the top */
  if(big){const z=+list.style.transform.slice(6,-1)||1;d.style.flex=`0 0 ${Math.ceil(list.offsetHeight*z)}px`}}
 /* a place for a piece whose own is taken: the same size if there is room, else smaller, else half of the biggest */
-function cineRoom([x,y,w,h],taken){for(let tall=h;tall>0;tall--)for(let wide=w;wide>0;wide--)for(let j=0;j+tall<=ROWS;j++)for(let i=0;i+wide<=COLS;i++){const r=[i,j,wide,tall];if(!taken.some(o=>crosses(r,o)))return r}
+function cineRoom([x,y,w,h],taken){let found=null;for(let tall=h;tall>0;tall--)for(let wide=w;wide>0;wide--)for(let j=0;j+tall<=ROWS;j++)for(let i=0;i+wide<=COLS;i++){const r=[i,j,wide,tall];if((!found||wide*tall>found[2]*found[3])&&!taken.some(o=>crosses(r,o)))found=r}
+ if(found)return found;
  const big=taken.slice().sort((a,b)=>b[2]*b[3]-a[2]*a[3])[0],half=big.slice(),cut=big[3]>1?3:2,first=Math.ceil(big[cut]/2);
  half[cut-2]+=first;half[cut]=big[cut]-first;big[cut]=first;return half}
 let cineMade={};
 function cineDraw(){const stage=$("cinestage"),html={};CINEBLOCKS.forEach(id=>{const h=cineBlock(id);if(h)html[id]=h});
  for(const id in cineMade)if(!html[id]){cineMade[id].el.remove();delete cineMade[id]}
  /* those already on screen keep their places; a newcomer finds room around them */
- const taken=[],order=Object.keys(html).sort((a,b)=>!!cineMade[b]-!!cineMade[a]);
+ const taken=[],order=Object.keys(html).sort((a,b)=>!!cineMade[b]-!!cineMade[a]||(b==="text")-(a==="text"));
  order.forEach(id=>{let r=cineSet.at[id];if(taken.some(o=>crosses(r,o)))r=cineSet.at[id]=cineRoom(r,taken);else cineSet.at[id]=r=r.slice();taken.push(r)});
  order.forEach(id=>{const r=cineSet.at[id],on=cineSet.on,key=r[2]+"x"+r[3]+html[id]+(id==="hive"?!!on.equips+"|"+!!on.muts:"");let m=cineMade[id];
   if(m&&m.key===key){Object.assign(m.el.style,cineBox(r));return}
@@ -106,7 +111,8 @@ let cineNow="Default",cineOrder=CINEPRESETS.map(p=>p[0]),cineSkip=new Set();
 try{const saved=(JSON.parse(localStorage.getItem("cineorder"))||[]).filter(cineNamed);cineOrder=[...new Set([...saved,...cineOrder])]}catch(e){}
 try{cineSkip=new Set(JSON.parse(localStorage.getItem("cineskip"))||[])}catch(e){}
 function cinePreset(name){const[,show,at]=cineNamed(cineNow=name),base=cineDefault();
- cineLet();cineSet=show?{on:Object.fromEntries(CINEPARTS.map(([id,,parent])=>[id,!!parent||show.includes(id)])),at:{...base.at,...at}}:base;cineClear();cineDraw();cineArrows()}
+ cineLet();const text=cineSet.on.text,spot=cineSet.at.text;
+ cineSet=show?{on:Object.fromEntries(CINEPARTS.map(([id,,parent])=>[id,!!parent||show.includes(id)])),at:{...base.at,...at}}:base;cineSet.on.text=text;cineSet.at.text=spot.slice();cineClear();cineDraw();cineArrows()}
 function cineStep(by){const n=cineOrder.length,at=cineOrder.indexOf(cineNow),from=at<0&&by<0?0:at;
  for(let k=1;k<=n;k++){const name=cineOrder[(((from+by*k)%n)+n)%n];if(!cineSkip.has(name)&&cineReady(cineNamed(name)))return cinePreset(name)}}
 /* a message would sit behind this view, so the arrows are greyed out instead */
@@ -117,9 +123,8 @@ const cineArrows=()=>{const list=cineOrder.filter(name=>!cineSkip.has(name)&&cin
 function cineSets(){$("cinesets").innerHTML=cineOrder.map(name=>`<div data-name="${name}"><input type="checkbox" data-in="${name}" aria-label="Arrows include ${name}" ${cineSkip.has(name)?"":"checked"}><button type="button" data-preset="${name}" ${cineReady(cineNamed(name))?"":"disabled"}>${name}</button><span class="grip" aria-hidden="true">≡</span></div>`).join("");cineArrows()}
 function cineClear(){$("cinestage").querySelectorAll("[data-part]").forEach(e=>e.remove());cineMade={}}
 let cineIdle;
-function cineWake(){const d=$("cine");d.classList.add("awake");clearTimeout(cineIdle);if($("cineopts").hidden&&!cineMove)cineIdle=setTimeout(()=>d.classList.remove("awake"),2200)}
+function cineWake(){const d=$("cine");d.classList.add("awake");clearTimeout(cineIdle);if($("cineopts").hidden&&!cineMove&&!cineEdit)cineIdle=setTimeout(()=>d.classList.remove("awake"),2200)}
 function showCine(){drop();panels();draw();$("share").close();$("cineopts").hidden=true;cineNow=localStorage.getItem("cinegrid2")?"":"Default";for(const k in cineCopies)delete cineCopies[k];cineClear();
- document.documentElement.requestFullscreen?.().catch(()=>{});
  $("cine").showModal();$("cine").focus();cineFit();cineHive();document.body.classList.add("cineon");cineDraw();cineArrows();cineWake()}
 $("cinego").onclick=showCine;
 /* the choices */
@@ -142,11 +147,20 @@ addEventListener("pointerup",()=>{const d=cineRow;cineRow=null;if(!d||!d.on)retu
  /* the press that began the drag must not also pick the slide */
  const eat=c=>{c.stopPropagation();c.preventDefault()};addEventListener("click",eat,{capture:true,once:true});setTimeout(()=>removeEventListener("click",eat,true),60)},true);
 addEventListener("pointercancel",()=>{if(cineRow){cineRow=null;cineSets()}},true);
-$("cine").addEventListener("keydown",e=>{const by={ArrowRight:1,ArrowLeft:-1}[e.key];if(by&&!e.target.closest("#cineopts")){e.preventDefault();e.stopPropagation();cineStep(by)}});
+$("cine").addEventListener("keydown",e=>{const by={ArrowRight:1,ArrowLeft:-1}[e.key];if(by&&!cineEdit&&!e.target.closest("#cineopts")){e.preventDefault();e.stopPropagation();cineStep(by)}});
 $("cinereset").onclick=()=>{cineSet={...cineDefault(),on:cineSet.on};cineClear();cineDraw();cineKeep()};
 /* Moving things. Drag a piece, or click it and click again where it should go: the compartments show, and nothing
    moves until it is put down. Over another piece the two swap. The corner changes a piece's size. */
-let cineMove=null;
+let cineMove=null,cineEdit=null,cineHeld=null;
+/* Click a title or the text box to write in it, right where it is. */
+function cineType(el){const id=el.closest("[data-part]").dataset.part;cineEdit=el;el.contentEditable="plaintext-only";if(id==="text"&&!cineWords.text)el.textContent="";
+ el.focus();getSelection().selectAllChildren(el);cineWake();
+ el.onblur=()=>cineTyped(true);
+ el.onkeydown=e=>{e.stopPropagation();if(e.key==="Escape"){e.preventDefault();cineTyped(false)}else if(e.key==="Enter"&&!(id==="text"&&e.shiftKey)){e.preventDefault();cineTyped(true)}}}
+function cineTyped(keep){const el=cineEdit;if(!el)return;cineEdit=null;el.onblur=el.onkeydown=null;el.contentEditable="false";const id=el.closest("[data-part]").dataset.part;
+ if(keep){const v=el.innerText.trim().slice(0,id==="text"?300:40);if(id==="text")cineWords.text=v;else if(v)cineWords.titles[id]=v;else delete cineWords.titles[id];
+  try{localStorage.setItem("cinewords",JSON.stringify(cineWords))}catch(e){}}
+ if(cineMade[id])cineMade[id].key="";if($("cine").open){cineDraw();$("cine").focus();cineWake()}}
 const cineCell=e=>{const r=$("cinestage").getBoundingClientRect();return[Math.max(0,Math.min(COLS-1,Math.floor(((e.clientX-r.left)/cineScale-30)/PX))),Math.max(0,Math.min(ROWS-1,Math.floor(((e.clientY-r.top)/cineScale-20)/PY)))]};
 /* where the piece would end up, and what else that changes */
 function cineAim(e){const m=cineMove,[cx,cy]=cineCell(e),[x,y,w,h]=m.from,others=Object.keys(cineMade).filter(id=>id!==m.id);
@@ -170,20 +184,27 @@ function cineLet(){const m=cineMove,el=m&&cineMade[m.id]?.el;cineMove=null;$("ci
 function cinePut(){const m=cineMove,to=m&&m.to;if(!to)return;cineLet();
  if(!to.bad){if(to.swap){const was=cineSet.at[m.id];cineSet.at[m.id]=cineSet.at[to.swap];cineSet.at[to.swap]=was}else cineSet.at[m.id]=to.rect;cineDraw();cineKeep()}
  cineWake()}
-$("cinestage").addEventListener("pointerdown",e=>{e.stopPropagation();if(e.button!==0)return;e.preventDefault();
+$("cinestage").addEventListener("pointerdown",e=>{e.stopPropagation();if(e.button!==0)return;
+ /* a press elsewhere finishes the typing and does nothing more */
+ if(cineEdit){if(cineEdit.contains(e.target))return;e.preventDefault();return cineTyped(true)}
+ e.preventDefault();
  if(cineMove){cineShow(cineAim(e));return cinePut()}
- const el=e.target.closest("[data-part]");if(!el)return;$("cineopts").hidden=true;cinePick(e,el,!!e.target.closest(".cinesize"));
+ const el=e.target.closest("[data-part]");if(!el)return;$("cineopts").hidden=true;
+ /* on writing: a click types in it, a drag still moves the piece */
+ const words=e.target.closest("h3,.ctext p");if(words)cineHeld={el,words,clientX:e.clientX,clientY:e.clientY};else cinePick(e,el,!!e.target.closest(".cinesize"));
  try{$("cinestage").setPointerCapture(e.pointerId)}catch(err){}});
-$("cinestage").addEventListener("pointermove",e=>{e.stopPropagation();cineWake();const m=cineMove;if(!m)return;
+$("cinestage").addEventListener("pointermove",e=>{e.stopPropagation();cineWake();
+ const held=cineHeld;if(held&&Math.hypot(e.clientX-held.clientX,e.clientY-held.clientY)>8){cineHeld=null;cinePick(held,held.el,false)}
+ const m=cineMove;if(!m)return;
  if(Math.hypot(e.clientX-m.x,e.clientY-m.y)>8)m.dragged=true;
  cineFollow(e);
  const to=cineAim(e);if(to.swap!==m.to.swap||to.bad!==m.to.bad||to.rect.join()!==m.to.rect.join())cineShow(to)});
 /* let go after dragging puts it down; let go after a plain click keeps hold of it until the next click */
-$("cinestage").addEventListener("pointerup",e=>{e.stopPropagation();if(cineMove&&cineMove.dragged)cinePut()});
-$("cinestage").addEventListener("pointercancel",cineLet);
-$("cine").addEventListener("cancel",e=>{if(cineMove){e.preventDefault();cineLet();cineWake()}});
+$("cinestage").addEventListener("pointerup",e=>{e.stopPropagation();const held=cineHeld;cineHeld=null;if(held)return cineType(held.words);if(cineMove&&cineMove.dragged)cinePut()});
+$("cinestage").addEventListener("pointercancel",()=>{cineHeld=null;cineLet()});
+$("cine").addEventListener("cancel",e=>{if(cineEdit){e.preventDefault();return cineTyped(false)}if(cineMove){e.preventDefault();cineLet();cineWake()}});
 $("cine").addEventListener("pointermove",cineWake);$("cine").addEventListener("pointerdown",cineWake);
-$("cine").addEventListener("close",()=>{cineLet();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});document.body.classList.remove("cineon");cineClear()});
+$("cine").addEventListener("close",()=>{cineLet();document.body.classList.remove("cineon");cineClear()});
 addEventListener("resize",cineFit);
 /* the same two things, one press from the main screen */
 $("quickcine").onclick=()=>hive.some(Boolean)?showCine():toast("Add some bees first");

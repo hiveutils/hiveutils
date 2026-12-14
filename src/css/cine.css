@@ -54,6 +54,11 @@ body.cineon>header,body.cineon>main,body.cineon>nav{content-visibility:hidden}
 /* a full slide */
 #cinestage section.slide{justify-content:center}#cinestage section.slide h3{text-align:center;font-size:58px}
 .camulets .am{width:100%;max-width:520px;margin:0 auto}#cinestage .slide .am p span,#cinestage .slide .am header b{white-space:nowrap}
+/* the player's own words */
+#cinestage .ctext{justify-content:center}
+.ctext p{margin:0;white-space:pre-wrap;overflow-wrap:break-word;text-align:center;font:600 30px/1.3 Fredoka,Nunito,"Segoe UI",sans-serif}
+#cinestage h3,#cinestage .ctext p{cursor:text}
+#cinestage [contenteditable=plaintext-only]{outline:3px dashed #ffc21a;outline-offset:4px;user-select:text;-webkit-user-select:text;caret-color:#ffc21a}
 /* a long list becomes pictures with their counts, which stays readable */
 #cinestage ul.rows.brief{display:flex;flex-wrap:wrap;gap:8px 16px}#cinestage ul.rows.brief li{margin:0;gap:5px}.rows.brief li p{display:none}
 /* the choices, shown with the pointer and gone with it */
