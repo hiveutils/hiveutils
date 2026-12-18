@@ -90,7 +90,7 @@ let goals=[];try{goals=JSON.parse(localStorage.getItem("goals")||"[]").map(g=>({
 let found=null;
 const keepGoals=()=>{if(!demoing)try{localStorage.setItem("goals",JSON.stringify(goals.map(g=>({n:LIST[g.i].key,must:g.must}))))}catch(e){}};
 function goalList(){found=null;$("optout").innerHTML="";view("pick");keepGoals();
- $("optgoals").innerHTML=goals.map((g,k)=>`<li data-k="${k}"><span class="rank" title="Drag to reorder"><i aria-hidden="true">⠿</i>${k+1}</span>${shape(g.i)}<div class="what"><b>${LIST[g.i].name}</b><small>${LIST[g.i].fx}</small>${needs(g.i)}</div>
+ $("optgoals").innerHTML=goals.map((g,k)=>`<li data-k="${k}"><span class="rank" title="Drag to reorder"><i aria-hidden="true">⠿</i>${k+1}</span>${shape(g.i)}<div class="what"><b>${LIST[g.i].name}</b><small>${effects(g.i)}</small>${needs(g.i)}</div>
   <label class="must"><input type="checkbox" data-o="must" ${g.must?"checked":""}>Must</label>
   <span class="order"><button type="button" data-o="up" aria-label="Higher priority" ${k?"":"disabled"}>▲</button><button type="button" data-o="down" aria-label="Lower priority" ${k<goals.length-1?"":"disabled"}>▼</button></span>
   <button type="button" data-o="del" class="danger" aria-label="Remove ${LIST[g.i].name}">✕</button></li>`).join("")||empty(comboPic(),"No combos picked","Tap the ones you want in the list above.");
@@ -112,7 +112,7 @@ function costLine(c){if(c.no)return`<span class="cost"><em class="no">${c.no}</e
 /* Every combo, so you can pick by what it does without knowing its name; the ones your hive is closest to come first. */
 function suggest(){const q=$("optsearch").value.trim().toLowerCase(),picked=new Set(goals.map(g=>g.i)),box=$("optfind"),top=box.scrollTop;
  box.innerHTML=LIST.map((c,i)=>({c,i,cost:cost(i),alone:changes([i],hive,owned).get})).filter(({c})=>!q||(c.name+" "+c.fx+" "+c.slots.map(s=>s.bee).join(" ")+" "+c.mut).toLowerCase().includes(q)).sort((a,b)=>total(a.alone)-total(b.alone))
-  .map(({c,i,cost})=>`<li><button type="button" data-add="${i}" aria-pressed="${picked.has(i)}">${shape(i)}<span class="what"><b>${c.fx}</b><small>${c.name}</small>${needs(i)}</span><span class="tick" aria-hidden="true">${picked.has(i)?"✓":"+"}</span>${costLine(cost)}</button></li>`).join("")||`<li class="nomatch">Nothing matches.</li>`;
+  .map(({c,i,cost})=>`<li><button type="button" data-add="${i}" aria-pressed="${picked.has(i)}">${shape(i)}<span class="what"><b>${effects(i)}</b><small>${c.name}</small>${needs(i)}</span><span class="tick" aria-hidden="true">${picked.has(i)?"✓":"+"}</span>${costLine(cost)}</button></li>`).join("")||`<li class="nomatch">Nothing matches.</li>`;
  box.scrollTop=top}
 
 /* a small drawing of the suggested hive, with the combos outlined */
@@ -130,7 +130,7 @@ const card=(icon,title,n,body,c="")=>body?`<li class="${c}"><h4>${SIGN[icon]()}<
 function tile(k,v,mut){const g=k.endsWith("*"),b=g?k.slice(0,-1):k,t=`${v} × ${g?"Gifted ":""}${b} Bee${mut?", "+mut+" mutation":""}`;
  return`<span class="tile" role="img" aria-label="${t}" title="${t}"><svg viewBox="-30 -30 60 58">${face(b,0,0,27,g)}${marks(0,0,27,g,"","",{bee:b},true)}${mut?badge(17,16,11,mut):""}</svg>${v>1?`<i>×${v}</i>`:""}<small>${b}</small></span>`}
 const bees=list=>grouped(list).map(([k,v])=>tile(k,v)).join("");
-const combo=(i,why)=>`<span class="combochip">${shape(i)}<span><b>${LIST[i].name}</b><small>${why||LIST[i].fx}</small></span></span>`;
+const combo=(i,why)=>`<span class="combochip">${shape(i)}<span><b>${LIST[i].name}</b><small>${why||effects(i)}</small></span></span>`;
 function report(r){const still=best(matches(r.next),r.next),lost=ACT.filter(a=>!still.some(m=>m.i===a.i)).map(a=>a.i);
  const must=r.left.filter(g=>g.must),other=r.left.filter(g=>!g.must);
  const withMut=list=>{const n=new Map();list.forEach(a=>{const k=a.bee+(a.g?"*":"")+"|"+(a.m||"");n.set(k,(n.get(k)||0)+1)});return[...n].map(([k,v])=>{const[b,m]=k.split("|");return tile(b,v,m)}).join("")};

@@ -39,7 +39,7 @@ function cineBlock(id){const bees=hive.filter(Boolean),on=cineSet.on;if(!on[id])
  const panel=(title,items,cls="")=>items?`<section class="c${id}" data-part="${id}"><h3>${esc(cineWords.titles[id]||title)}</h3><div><ul class="${cls}">${items}</ul></div></section>`:"";
  const count=(list,key)=>list.reduce((o,x)=>(o[key(x)]=(o[key(x)]||0)+1,o),{}),most=o=>Object.keys(o).sort((a,b)=>o[b]-o[a]||a.localeCompare(b));
  const row=(pic,name,n)=>`<li title="${name}">${pic}<p><b>${name}</b></p><em>× ${n}</em></li>`,rows=n=>Object.keys(n).length>12?"rows brief":"rows";
- if(id==="combos")return panel("Combos",ACT.map(m=>`<li style="--k:${hue(m.i)}">${shape(m.i)}<p><b>${LIST[m.i].name}</b><span>${LIST[m.i].fx}</span></p></li>`).join("")||`<li class="none">No combos yet</li>`,on.desc?"":"brief");
+ if(id==="combos")return panel("Combos",ACT.map(m=>`<li style="--k:${hue(m.i)}">${shape(m.i)}<p><b>${LIST[m.i].name}</b>${effects(m.i)}</p></li>`).join("")||`<li class="none">No combos yet</li>`,on.desc?"":"brief");
  if(id==="bees"){const n=count(bees,h=>h.bee);return panel("Bees",most(n).map(b=>row(`<svg viewBox="-30 -28 60 56">${face(b,0,0,27,bees.some(h=>h.bee===b&&h.g))}</svg>`,b,n[b])).join(""),rows(n))}
  if(id==="abils"){const got=bees.flatMap(h=>[...(ABIL[h.bee]||"").split("|").filter(a=>a&&(h.g||!GIFTED_ONLY.includes(a))),...(ROLLS[h.q]||[]).filter(([kind,name,range])=>kind==="A"&&(range!=="wax"||(h.ex||[]).includes(name))).map(r=>r[1])]),n=count(got,a=>a);
   return panel("Abilities",most(n).map(a=>row(abUrl(a)?`<img src="${abUrl(a)}" alt="" onerror="this.remove()">`:"",a,n[a])).join(""),rows(n))}
@@ -68,8 +68,9 @@ function cinePack(d,most,cap=1){const list=d.firstElementChild;if(list.classList
 function cineFill(s){const id=s.dataset.part,d=s.querySelector(":scope>div");if(!d)return;const list=d.firstElementChild,wide=d.clientWidth,most=Math.max(1,Math.round(wide/190)),r=cineSet.at[id],big=r[2]*r[3]>=8,cap=big?2.6:1;
  if(big)s.classList.add("slide");
  if(id==="combos"){list.style.columnCount=1;
-  /* a lot of combos go side by side, and past that they keep their picture and name only */
-  if(big)cinePack(d,most,cap);else if(cineZoom(d,1.25)<.9&&cinePack(d,most+1)<.8){list.classList.add("brief");cinePack(d,most+1)}}
+  /* a lot of combos go side by side; past that their effects run together, then only the picture and name stay */
+  if(big)cinePack(d,most,cap);else{const tight=()=>{list.style.columnCount=1;return cineZoom(d,1.25)<.9&&cinePack(d,most+1)<.8};
+   if(tight()){list.classList.add("runon");if(tight()){list.classList.add("brief");cinePack(d,most+1)}}}}
  else if(id==="equips"){/* too many to read: the standard ranges go, and the numbers typed in stay */
   if(cinePack(d,most+2,cap)<.45){list.classList.add("brief");cinePack(d,most+2,cap)}}
  else if(id==="amulets"){const cards=[...list.querySelectorAll(".am")];
@@ -295,7 +296,8 @@ $("cinestage").addEventListener("pointerup",e=>{e.stopPropagation();if(cineDrag)
 $("cinestage").addEventListener("pointercancel",()=>{cineHeld=cineDrag=null;cineLet()});
 $("cine").addEventListener("cancel",e=>{if(cineEdit){e.preventDefault();return cineTyped(false)}if(cineMove){e.preventDefault();cineLet();cineWake()}});
 $("cine").addEventListener("pointermove",cineWake);$("cine").addEventListener("pointerdown",cineWake);
-$("cine").addEventListener("close",()=>{cineLet();document.body.classList.remove("cineon");cineClear()});
+/* the browser can report a close late, after the view has been opened again */
+$("cine").addEventListener("close",()=>{if($("cine").open)return;cineLet();document.body.classList.remove("cineon");cineClear()});
 addEventListener("resize",cineFit);
 /* the same two things, one press from the main screen */
 $("quickcine").onclick=()=>hive.some(Boolean)?showCine():toast("Add some bees first");

@@ -63,26 +63,27 @@ async function picture(){const vb=$("board").viewBox.baseVal;
  return drawCard(art,logo,ams,vb.width/vb.height,{combos,bees},await loadImage("background.jpg?v=2"))}
 /* The saved picture is laid out like a screenshot from the game: the hive on the dimmed background, and the combos,
    bees and amulets lettered straight onto it. No boxes. */
-function drawCard(art,logo,ams,ratio,icons,back){const PAD=30,HW=430,HH=HW/ratio,SIDE=440,ROW=82,GAP=34,HEAD=58,
- combos=ACT.map(m=>m.i),kinds=beeKinds(),worn=amWorn(),
- comboH=HEAD+Math.max(combos.length,1)*ROW,beeH=kinds.length?HEAD+Math.ceil(kinds.length/5)*66:0,amH=ams.length?HEAD+Math.ceil(ams.length/2)*58:0,
- side=comboH+(beeH?GAP+beeH:0)+(amH?GAP+amH:0),body=Math.max(HH,side),W=PAD*2+HW+40+SIDE,H=PAD*2+body+30,cv=document.createElement("canvas"),g=cv.getContext("2d");
+function drawCard(art,logo,ams,ratio,icons,back){const PAD=30,HW=430,HH=HW/ratio,SIDE=440,ROW=82,GAP=34,HEAD=58,cv=document.createElement("canvas"),g=cv.getContext("2d"),
+ font=(size,heavy)=>`${heavy?600:700} ${size}px ${heavy?"Fredoka":"Nunito"},"Segoe UI",sans-serif`,
+ /* an effect runs over two lines at most */
+ lines=(t,size,max)=>{g.font=font(size,false);const words=t.split(" "),out=[""];for(const w of words){const next=(out[out.length-1]+" "+w).trim();if(g.measureText(next).width<=max||!out[out.length-1])out[out.length-1]=next;else out.push(w)}return out.length>2?[out[0],out.slice(1).join(" ")]:out},
+ /* each effect starts a new line, and a combo with many of them gets a taller row */
+ combos=ACT.map(m=>{const fx=LIST[m.i].fx.split("; ").flatMap(f=>lines(f,14,SIDE-84));return{i:m.i,fx,h:Math.max(ROW,46+fx.length*18)}}),kinds=beeKinds(),worn=amWorn(),
+ comboH=HEAD+(combos.reduce((a,c)=>a+c.h,0)||ROW),beeH=kinds.length?HEAD+Math.ceil(kinds.length/5)*66:0,amH=ams.length?HEAD+Math.ceil(ams.length/2)*58:0,
+ side=comboH+(beeH?GAP+beeH:0)+(amH?GAP+amH:0),body=Math.max(HH,side),W=PAD*2+HW+40+SIDE,H=PAD*2+body+30;
  cv.width=W*2;cv.height=H*2;g.scale(2,2);
  const cover=Math.max(W/back.width,H/back.height);g.filter="blur(5px)";g.drawImage(back,(W-back.width*cover)/2-8,(H-back.height*cover)/2-8,back.width*cover+16,back.height*cover+16);g.filter="none";
  g.fillStyle="rgba(8,13,18,.74)";g.fillRect(0,0,W,H);
- const font=(size,heavy)=>`${heavy?600:700} ${size}px ${heavy?"Fredoka":"Nunito"},"Segoe UI",sans-serif`;
  /* outlined lettering; text that is too long loses its end and gets dots */
  const text=(t,x,y,size,heavy,fill,align="left",max=1e4)=>{g.font=font(size,heavy);g.textAlign=align;g.textBaseline="middle";g.lineJoin="round";
   if(g.measureText(t).width>max){while(t.length>1&&g.measureText(t+"…").width>max)t=t.slice(0,-1);t+="…"}
   g.lineWidth=Math.max(3,size*.18);g.strokeStyle="#0c1217";g.strokeText(t,x,y);g.fillStyle=fill;g.fillText(t,x,y);return g.measureText(t).width};
- /* an effect runs over two lines at most */
- const lines=(t,size,max)=>{g.font=font(size,false);const words=t.split(" "),out=[""];for(const w of words){const next=(out[out.length-1]+" "+w).trim();if(g.measureText(next).width<=max||!out[out.length-1])out[out.length-1]=next;else out.push(w)}return out.length>2?[out[0],out.slice(1).join(" ")]:out};
  const fit=(img,x,y,w,h)=>{const s=Math.min(w/img.width,h/img.height);g.drawImage(img,x+(w-img.width*s)/2,y+(h-img.height*s)/2,img.width*s,img.height*s)};
  g.drawImage(art,PAD,PAD+(body-HH)/2,HW,HH);
  const x=PAD+HW+40,head=(t,y)=>text(t,x,y+22,38,true,"#ffc21a");let y=PAD;
  head("Combos",y);if(!combos.length)text("None yet",x,y+HEAD+20,18,false,"#fff");
- combos.forEach((i,k)=>{const top=y+HEAD+k*ROW,c=LIST[i];fit(icons.combos.get(i),x,top,68,68);text(c.name,x+84,top+14,22,true,"#fff","left",SIDE-84);
-  lines(c.fx,14,SIDE-84).forEach((l,n)=>text(l,x+84,top+39+n*18,14,false,"#e6eef5","left",SIDE-84))});
+ let top=y+HEAD;combos.forEach(({i,fx,h})=>{const c=LIST[i];fit(icons.combos.get(i),x,top,68,68);text(c.name,x+84,top+14,22,true,"#fff","left",SIDE-84);
+  fx.forEach((l,n)=>text(l,x+84,top+39+n*18,14,false,"#e6eef5","left",SIDE-84));top+=h});
  y+=comboH+GAP;
  if(beeH){head("Bees",y);const cell=SIDE/5;kinds.forEach(([name,n],k)=>{const bx=x+(k%5)*cell,by=y+HEAD+Math.floor(k/5)*66;fit(icons.bees.get(name),bx,by,56,52);text("×"+n.n,bx+56,by+44,17,true,"#fff","center")});y+=beeH+GAP}
  if(amH){head("Amulets",y);ams.forEach((pic,k)=>{const cx=x+(k%2)*(SIDE/2),cy=y+HEAD+Math.floor(k/2)*58;g.drawImage(pic,cx,cy,48,48);

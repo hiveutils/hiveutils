@@ -35,7 +35,7 @@ function menu(){const m=$("menu");if(!sel)return closeMenu();$("tip").hidden=tru
  m.classList.toggle("picker",!h||!!picking);
  if(!h||picking)m.innerHTML=`<header><b>${picking==="alt"?"Alternative bee":h?"Change bee":"Add a bee"} · slot ${sel}</b><button data-a="close" aria-label="Close">✕</button></header><div class="pick">${beeGroups("data-pick")}</div>`;
  else m.innerHTML=`<header><svg viewBox="-30 -28 60 56">${split(h,0,0,27,"m")}${marks(0,0,27,h.g,h.m,h.q,h)}</svg><div><b>${h.bee} Bee</b><small>${RARITY[h.bee]} · slot ${sel}</small></div><button data-a="close" aria-label="Close">✕</button></header>
- ${act?`<div class="incombo"><div class="cmbhead">${shape(act.i)}<div><b>${LIST[act.i].name}</b><small>${LIST[act.i].fx}</small></div></div><div class="acts"><button data-a="movec">Move combo</button><button data-a="removec" class="danger">Remove combo</button>${h.m?`<button data-a="mutc">${h.m} on all</button>`:""}</div></div>`:""}
+ ${act?`<div class="incombo"><div class="cmbhead">${shape(act.i)}<div><b>${LIST[act.i].name}</b><small>${effects(act.i)}</small></div></div><div class="acts"><button data-a="movec">Move combo</button><button data-a="removec" class="danger">Remove combo</button>${h.m?`<button data-a="mutc">${h.m} on all</button>`:""}</div></div>`:""}
  ${details(h)}
  <div class="acts mfoot"><button data-a="move">Move</button><button data-a="copy">Place more</button><button data-a="change">Change bee</button><button data-a="remove" class="danger">Remove</button></div>`;
  place(m,sel)}
@@ -75,7 +75,7 @@ function tip(e,n){const t=$("tip"),h=n&&hive[n-1];if(!h||held||sel||drag){t.hidd
  t.innerHTML=`<header><svg viewBox="-30 -28 60 56">${face(h.bee,0,0,27,h.g)}</svg><div><b>${h.bee} Bee</b><small>${RARITY[h.bee]} · slot ${n}</small></div></header><div class="facts">`
   +fact("Level "+(h.lv||1))+(h.g?fact("Gifted",wimg(STARURL)):"")
   +(h.m?fact(h.m+(h.mv?" "+esc(h.mv):""),`<svg viewBox="-9 -9 18 18">${badge(0,0,9,h.m)}</svg>`):"")+(h.q?fact(h.q,eqIcon(h.q)):"")+(h.alt?fact("or "+h.alt.bee+" Bee"):"")+`</div>`
-  +(m?`<div class="in cmbhead">${shape(m.i)}<div><b>${LIST[m.i].name}</b>${LIST[m.i].fx}</div></div>`:`<div class="in" style="--c:var(--line)"><small>Not part of a combo</small></div>`);
+  +(m?`<div class="in cmbhead">${shape(m.i)}<div><b>${LIST[m.i].name}</b>${effects(m.i)}</div></div>`:`<div class="in" style="--c:var(--line)"><small>Not part of a combo</small></div>`);
  if(!COMPACT.matches)return place(t,n);
  t.hidden=false;t.style.left=Math.min(e.clientX+16,innerWidth-t.offsetWidth-8)+"px";t.style.top=Math.max(8,Math.min(e.clientY+16,innerHeight-t.offsetHeight-8))+"px"}
 const slotAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest("#grid g[data-n]");return g?+g.dataset.n:null};
