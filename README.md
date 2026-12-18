@@ -48,7 +48,7 @@ each build replaces it.
 
 All game data is in `src/js/data.js`.
 
-- **Combo:** add a line to `COMBOS`: `name|effect|required mutation (or empty)|slots`. Each slot is `Bee.column.row`,
+- **Combo:** add a line to `COMBOS`: `name|effect|required mutation (or empty)|slots|discovery reward`. Each slot is `Bee.column.row`,
   and `Bee*` means it must be gifted. Row 1 is the bottom one, and even-numbered columns sit half a hex higher.
 - **Bee:** add its name to `ICONS`, to its rarity in `RG`, to `RED` or `BLUE` if it has that colour, and to `BONUS`
   and `ABIL`. Save its picture as `public/img/bee/<name>.webp`.

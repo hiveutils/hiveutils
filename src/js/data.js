@@ -1,129 +1,204 @@
 const ICONS="Bucko,Precise,Looker,Brave,Exhausted,Vector,Honey,Hasty,Shocked,Rage,Frosty,Bear,Ninja,Spicy,Digital,Bomber,Rascal,Crimson,Fire,Cool,Riley,Tadpole,Bubble,Baby,Demon,Rad,Windy,Buoyant,Stubborn,Gummy,Vicious,Diamond,Carpenter,Festive,Fuzzy,Puppy,Demo,Cobalt,Tabby,Photon,Commander,Shy,Lion,Music,Basic,Bumble";
-const COMBOS=`Battle Momentum|Haste grants +2% Bee Attack Speed per stack||Hasty.1.1,Ninja.1.2,Lion.1.3
-Jugglers|Fetch lobs Buzz Bomb||Bomber.1.1,Puppy.1.2,Bomber.1.3
-Detonation Team|+1 Max Bomb Combo Stacks||Commander.1.2,Demo.2.1,Bomber.2.2
-Honey Fountain|Honey Marks lob Honey Gift when first activated||Carpenter.1.1,Stubborn.2.1,Honey.2.2
-Colors Of The World Unite|Red and Blue Pulse each lob a Colorless Pulse; +25% Pulse Pollen; +25% Unique Pulse Conversion||Crimson.1.2,Demo.2.1,Lion.2.2,Cobalt.3.2
-Mythic Trio|+5% Mythic Bee Pollen||Tadpole.1.2,Vector.2.1,Spicy.3.2
-Snowball Fighters|+20% chance for Blue Bomb to lob Blue Bomb||Bumble.1.1,Frosty.2.1,Ninja.3.1
-Molotovers|+20% chance for Red Bomb to lob Red Bomb||Rascal.1.2,Demo.2.1,Demon.3.2
-Color Boost • Stack Caps|+1 Max Color Boost Stacks||Diamond.1.1,Windy.1.2,Shy.2.1
-Locked In|+1 Max Focus Stacks||Looker.1.1,Photon.2.1,Precise.3.2
-Flow State|+10% Focus Duration||Music*.1.2,Commander*.2.1,Looker*.3.1
-Cat Nap|Tabby Love lobs Inspire||Stubborn.1.1,Exhausted.1.2,Tabby.2.2
-Malice|+20% Unique Instant Bomb Conversion||Demon.1.2,Vicious.1.3,Demon.2.1
-Rare Squad|+20% Rare Bee Pollen||Brave.1.1,Cool.2.1,Stubborn.3.1,Rad.4.1,Looker.5.1
-Epic Squad|+20% Epic Bee Pollen||Bubble.1.1,Riley.2.1,Honey.3.1,Bucko.4.1,Fire.5.1
-Legendary Squad|+20% Legendary Bee Pollen||Music.1.1,Lion.2.1,Baby.3.1,Ninja.4.1,Carpenter.5.1
-Basic Squad|+20% Basic Bee Pollen||Basic.1.1,Basic.2.1,Basic.3.1,Basic.4.1,Basic.5.1
-Gummy Force|Bombs lob Globs; +5% Honey Per Goo||Commander*.1.2,Precise*.1.3,Bomber*.2.1,Gummy*.2.3
-The Radicals|+1 Max Red Boost Stacks||Rad.1.1,Rad.1.2,Rad.1.3,Riley.2.2
-The Non-Chalanters|+1 Max Blue Boost Stacks||Bucko.1.2,Cool.2.1,Cool.2.2,Cool.2.3
-Hot Potato|Fuzz Bombs lob Inferno||Demon*.1.2,Fire*.2.1,Fuzzy*.2.2,Demon*.3.2
-Ray Of Light|Beamstorm fully Pollinates hit flowers||Fuzzy.1.1,Photon.1.2,Fuzzy.1.3
-The Observed|+10% Critical Power||Basic.1.1,Looker.1.2,Looker.2.1
-The Defenders|+2 Rare Bee Attack||Brave.1.2,Basic.2.1,Brave.2.2
-Peekaboo|Baby Love lobs Buzz Bomb||Shocked.1.2,Baby.2.1,Looker.3.1
-Traffic Jam|+1 Max Rage Stacks||Rage.1.2,Stubborn.2.1,Stubborn.2.2
-Hot Air Balloon|+10% Hive Balloon Convert Rate||Demon*.1.1,Fire*.1.2,Buoyant.2.2,Fire*.3.2
-The Infants|+10% Baby Love Duration||Puppy*.1.1,Tadpole*.1.2,Baby*.1.3
-The Synthesizers|+10% Melody Duration||Digital.1.3,Music.2.1,Music.2.2,Cool.3.1
-Triangle Trap|Enemies caught in a Triangulate are Impaled||Vector.1.1,Vicious.2.1,Vector.2.2,Vector.3.1
-Pyronado|Flames hit by Tornado lob Red Bombs||Demon.1.1,Windy.2.1,Fire.2.2,Spicy.3.1
-Explosively Cool|+10% chance for Blue Boost to lob Buzz Bomb||Cool.1.2,Bomber.2.1,Cool.3.2
-Call of The Pride|Scratch causes every Lion Bee to lob a Buzz Bomb+||Lion.1.1,Tabby.2.1,Lion.3.2
-Tis The Season|Festive Gift lobs Snowflakes (during Beesmas only)||Frosty*.1.2,Frosty*.2.1,Festive*.2.2,Frosty*.3.2
-Wish Upon A Star|Melody has a 25% chance to spawn a Shooting Star||Music*.1.2,Music*.1.3,Music*.2.1
-Timmy's Wish|Lion Bees have a 10% chance to spawn a Shooting Star when gathering||Lion*.1.1,Lion*.2.1,Lion*.2.2
-Wishful Wealth|Honey Gift lobs Inspire||Honey*.1.1,Honey*.2.1,Honey*.3.2
-Fervent Wish|Dark Flames have a 10% chance to summon a Shooting Star when spawned||Fire*.1.2,Spicy*.1.3,Diamond*.2.1,Spicy*.3.2
-Floating Wish|Hitting a Balloon with a Tidal Wave spawns a Shooting Star||Tadpole*.1.1,Buoyant*.1.3,Bumble*.2.1,Shocked*.2.2
-Leader's Wish|Every 50th Collector Swing spawns a Shooting Star||Carpenter*.1.1,Bucko*.1.2,Commander*.2.2,Lion*.3.1,Riley*.3.2
-Chubby Cheeks|+25% Capacity||Bumble*.1.2,Bumble*.2.1,Bumble*.3.2
-Mischief Maker|Defeating an enemy on a field lobs a Red Bomb||Rascal.1.1,Rascal.1.2,Rascal.2.1
-Swift Scooper|+10% Collector Speed||Hasty.1.3,Hasty.2.1,Hasty.2.2
-Crater Conversion|+50% Unique Instant Buzz Bomb Conversion||Exhausted.1.1,Demo.2.1,Exhausted.3.1,Demo.4.1
-Myth-O-Logy|x1.1 Capacity; Mythic Bees have a 1% chance to spawn a Shooting Star when gathering||Precise.1.2,Tadpole.1.3,Fuzzy.2.1,Vector.2.3,Buoyant.3.2,Spicy.3.3
-Traitor|Bubbles have a 10% chance to lob Red Bomb||Demon.1.2,Riley.2.1,Bubble.3.1
-Cayennester|x1.1 Red Field Capacity||Spicy.1.1,Bumble.1.2,Spicy.1.3
-Tough Crowd|Focus has a 20% chance to lob Rage||Looker.1.1,Commander.2.1,Rage.3.2
-Microboosters|+5% Pollen||Cool.1.2,Basic.2.1,Rad.3.2
-Bumble Buddies|+10% Capacity||Bumble.1.1,Basic.2.1,Bumble.3.1
-Sillies|+25% Capacity||Rascal.1.1,Basic.2.1,Bumble.3.1,Bubble.3.2
-TNT Time|+20% Bomb Pollen||Bomber.1.3,Bomber.2.1,Demo.2.2
-Red Handed|+20% Red Field Capacity||Bumble.1.1,Shy.1.2,Shy.2.1
-Big Jug|+20% White Field Capacity||Carpenter.1.1,Bumble.2.1,Bomber.3.2
-Flower Power|Blooms lob Inspire||Shy*.1.1,Fuzzy*.1.2,Shy*.2.1,Fuzzy*.3.1,Shy*.3.2
-Teddy Toss|Bear Morph lobs Inspire||Shy*.1.2,Exhausted*.2.1,Bear*.2.2,Baby*.3.2
-Furry Frenzy|+20% chance for Buzz Bomb to lob Buzz Bomb||Fuzzy.1.1,Bear.2.1,Lion.3.1
-Frisbee Team|+20% chance for Blue Boost to lob Buzz Bomb||Bucko.1.1,Commander.2.1,Puppy.3.1
-Big Snowman|+20% Blue Field Capacity||Looker.1.2,Frosty.2.1,Frosty.2.2
-Hateful Heart|+20% Red Field Capacity||Bumble.1.2,Demon.2.1,Demon.2.2
-Secret Assault|Ninja Bees have a 50% chance to lob Blue Bomb when gathering||Ninja.1.1,Ninja.1.2,Ninja.2.2
-Unbelievable Bloat|+20% Capacity||Shocked.1.2,Bumble.2.1,Bumble.2.2,Shocked.3.2
-Sensei's Speed|+100% Brave Bee Attack Speed; +25% Brave Bee Movespeed; +2 Brave Bee Attack||Brave.1.1,Ninja.2.1,Brave.3.1
-Unexpected Surprise|+25% Capacity||Shy*.1.2,Buoyant.2.1,Shocked*.3.2
-Inciner-Hate|+20% Unique Instant Conversion||Demon.1.1,Demon.1.2,Photon.1.3
-Soda Sippers|+5% Refreshing Nectar|Convert Rate|Bubble.1.2,Stubborn.1.3,Fuzzy.2.1
-Pre-Workout|+5% Invigorating Nectar|Attack|Fuzzy.1.1,Rage.2.1,Lion.2.2
-Meal Replacement|+5% Satisfying Nectar|Convert Rate|Rad.1.1,Honey.1.2,Fuzzy.2.2
-Brilliant Blend|+5% Motivating Nectar|Ability Rate|Fuzzy.1.3,Commander.2.1,Diamond.2.2
-Sleepy-Time Tea|+5% Comforting Nectar|Convert Rate|Exhausted.1.1,Fuzzy.1.2,Baby.1.3
-Nectar Of The Gods|+5% Nectar|Convert Rate|Shy*.1.1,Fuzzy*.2.1,Shy*.3.1
-King Of Fighters|+1 Bee Attack||Brave*.1.1,Rage*.1.2,Lion*.1.3
-Red Team Go!|+15% Red Pollen||Rad.1.2,Rascal.2.1,Riley.3.2
-Blue Team Go!|+15% Blue Pollen||Bucko.1.1,Bumble.2.1,Cool.3.1
-The Undyed|+10% White Pollen||Hasty.1.2,Brave.2.1,Bomber.3.2
-The Handsome|Honey Gift has a 75% chance to lob Honey Gift||Honey.1.2,Honey.2.1,Honey.3.1
-Red Riches|Honey Gift lobs Red Boost||Diamond.1.1,Diamond.2.1,Riley.3.2
-Crystal Snowballs|Honey Gift lobs Blue Bomb||Diamond.1.1,Diamond.1.2,Frosty.2.1
-Winds Of Wealth|Honey Gift lobs White Boost||Honey*.1.1,Windy*.1.2,Diamond*.1.3
-Hot Shot|+20% Unique Instant Red Conversion||Demon.1.1,Crimson.2.1,Precise.3.2
-Stuck In Our Ways|Pollen Marks lob Buzz Bomb+ when first activated||Stubborn.1.2,Demo.2.1,Stubborn.3.1
-Popular Pupil|+20% Instant Blue Bomb Conversion||Cool.1.1,Cool.2.1,Cobalt.3.2
-My Mixtape|Melody has a 5% chance to lob Inferno||Spicy.1.2,Fire.1.3,Music.2.1
-Chain Of Stars|Inspire has a 50% chance to spawn a Shooting Star||Diamond*.1.1,Basic*.2.1,Photon*.3.1,Rad*.4.1
-Happy Cat|Scratch fully Pollinates flowers; Scratch lobs Inspire||Tabby*.1.2,Rascal*.2.1,Fuzzy*.2.2
-Emboldening Song|Melody grants +25% Capacity||Buoyant.1.2,Bumble.1.3,Music.2.1
-Normies|+10% Pollen; +10% Capacity||Hasty.1.1,Stubborn.1.2,Bomber.1.3,Bumble.1.4,Brave.1.5
-Forest Fire|All Bear Morphs grant +50% Unique Instant Conversion||Demon.1.1,Bear.2.1,Fire.3.1
-Hyper Pop|Melody spawns 3 Bubbles on the field||Tadpole*.1.2,Stubborn*.1.3,Music*.2.1
-Melting Malice|+25% Unique Instant Conversion||Demon*.1.2,Demon*.2.1,Demon*.3.2
-Red Buds|Blooms lob Red Boost||Riley.1.1,Rad.1.2,Shy.1.3
-Blue Buds|Blooms lob Blue Bomb+||Bucko.1.1,Bumble.1.2,Shy.1.3
-Buzz Buds|Blooms lob Buzz Bomb+||Shocked.1.1,Demo.1.2,Shy.1.3
-Sip Of Life|Bees have a 10% chance to lob Inspire when sipping from Planters|Gather Amount|Shy*.1.2,Gummy*.2.1,Shy*.3.2
-The Three Kings|+10% Pollen; +10% Capacity||Lion.1.1,Lion.1.2,Lion.2.1
-Safari|+10% Pollen||Hasty.1.2,Looker.2.1,Shocked.3.2,Lion.4.1
-Little Legion|+1 Bee Attack||Stubborn.1.1,Brave.2.1,Hasty.2.2,Bomber.3.1
-Epic Winners|Epic Bees have a 5% chance to lob Inspire when gathering||Frosty*.1.1,Commander*.2.1,Honey*.3.1,Exhausted*.4.1,Rage*.5.1
-Prairie Dogs|Fetch lobs Focus||Looker.1.1,Commander.1.2,Puppy.1.3
-Tri-Top Triad|Triangulates spawn a Shooting Star for every Red or Blue Boost they collect||Bucko*.1.1,Vector*.2.1,Riley*.3.1
-Courage|+5 Brave Bee Attack||Brave.1.2,Brave.2.1,Brave.2.2,Brave.3.2
-Lucky Stars|+10% Loot Luck||Diamond*.1.2,Festive*.2.1,Baby*.2.2,Honey*.3.2
-Rock Star|Melody lobs Inspire|Critical Chance|Music*.1.2,Spicy*.1.3,Vector*.1.4,Music*.2.1,Music*.2.2
-Baby Hate|Baby Love grants +25% Unique Instant Conversion|Convert Rate|Demon.1.2,Baby.2.1,Demon.2.2
-Melting Point|+20% Unique Instant Conversion|Convert Rate|Frosty.1.2,Honey.2.1,Demon.3.1
-Evapor-Hate|Blue Boost grants +5% Unique Instant Conversion per stack||Cool.1.1,Demon.2.1,Bucko.3.2
-Fusion Bomb|+20% Unique Instant Comb Conversion; +20% Bomb Pollen||Bubble.1.1,Bomber.2.1,Fire.3.1
-Lickity Split|+25% Unique Instant Bomb Conversion; Frogs lob Buzz Bomb+ when they lick a Balloon||Bomber.1.3,Tadpole.2.2,Demo.3.2,Buoyant.4.1
-Demo Derby|Haste lobs Buzz Bomb||Demo.1.3,Hasty.2.1,Demo.2.2,Hasty.2.3
-Distraction|Focus lobs Buzz Bomb||Demo.1.1,Demo.1.2,Looker.1.3,Looker.2.1
-Brave Bomber|Brave Bee lobs Buzz Bomb+ when gathering||Brave.1.1,Demo.1.2,Demo.2.1,Brave.2.2
-Buzzble Buddies|Bubbles have a 5% chance to lob Buzz Bomb+||Demo.1.2,Bubble.2.1,Bubble.2.2,Demo.3.2
-Red Faction|+1 Max Red Boost Stacks||Precise*.1.1,Riley*.1.2,Rad*.2.2
-Static Fur|+25% Bee Gather Pollen; +25% Instant Bee Gather Conversion|Gather Amount|Lion.1.1,Fuzzy.2.1,Basic.3.2
-Quick Converters|x1.1 Convert Rate|Convert Rate|Brave.1.1,Diamond.1.2,Honey.1.3
-Bloat Buddies|+20% Capacity||Shocked.1.1,Bumble.2.1,Bubble.3.2
-Viscous Bee|+1 Blue Bee Attack; Honey Mark lobs Blue Bomb+|Attack|Honey.1.2,Vicious.2.1,Honey.3.1
-Money Mark|Pollen Marks lob Honey Gift when first activated||Honey.1.1,Stubborn.1.2,Honey.1.3
-Detonation Marks|Marks lob Buzz Bomb when first activated||Demo.1.2,Carpenter.2.1,Honey.2.2,Bomber.3.2
-The Diligent|+50% Unique Instant Bee Gather Conversion|Gather Amount|Fuzzy.1.1,Demon.1.2,Vector.1.3
-Getting Revenge|+10% White Pollen; +10% Red Pollen; +10% Unique Instant Conversion; -30% Blue Pollen||Precise.1.1,Vector.1.2,Bucko.2.1
-Chain Of Command|Token Links lob Buzz Bomb||Commander*.1.2,Shocked*.2.1,Commander*.3.1
-Anger Unmanagement|Rage grants +10% Critical Power per stack|Attack|Rage.1.1,Looker.1.2,Rage.1.3
-The Furious|Rage grants +1% Super Crit Chance per stack|Critical Chance|Precise*.1.2,Rage*.2.1,Rage*.2.2
-Candlestack|Bomb Combo grants +10% Flame Pollen per stack||Fire.1.1,Fire.1.2,Fire.1.3`;
+const COMBOS=`Battle Momentum|Haste grants +2% Bee Attack Speed per stack||Hasty.1.1,Ninja.1.2,Lion.1.3|Stinger × 5
+Jugglers|Fetch lobs Buzz Bomb||Bomber.1.1,Puppy.1.2,Bomber.1.3|Atomic Treat
+Detonation Team|+1 Max Bomb Combo Stacks||Commander.1.2,Demo.2.1,Bomber.2.2|Micro-Converter × 5
+Honey Fountain|Honey Marks lob Honey Gift when first activated||Carpenter.1.1,Stubborn.2.1,Honey.2.2|Oil × 3
+Colors Of The World Unite|Red and Blue Pulse each lob a Colorless Pulse; +25% Pulse Pollen; +25% Instant Pulse Conversion||Crimson.1.2,Demo.2.1,Lion.2.2,Cobalt.3.2|Super Smoothie
+Mythic Trio|+5% Mythic Bee Pollen||Tadpole.1.2,Vector.2.1,Spicy.3.2|Super Smoothie
+Snowball Fighters|+20% chance for Blue Bomb to lob Blue Bomb||Bumble.1.1,Frosty.2.1,Ninja.3.1|Blue Extract × 3
+Molotovers|+20% chance for Red Bomb to lob Red Bomb||Rascal.1.2,Demo.2.1,Demon.3.2|Loaded Dice
+Limit Breakers|+1 Max Color Boost Stacks||Diamond.1.1,Windy.1.2,Shy.2.1|Glitter
+Locked In|+1 Max Focus Stacks||Looker.1.1,Photon.2.1,Precise.3.2|Tropical Drink
+Flow State|+10% Focus Duration|Energy|Music*.1.2,Commander*.2.1,Looker*.3.1|Purple Potion
+Cat Nap|+25% Tabby Bee Pollen; Tabby Love lobs 2 Inspires||Stubborn*.1.1,Exhausted*.1.2,Tabby*.2.2|Night Bell
+Malice|+25% Unique Instant Bomb Conversion||Demon.1.2,Vicious.1.3,Demon.2.1|Stinger × 10
+Rare Squad|+20% Rare Bee Pollen||Brave.1.1,Cool.2.1,Stubborn.3.1,Rad.4.1,Looker.5.1|Star Jelly
+Epic Squad|+20% Epic Bee Pollen||Bubble.1.1,Riley.2.1,Honey.3.1,Bucko.4.1,Fire.5.1|Star Jelly
+Legendary Squad|+20% Legendary Bee Pollen||Music.1.1,Lion.2.1,Baby.3.1,Ninja.4.1,Carpenter.5.1|Star Jelly
+Basic Squad|+20% Basic Bee Pollen||Basic.1.1,Basic.2.1,Basic.3.1,Basic.4.1,Basic.5.1|Star Jelly
+Gummy Force|+5% Honey Per Goo; Bombs lob Globs||Commander*.1.2,Precise*.1.3,Bomber*.2.1,Gummy*.2.3|Glue × 3
+The Radicals|+1 Max Red Boost Stacks||Rad.1.1,Rad.1.2,Rad.1.3,Riley.2.2|Red Extract × 3
+The Non-Chalanters|+1 Max Blue Boost Stacks||Bucko.1.2,Cool.2.1,Cool.2.2,Cool.2.3|Blue Extract × 3
+Hot Potato|Fuzz Bombs lob Inferno||Demon*.1.2,Fire*.2.1,Fuzzy*.2.2,Demon*.3.2|Red Extract × 3
+Ray Of Light|Beamstorm fully Pollinates hit flowers||Fuzzy.1.1,Photon*.1.2,Fuzzy.1.3|Glue × 2
+The Observed|+10% Critical Power||Basic.1.1,Looker.1.2,Looker.2.1|Oil × 2
+The Defenders|+2 Rare Bee Attack||Brave.1.2,Basic.2.1,Brave.2.2|Stinger × 5
+Peekaboo|Baby Love lobs Buzz Bomb||Shocked.1.2,Baby.2.1,Looker.3.1|Field Dice × 5
+Traffic Jam|+1 Max Rage Stacks||Rage.1.2,Stubborn.2.1,Stubborn.2.2|Strawberry × 50
+Hot Air Balloon|x1.2 Hive Balloon Convert Rate||Demon*.1.1,Fire*.1.2,Buoyant.2.2,Fire*.3.2|Red Balloon × 3
+The Infants|+10% Baby Love Duration||Puppy*.1.1,Tadpole*.1.2,Baby*.1.3|Star Jelly
+The Synthesizers|+10% Melody Duration||Digital.1.3,Music.2.1,Music.2.2,Cool.3.1|Micro-Converter × 5
+Triangle Trap|Enemies caught in a Triangulate are Impaled||Vector.1.1,Vicious.2.1,Vector.2.2,Vector.3.1|Stinger × 10
+Pyronado|Flames hit by Tornado lob Red Bombs||Demon.1.1,Windy.2.1,Fire.2.2,Spicy.3.1|Atomic Treat
+Explosively Cool|+10% chance for Blue Boost to lob Buzz Bomb||Cool.1.2,Bomber.2.1,Cool.3.2|Blue Extract × 2
+Call of The Pride|Scratch causes every Lion Bee to lob a Buzz Bomb+||Lion.1.1,Tabby.2.1,Lion.3.2|Smooth Dice × 3
+Tis The Season|Festive Gift lobs Snowflakes (during Beesmas Only)||Frosty*.1.2,Frosty*.2.1,Festive*.2.2,Frosty*.3.2|Snowflake × 10
+Wish Upon A Star|Melody has a 25% chance to spawn a Shooting Star||Music*.1.2,Music*.1.3,Music*.2.1|Glitter
+Timmy's Wish|Lion Bees have a 10% chance to spawn a Shooting Star when gathering||Lion*.1.1,Lion*.2.1,Lion*.2.2|Star Jelly
+Wishful Wealth|Honey Gifts spawns a Shooting Star||Honey*.1.1,Honey*.2.1,Honey*.3.2|Honeysuckle × 50
+Fervent Wish|Dark Flames have a 5-10% chance to summon a Shooting Star when spawned (chance increases with bee lvl)|Ability Rate|Fire*.1.2,Spicy*.1.3,Diamond*.2.1,Spicy*.3.2|Caustic Wax
+Floating Wish|Hitting a Balloon with a Tidal Wave spawns a Shooting Star|Ability Rate|Tadpole*.1.1,Buoyant*.1.3,Bumble*.2.1,Shocked*.2.2|Black Balloon
+Leader's Wish|Every 40th Collector Swing spawns a Shooting Star||Carpenter*.1.1,Bucko*.1.2,Commander*.2.2,Lion*.3.1,Riley*.3.2|Glue × 3
+Chubby Cheeks|+25% Capacity||Bumble*.1.2,Bumble*.2.1,Bumble*.3.2|Blue Extract × 3
+Mischief Maker|Defeating an enemy on a field lobs a Red Bomb||Rascal.1.1,Rascal.1.2,Rascal.2.1|Red Balloon
+Swift Scooper|+10% Collector Speed||Hasty.1.3,Hasty.2.1,Hasty.2.2|Oil × 3
+Crater Conversion|+50% Unique Instant Buzz Bomb Conversion||Exhausted.1.1,Demo.2.1,Exhausted.3.1,Demo.4.1|Enzymes × 5
+Myth-O-Logy|x1.1 Capacity; Mythic Bees have a 5% chance to lob copies of their ability when spawning an Ability Token||Precise.1.2,Tadpole.1.3,Fuzzy.2.1,Vector.2.3,Buoyant.3.2,Spicy.3.3|Super Smoothie
+Traitor|Bubbles have a 10% chance to lob Red Bomb||Demon.1.2,Riley.2.1,Bubble.3.1|Hard Wax × 3
+Cayennester|x1.1 Red Field Capacity||Spicy.1.1,Bumble.1.2,Spicy.1.3|Red Balloon × 3
+Tough Crowd|Focus has a 20% chance to lob Rage||Looker.1.1,Commander.2.1,Rage.3.2|Stinger × 5
+Microboosters|+5% Pollen||Cool.1.2,Basic.2.1,Rad.3.2|Field Dice × 3
+Bumble Buddies|+10% Capacity||Bumble.1.1,Basic.2.1,Bumble.3.1|Pink Balloon × 3
+Sillies|+25% Capacity||Rascal.1.1,Basic.2.1,Bumble.3.1,Bubble.3.2|Jelly Beans × 5
+TNT Time|+20% Bomb Pollen||Bomber.1.3,Bomber.2.1,Demo.2.2|Oil × 3
+Red Handed|+20% Red Field Capacity||Bumble.1.1,Shy.1.2,Shy.2.1|Red Extract × 3
+Big Jug|+20% White Field Capacity||Carpenter.1.1,Bumble.2.1,Bomber.3.2|Tropical Drink
+Flower Power|Blooms may summon a Shooting Star. Chance increases with Bloom level.||Shy*.1.1,Fuzzy*.1.2,Baby*.2.1,Fuzzy*.3.1,Shy*.3.2|Bloom Shaker × 3
+Teddy Toss|Bear Morph lobs Inspire||Shy*.1.2,Exhausted*.2.1,Bear*.2.2,Baby*.3.2|Jelly Beans × 10
+Furry Frenzy|+20% chance for Buzz Bomb to lob Buzz Bomb||Fuzzy.1.1,Bear.2.1,Lion.3.1|Bloom Shaker
+Frisbee Team|+20% chance for Blue Boost to lob Buzz Bomb||Bucko.1.1,Commander.2.1,Puppy.3.1|Atomic Treat
+Big Snowman|+20% Blue Field Capacity||Looker.1.2,Frosty.2.1,Frosty.2.2|Soft Wax × 3
+Hateful Heart|+20% Red Field Capacity||Bumble.1.2,Demon.2.1,Demon.2.2|Micro-Converter × 5
+Secret Assault|Ninja Bees have a 50% chance to lob Blue Bomb when gathering||Ninja.1.1,Ninja.1.2,Ninja.2.2|Stinger × 5
+Unbelievable Bloat|+20% Capacity||Shocked.1.2,Bumble.2.1,Bumble.2.2,Shocked.3.2|Pink Balloon × 3
+Sensei's Speed|+100% Brave Bee Attack Speed; +25% Brave Bee Movespeed; +2 Brave Bee Attack||Brave.1.1,Ninja.2.1,Brave.3.1|Stinger × 5
+Unexpected Surprise|+25% Capacity||Shy*.1.2,Buoyant.2.1,Shocked*.3.2|White Balloon
+Inciner-Hate|+20% Unique Instant Conversion||Demon.1.1,Demon.1.2,Photon.1.3|Micro-Converter × 5
+Soda Sippers|+5% Refreshing Nectar|Convert Rate|Bubble.1.2,Stubborn.1.3,Fuzzy.2.1|Refreshing Vial
+Pre-Workout|+5% Invigorating Nectar|Attack|Fuzzy.1.1,Rage.2.1,Lion.2.2|Invigorating Vial
+Meal Replacement|+5% Satisfying Nectar|Convert Rate|Rad.1.1,Honey.1.2,Fuzzy.2.2|Satisfying Vial
+Brilliant Blend|+5% Motivating Nectar|Ability Rate|Fuzzy.1.3,Commander.2.1,Diamond.2.2|Motivating Vial
+Sleepy-Time Tea|+5% Comforting Nectar|Convert Rate|Exhausted.1.1,Fuzzy.1.2,Baby.1.3|Night Bell
+Nectar Of The Gods|+5% Nectar|Convert Rate|Shy*.1.1,Fuzzy*.2.1,Shy*.3.1|Nectar Shower Vial
+King Of Fighters|+1 Bee Attack|Attack|Brave*.1.1,Rage*.1.2,Lion*.1.3|Stinger × 10
+Red Team Go!|+15% Red Pollen||Rad.1.2,Rascal.2.1,Riley.3.2|Blue Extract × 3
+Blue Team Go!|+15% Blue Pollen||Bucko.1.1,Bumble.2.1,Cool.3.1|Blue Extract × 3
+The Undyed|+10% White Pollen||Hasty.1.2,Brave.2.1,Bomber.3.2|Gumdrops × 5
+The Handsome|Honey Gift has a 75% chance to lob Honey Gift||Honey.1.2,Honey.2.1,Honey.3.1|Honeysuckle × 25
+Red Riches|+10% Red Pollen; +10% Honey From Tokens; Honey Gift lobs Red Boost|Convert Rate|Diamond.1.1,Diamond.2.1,Riley.3.2|Red Balloon × 3
+Crystal Snowballs|+10% Convert Rate; +10% Blue Pollen; Honey Gift lobs Blue Bomb+|Convert Rate|Diamond.1.1,Diamond.1.2,Frosty.2.1|Glitter
+Winds Of Wealth|Honey Gift lobs White Boost||Honey*.1.1,Windy*.1.2,Diamond*.1.3|Glitter
+Hot Shot|+20% Unique Instant Red Conversion||Demon.1.1,Crimson.2.1,Precise.3.2|Red Extract × 3
+Stuck In Our Ways|Pollen Marks lob Buzz Bomb+ when first activated||Stubborn.1.2,Demo.2.1,Stubborn.3.1|Glue
+Popular Pupil|+20% Instant Blue Bomb Conversion||Cool.1.1,Cool.2.1,Cobalt.3.2|Blue Extract × 3
+My Mixtape|Melody has a 5% chance to lob Inferno||Spicy.1.2,Fire.1.3,Music.2.1|Red Balloon × 3
+Chain Of Stars|Inspire has a 25% chance to spawn a Shooting Star||Diamond*.1.1,Basic*.2.1,Photon*.3.1,Rad*.4.1|Star Jelly
+Happy Cat|Scratch Pollinates flowers; Scratch lobs Inspire||Tabby*.1.2,Rascal*.2.1,Fuzzy*.2.2|Atomic Treat
+Emboldening Song|Melody grants +25% Capacity||Buoyant.1.2,Bumble.1.3,Music.2.1|Whirligig × 5
+Normies|+10% Pollen; +10% Capacity||Hasty.1.1,Stubborn.1.2,Bomber.1.3,Bumble.1.4,Brave.1.5|Field Dice × 5
+Forest Fire|Bear Morphs grant +25% Unique Instant Conversion||Demon.1.1,Bear.2.1,Fire.3.1|Hard Wax × 3
+Hyper Pop|Melody spawns 3 Bubbles on the field||Tadpole*.1.2,Stubborn*.1.3,Music*.2.1|Pink Balloon × 5
+Melting Malice|+20% Unique Instant Conversion||Demon*.1.2,Demon*.2.1,Demon*.3.2|Hard Wax × 3
+Red Buds|Blooms lob Red Boost||Riley.1.1,Rad.1.2,Shy.1.3|Bloom Shaker
+Blue Buds|Blooms lob Blue Bomb+||Bucko.1.1,Bumble.1.2,Shy.1.3|Bloom Shaker
+Buzz Buds|Blooms lob Buzz Bomb+||Shocked.1.1,Demo.1.2,Shy.1.3|Bloom Shaker
+Sip Of Life|+5% Honey Per Goo; Bees have a 10% chance to lob Inspire when sipping from Planters|Gather Amount|Shy*.1.2,Gummy*.2.1,Shy*.3.2|Ticket Planter
+The Three Kings|+10% Pollen; +10% Capacity||Lion.1.1,Lion.1.2,Lion.2.1|Pineapple × 100
+Safari|+10% Pollen||Hasty.1.2,Looker.2.1,Shocked.3.2,Lion.4.1|Field Dice × 5
+Little Legion|+1 Bee Attack||Stubborn.1.1,Brave.2.1,Hasty.2.2,Bomber.3.1|Stinger × 5
+Epic Winners|Epic Bees have a 5% chance to lob Inspire when gathering||Frosty*.1.1,Commander*.2.1,Honey*.3.1,Exhausted*.4.1,Rage*.5.1|Star Jelly
+Prairie Dogs|Fetch lobs Focus||Looker.1.1,Commander.1.2,Puppy.1.3|Atomic Treat
+Tri-Top Triad|Triangulates spawn a Shooting Star for every Red or Blue Boost they collect||Bucko*.1.1,Vector*.2.1,Riley*.3.1|Purple Potion
+Courage|+5 Brave Bee Attack||Brave.1.2,Brave.2.1,Brave.2.2,Brave.3.2|Stinger × 5
+Lucky Stars|+10% Loot Luck||Diamond*.1.2,Festive*.2.1,Baby*.2.2,Honey*.3.2|Star Jelly
+Rock Star|Melody grants +25% Super-Crit Power; Melody has a 50% chance to summon a Shooting Star|Critical Chance|Music*.1.2,Spicy*.1.3,Vector*.1.4,Music*.2.1,Music*.2.2|Star Jelly
+Baby Hate|Baby Love grants +25% Unique Instant Conversion|Convert Rate|Demon.1.2,Baby.2.1,Demon.2.2|Stinger × 5
+Melting Point|+20% Unique Instant Conversion|Convert Rate|Frosty.1.2,Honey.2.1,Demon.3.1|Soft Wax × 5
+Evapor-Hate|Blue Boost grants +5% Unique Instant Conversion per Stack||Cool.1.1,Demon.2.1,Bucko.3.2|Micro-Converter × 5
+Fusion Bomb|+20% Unique Instant Bomb Conversion; +20% Bomb Pollen||Bubble.1.1,Bomber.2.1,Fire.3.1|Swirled Wax
+Lickity Split|+25% Unique Instant Bomb Conversion; Frogs lob Buzz Bomb+ when they lick a Balloon||Bomber.1.3,Tadpole.2.2,Demo.3.2,Buoyant.4.1|Black Balloon
+Demo Derby|Haste lobs Buzz Bomb||Demo.1.3,Hasty.2.1,Demo.2.2,Hasty.2.3|Field Dice × 5
+Distraction|Focus lobs Buzz Bomb||Demo.1.1,Demo.1.2,Looker.1.3,Looker.2.1|Field Dice × 5
+Brave Bomber|Brave Bee lobs Buzz Bomb+ when Gathering||Brave.1.1,Demo.1.2,Demo.2.1,Brave.2.2|Field Dice × 5
+Buzzble Buddies|Bubbles have a 5% chance to lob Buzz Bomb+||Demo.1.2,Bubble.2.1,Bubble.2.2,Demo.3.2|Field Dice × 5
+Red Faction|+1 Max Red Boost Stacks||Precise*.1.1,Riley*.1.2,Rad*.2.2|Red Extract × 5
+Static Fur|+25% Bee Gather Pollen; +25% Instant Bee Gather Conversion|Gather Amount|Lion.1.1,Fuzzy.2.1,Basic.3.2|Glue × 3
+Quick Converters|x1.1 Convert Rate|Convert Rate|Brave.1.1,Diamond.1.2,Honey.1.3|Enzymes × 5
+Bloat Buddies|+20% Capacity||Shocked.1.1,Bumble.2.1,Bubble.3.2|Blue Extract × 3
+Viscous Bee|+1 Blue Bee Attack; Honey Mark lobs Blue Bomb+|Attack|Honey.1.2,Vicious.2.1,Honey.3.1|Stinger × 10
+Money Mark|Pollen Marks lob Honey Gift when first activated||Honey.1.1,Stubborn.1.2,Honey.1.3|Honeysuckle × 10
+Detonation Marks|Marks lob Buzz Bomb when first activated||Demo.1.2,Carpenter.2.1,Honey.2.2,Bomber.3.2|Micro-Converter × 5
+The Diligent|+50% Unique Instant Bee Gather Conversion|Gather Amount|Fuzzy.1.1,Demon.1.2,Vector.1.3|Micro-Converter × 5
+Getting Revenge|+10% White Pollen; +10% Red Pollen; +10% Unique Instant Conversion; -30% Blue Pollen||Precise.1.1,Vector.1.2,Bucko.2.1|Stinger × 10
+Chain Of Command|Token Links lob Buzz Bomb||Commander*.1.2,Shocked*.2.1,Commander*.3.1|Tropical Drink
+Anger Unmanagement|Rage grants +10% Critical Power per stack|Attack|Rage.1.1,Looker.1.2,Rage.1.3|Stinger × 5
+The Furious|Rage grants +1% Super Crit Chance per stack|Critical Chance|Precise*.1.2,Rage*.2.1,Rage*.2.2|Hard Wax × 3
+Candlestack|Bomb Combo grants +10% Flame Pollen per stack||Fire.1.1,Fire.1.2,Fire.1.3|Red Balloon
+Better Off Alone|+10% Pollen; +10% Capacity; +10% Convert Rate||Diamond*.1.2,Lion*.2.1,Demon*.3.2|Star Jelly
+Imploders|+10% Bomb Pollen; +10% Bubble Pollen||Bubble.1.2,Hasty.2.1,Commander.2.2|Field Dice × 5
+Tri-Toss|+10% White Pollen; Buzz Bombs collected with Triangulate lob Buzz Bomb+||Demo.1.1,Vector.1.2,Commander.2.1|Loaded Dice
+Goo Unit|+5% Honey Per Goo; +5% Honey From Tokens||Honey.1.1,Brave.2.1,Gummy.3.2|Gumdrops × 25
+Bounce Brigade|+20% Lob Pollen; Lobs bounce once||Buoyant.1.2,Bomber.2.1,Demo.2.2,Precise.3.2|Jelly Beans × 5
+Boundary Bouncers|+20% Lob Ability Pollen; Lobs bounce back into fields||Rascal.1.2,Carpenter.2.1,Exhausted.3.1|Jelly Beans × 5
+The Pluckers|+10% Bubble Pollen; Catching a Bloom Petal spawns a Bubble on the field||Shy*.1.3,Tadpole.2.1,Tadpole.2.2,Stubborn*.3.1|Pink Balloon × 5
+Super Rangers|Photon Bee learns Colorless Pulse; Colorless Pulse lobs Red and Blue Pulse; +25% Instant Pulse Conversion||Crimson*.1.2,Photon*.2.1,Cobalt*.3.2|Super Smoothie
+Big Brothers|+10% Pollen; +10% Bee Attack||Ninja*.1.2,Baby*.2.1,Brave*.3.1|Stinger × 5
+Feel The Force|+25% Bomb Pollen; +25% Unique Instant Bomb Conversion|Gather Amount|Lion.1.1,Bomber.2.1,Ninja.2.2|Micro-Converter × 5
+The Kindlers|Catching a Bloom Petal spawns a Flame on the field|Gather Amount|Shy*.1.3,Carpenter*.2.1,Fire*.2.2|Red Balloon × 3
+Rest Azured|+10% Blue Pollen; +10% Blue Bomb Pollen; +10% Bee Energy|Gather Amount|Ninja.1.1,Diamond.1.2,Exhausted.1.3|Night Bell
+Spelunky Pup|Puppy Love lobs Treats||Honey.1.1,Puppy.2.1,Rascal.3.1|Atomic Treat
+Petals in the Wind|Blooms have a 10%-100% chance to lob White Boost. Chance increases with Bloom Level.||Fuzzy*.1.1,Shy*.1.2,Windy*.2.2|Bloom Shaker
+Natural Disaster|Tornado lobs Buzz Bombs+||Demo.1.1,Demon.2.1,Windy.2.2|Stinger × 5
+Brilliant Bombs|+10% Blue Pollen; +10% Bomb Pollen; Honey Gift lobs Buzz Bomb+||Demo*.1.2,Bucko*.2.1,Diamond*.2.2|Glitter
+Flames of Fury|+10% Flame Pollen; Inferno lobs Rage; Rage grants +10% Flame Pollen per stack|Critical Chance|Spicy*.1.1,Rage*.2.1,Spicy*.3.1|Red Balloon × 3
+Bet It All On Boosts|+3 Max Color Boost Stacks; x0.5 Color Boost duration|Ability Rate|Riley*.1.1,Hasty*.2.1,Honey*.2.2,Bucko*.3.1|Atomic Treat
+Fleeting Focus|+2 Max Focus Stacks; x0.5 Focus Duration|Ability Rate|Baby.1.1,Looker.2.1,Hasty.2.2|Whirligig × 5
+The Sprinters|+2 Max Haste Stacks; x0.5 Haste Duration|Ability Rate|Shy.1.1,Ninja.1.2,Hasty.2.2|Whirligig × 5
+Tenuous Collaboration|Color Boosts grant +1% Pollen per stack; x0.75 Color Boost Duration||Bucko.1.2,Cool.2.1,Rad.2.2,Riley.3.2|Purple Potion
+Boosted Bombs|+10% Bomb Pollen; Buzz Bombs have a 25-75% chance to lob Red or Blue Boost at random. Chance scales with bee lvl.|Ability Rate|Bucko.1.2,Demo.2.1,Riley.3.2|Smooth Dice × 3
+Balloon Barrage|+10% Bomb Pollen; +10% Lob Pollen; Hitting a Balloon with a Tidal Wave always lobs a Buzz Bomb+|Gather Amount|Bomber.1.1,Buoyant.2.1,Exhausted.3.2|Whirligig × 5
+Epic Jugglers|+10% Lob Pollen; +10% Unique Lob Instant Conversion; +100% Epic Bee Ability Rate; Epic Bees lob Abilities instead of making Ability Tokens|Ability Rate|Shocked.1.1,Frosty.1.2,Exhausted.1.3,Commander.1.4|Loaded Dice
+Gotta Go Fast|+1% Bee Movespeed; +5% Bee Attack Speed|Movespeed|Hasty.1.1,Ninja.2.1,Lion.3.2|Oil × 3
+Blitzkrieg Pop|Haste lobs Buzz Bomb; Haste spawns a Bubble on the Field|Movespeed|Demo.1.2,Precise.1.3,Tadpole.2.1,Ninja.2.2,Hasty.3.2|Black Balloon
+Fast Fetchers|+50% Lob Pollen; +25% Lob Speed|Movespeed|Hasty.1.2,Puppy.2.1,Demo.3.1|Oil × 3
+Tiny Dancers|+50% Lob Pollen; -40% Lob Size|Gather Amount|Precise.1.2,Baby.2.1,Bomber.3.1|Tropical Drink
+Rascal Traps|+10% Red Bomb Pollen; Blooms lob Red Bomb||Rascal.1.1,Shy.1.2,Basic.2.1|Bloom Shaker
+Bluems|Blooms lob Blue Boost||Basic.1.2,Cool.2.1,Shy.2.2|Bloom Shaker
+Honey Buds|+10% Honey From Tokens; Blooms lob Honey Gift||Stubborn.1.1,Honey.1.2,Shy.1.3|Enzymes × 3
+Duping Dippers|Bees lob one of their abilities when sipping from a Planter|Ability Rate|Digital.1.2,Basic.2.1,Shy.2.2|Caustic Wax
+Cosmic Coconuts|Catching a Coconut spawns a Shooting Star||Looker*.1.1,Fuzzy*.1.2,Carpenter*.1.3|Coconut × 10
+Lobbing Links|Token Link lobs Buzz Bomb||Rage.1.3,Exhausted.2.1,Music.2.2,Shocked.3.3|Whirligig × 5
+Blunter Gatherers|+10% Blue Pollen; +10% Bee Gather Pollen; +5% Blue Bee Attack|Gather Amount|Cool.1.1,Fuzzy.2.1,Bubble.3.2|Blue Extract × 3
+Quick Converters|x1.2 Convert Rate at Hive|Convert Rate|Honey.1.2,Festive.2.1,Basic.2.2|Enzymes × 3
+Loose Tooth|+1 Lion Bee Attack; Lion Bee has a tiny chance to lob a Stinger when attacking (increases with bee lvl)|Critical Chance|Shocked.1.2,Lion.2.1,Lion.2.2|Stinger × 10
+Extra Oomphers|+25% Bomb Pollen||Ninja*.1.1,Rascal*.1.2,Frosty*.2.1|Hard Wax × 2
+Liquid Gold|Golden Bubbles lob Honey Gift||Diamond*.1.1,Tadpole*.2.1,Honey*.2.2|Oil × 2
+Leafy Landmines|Leaves lob Buzz Bomb||Bomber.1.1,Looker.1.2,Rascal.2.1|Jelly Beans × 3
+Blue Barrage|+10% Blue Bomb Pollen; Balloons lobs Blue Bomb when hit by a Lob|Gather Amount|Buoyant.1.1,Demo.1.2,Buoyant.1.3|Blue Extract × 3
+Instant Gratification|+10% White Pollen; +10% Unique Instant Conversion; +10% Honey From Instant Conversion|Instant Conversion|Honey*.1.2,Vector*.2.1,Precise*.2.2,Demon*.3.2|Caustic Wax
+Pentamarks|+5% Mark Ability Pollen; Catching 5 of more Marks in a Triangulate spawns a Shooting Star|Gather Amount|Vector*.1.1,Stubborn*.1.2,Basic*.2.1,Hasty*.3.1,Vector*.3.2|Loaded Dice
+Frog's Farewell|+10% Bubble Pollen; +10% Bomb Pollen; Frogs lob Blue Bomb+ when they despawn|Gather Amount|Tadpole.1.1,Tadpole.1.2,Tadpole.2.1,Bomber.2.2|Swirled Wax
+Greyscale|+10% White Pollen; +10% White Field Capacity; +10% Bomb Pollen||Brave.1.2,Vector.2.1,Shy.3.1|Tropical Drink
+Bullies|x1.2 Bomb Pollen; +10% Unique Instant Conversion; +10% Bee Attack; -25% Baby Love Duration|Attack|Rascal.1.1,Baby.2.1,Rascal.3.1|Stinger × 5
+Yellow Magic Orchestra|Melody grants +10% Honey From Tokens; Melody has a 25% chance to lob Honey Gift||Hasty.1.2,Honey.1.3,Music.2.1|Enzymes × 3
+Walk On The Wild Side|x1.1 Capacity; Haste grants +5% Pollen per Stack; -50% Haste Duration||Vicious*.1.2,Lion*.1.3,Spicy*.1.4,Music*.2.1,Ninja*.2.2|Caustic Wax
+Forever Young|Basic Bees lob Inspire when gathering; x0.75 Pollen|Ability Rate|Basic*.1.2,Baby*.2.1,Basic*.2.2,Diamond*.2.3,Basic*.3.2|Swirled Wax
+Boom, Boom, Boom, Boom!!|+10% Bomb Pollen; +10% Unique Instant Bomb Conversion; Bombs lob small copies of themselves||Commander*.1.1,Buoyant.2.1,Bomber*.3.2,Demo*.4.2|Black Balloon
+Puddle Buddies|+10% Blue Field Capacity; +10% Blue Pollen||Bumble.1.3,Bubble.2.2,Tadpole.3.2,Cool.4.1|Blue Extract × 3
+Knock On Wood|+10% Bomb Pollen; Catching a Coconut lobs a Buzz Bomb+||Carpenter.1.1,Commander.2.1,Basic.2.2|Coconut × 10
+Furry Friends|+10% Event Bee Pollen; +10% Capacity||Tabby.1.2,Bear.2.1,Puppy.3.2|Smooth Dice
+Wish Upon a Mark|+10% White Pollen; Standing in a Mark for 5 seconds spawns a Shooting Star||Stubborn*.1.1,Shocked*.1.2,Cool*.1.3,Carpenter*.1.4|Glitter
+Sprout Slayers|x2 damage to Sprouts|Gather Amount|Looker.1.1,Riley.1.2,Lion.1.3|Magic Bean × 3
+I Want My Honey And I Want It Now|+10% Honey From Tokens; x1.2 Convert Rate|Convert Rate|Honey*.1.2,Stubborn*.2.1,Diamond*.2.2,Gummy*.3.2|Enzymes × 3
+Fighter Jet|+10% White Pollen; +10% White Field Capacity; +10% Unique Instant Conversion; Triangulates lob Buzz Bomb+|Movespeed|Vector*.1.4,Commander*.2.1,Carpenter*.2.2,Precise*.2.3,Vector*.3.4|White Balloon
+Trampoline|+10% White Pollen; Lobs bounce off of Triangulates||Vector.1.1,Demo.1.2,Vector.1.3|Coconut × 10
+True Blue|+10% Blue Pollen; +10% Blue Bomb Pollen; +10% Blue Field Capacity||Diamond.1.2,Frosty.1.3,Cool.2.1,Bucko.2.2,Ninja.3.2,Bubble.3.3|Blue Extract × 3
+Bubblegum Grenades|+5% Honey Per Goo; Bubbles popped over Goo are empowered. They consume the Goo to collect more pollen, lob a Buzz Bomb+, and deal damage to nearby enemies.||Bubble.1.2,Stubborn*.2.1,Gummy.2.2,Demo.3.2|Glue
+Degunkulation|+10% White Pollen; Triangulates consume Goo to gain between x1.1-x2 Pollen|Ability Rate|Vector*.1.2,Vector*.1.3,Honey*.2.1|Glue × 2
+On The Mark|Hitting a Mark with a Petal Shuriken, Gummyball, or Tidal Wave lobs Buzz Bomb||Carpenter*.1.1,Carpenter*.2.1,Fuzzy*.3.2|Glue × 3
+The Accelerators|Color Boosts grant an additional 10% Pollen of their color per stack; x0.5 Color Boost Duration||Rad*.1.2,Hasty*.2.1,Cool*.3.2|Purple Potion
+Fleeting Tune|Melody grants an additional +50% Critical Power; x0.5 Melody Duration||Hasty.1.2,Exhausted.1.3,Music.2.1|Oil × 2
+The Overclockers|x2 Duped Ability Pollen; +50% Unique Instant Duped Ability Conversion; x0.5 Duped Ability Token Duration||Hasty*.1.1,Digital*.1.2,Ninja*.1.3|Robo Pass
+Aphid Hunters|+5% Bee Attack; x2 Damage to Aphids; Aphids drop a Stinger||Looker.1.1,Lion.1.2,Commander.2.1|Stinger × 5
+White Out|+10% Unique Instant Triangulate Conversion; +20% Unique Instant Bomb Conversion; Catching a lobbed Bomb has a 10% chance to lob White Boost|Instant Conversion|Vector.1.2,Fuzzy.2.1,Bomber.3.1|Glue × 2
+Out Of Reach|+25% Lob Ability Pollen; Token Link no longer collect's Tokens; Token Link lobs Buzz Bomb+ twice||Shocked*.1.1,Exhausted*.1.2,Rage*.2.2|Atomic Treat
+Fertile Fields|+1 Max Field Boost Stacks|Gather Amount|Basic.1.1,Bear.2.1,Festive.3.2,Fuzzy.4.2|Glitter
+Double Time|All Ability Tokens have a 10% chance to lob copies of themselves; x0.5 Ability Token Lifespan||Stubborn*.1.2,Looker*.2.1,Digital*.2.2|Jelly Beans × 5
+Reaction Time|x1.25 Capacity; x0.5 Ability Token Lifespan||Looker*.1.2,Stubborn*.2.1,Bucko*.2.2,Hasty*.3.2|Whirligig × 10
+Shuriken Shards|Popping a Bubble with a Petal Shuriken or Tidal Wave lobs a Blue Bomb||Ninja*.1.1,Bubble*.2.1,Ninja*.3.2|Blue Extract × 3
+The Main Event|x1.05 Event Bee Pollen; x1.05 Pollen; x1.05 Capacity; x1.05 Convert Rate||Gummy.1.2,Tabby.1.3,Bear.2.1,Photon.2.3,Festive.3.2,Puppy.3.3|Super Smoothie
+Bleached Boosters|x1.05 White Pollen; x1.05 Bomb Pollen; x1.05 Coconut Field Pollen||Lion*.1.2,Bomber*.1.3,Fuzzy*.2.1,Baby*.2.2,Carpenter*.3.2|Tropical Drink
+Culling Polygons|+20% Triangulate Pollen; Every Flame or Bubble caught in a Triangulate is consumed to lob a Buzz Bomb+|Energy|Spicy.1.1,Vector.2.1,Bubble.3.1|Micro-Converter × 5`;
 
 const RAR={Common:"rgb(174,121,47)",Rare:"rgb(220,221,228)",Epic:"rgb(245,208,16)",Legendary:"rgb(75,246,224)",Mythic:"rgb(189,164,255)",Event:"rgb(158,234,106)"};
 const RG={Common:"Basic",Rare:"Bomber Brave Bumble Cool Hasty Looker Rad Rascal Stubborn",Epic:"Bubble Bucko Commander Demo Exhausted Fire Frosty Honey Rage Riley Shocked",Legendary:"Baby Carpenter Demon Diamond Lion Music Ninja Shy",Mythic:"Buoyant Fuzzy Precise Spicy Tadpole Vector",Event:"Bear Cobalt Crimson Digital Festive Gummy Photon Puppy Tabby Vicious Windy"};
@@ -185,7 +260,8 @@ const EQPIC=["Bandage","Bang Snap","Bead Lizard","Beesmas Top","Beesmas Tree Hat
  eqUrl=q=>EQPIC.includes(q)?`img/equip/${slug(q)}.webp`:"",eqOk={};
 const initials=q=>q.includes(" ")?q.split(" ").map(w=>w[0]).join("").slice(0,2):q.slice(0,2);for(const r in RG)RG[r].split(" ").forEach(b=>RARITY[b]=r);
 const URLS={};ICONS.split(",").forEach(n=>{URLS[n]=`img/bee/${slug(n)}.webp`});
-const LIST=COMBOS.split("\n").map(l=>{const[name,fx,mut,s]=l.split("|");return{name,fx,mut,slots:s.split(",").map(t=>{const[b,c,r]=t.split(".");return{bee:b.replace("*",""),g:b.endsWith("*"),c:+c,u:2*+r+(c%2==0?1:0)}})}});
+/* key tells combos apart: two share the name Quick Converters, so the second one's key ends in 2 */
+const KEYS=new Set(),LIST=COMBOS.split("\n").map(l=>{const[name,fx,mut,s,gives]=l.split("|"),key=KEYS.has(name)?name+" 2":name;KEYS.add(key);return{name,key,fx,mut,gives,slots:s.split(",").map(t=>{const[b,c,r]=t.split(".");return{bee:b.replace("*",""),g:b.endsWith("*"),c:+c,u:2*+r+(c%2==0?1:0)}})}});
 /* Abilities each bee produces, from bss-tools.com's hive builder. The four in GIFTED_ONLY need a gifted bee. */
 const ABIL={Bomber:"Buzz Bomb",Bumble:"Blue Bomb",Cool:"Blue Boost",Hasty:"Haste",Looker:"Focus",Rad:"Red Boost",Rascal:"Red Bomb",Stubborn:"Pollen Mark",Bubble:"Blue Bomb",Bucko:"Blue Boost",Commander:"Focus|Buzz Bomb",Demo:"Buzz Bomb+",Fire:"Red Bomb+",Frosty:"Blue Boost|Blue Bomb+",Honey:"Honey Gift|Honey Mark",Rage:"Rage|Token Link",Riley:"Red Boost",Shocked:"Haste|Token Link",Baby:"Baby Love",Carpenter:"Honey Mark+|Pollen Mark",Demon:"Red Bomb|Red Bomb+",Diamond:"Blue Boost|Honey Gift+",Lion:"Buzz Bomb+",Music:"Melody|Focus|Token Link",Ninja:"Haste|Blue Bomb+",Shy:"Red Boost|Red Bomb",Buoyant:"Blue Bomb|Inflate Balloons|Surprise Party",Fuzzy:"Fuzz Bombs|Buzz Bomb+|Pollen Haze",Precise:"Target Practice",Spicy:"Inferno|Rage|Flame Fuel",Tadpole:"Blue Boost|Summon Frog|Baby Love",Vector:"Pollen Mark+|Triangulate|Mark Surge",Bear:"Bear Morph",Cobalt:"Blue Pulse|Blue Bomb Sync",Crimson:"Red Pulse|Red Bomb Sync",Digital:"Glitch|Mind Hack|Map Corruption",Festive:"Festive Gift|Honey Mark|Red Bomb+",Gummy:"Gumdrop Barrage|Glob",Photon:"Beamstorm|Haste",Puppy:"Fetch|Puppy Love",Tabby:"Scratch|Tabby Love",Vicious:"Impale|Blue Bomb+",Windy:"White Boost|Rain Cloud|Tornado"};
 /* Token picture for each ability, from the Bee Swarm Simulator Wiki. Plus marks and Reindeer Fetch borrow the nearest token. */

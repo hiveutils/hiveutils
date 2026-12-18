@@ -61,7 +61,7 @@ function optimise(goals,cells50,slots,asGifted){
 
 /* Turn the chosen spots into a whole hive, moving your own bees in before asking for new ones. */
 function build(placed,cells50,slots,asGifted){
- const want=[];placed.forEach(({i,cells})=>cells.forEach((n,k)=>want.push({n,s:LIST[i].slots[k],mut:LIST[i].mut,name:LIST[i].name})));
+ const want=[];placed.forEach(({i,cells})=>cells.forEach((n,k)=>want.push({n,s:LIST[i].slots[k],mut:LIST[i].mut,name:LIST[i].key})));
  const next=Array(50).fill(null),used=new Set(),from=new Map();
  /* Use your best copies of each bee (the same ones changes() counts): gifted ones in gifted places first, and a new
     bee goes in a gifted place before one you'd have to gift. A bee already in its place stays there. */
@@ -86,9 +86,9 @@ function build(placed,cells50,slots,asGifted){
  return{next,added,removed,gifted,mutated,moved}}
 
 /* ---- the screen ---- */
-let goals=[];try{goals=JSON.parse(localStorage.getItem("goals")||"[]").map(g=>({i:LIST.findIndex(c=>c.name===g.n),must:!!g.must})).filter(g=>g.i>=0)}catch(e){goals=[]}
+let goals=[];try{goals=JSON.parse(localStorage.getItem("goals")||"[]").map(g=>({i:LIST.findIndex(c=>c.key===g.n),must:!!g.must})).filter(g=>g.i>=0)}catch(e){goals=[]}
 let found=null;
-const keepGoals=()=>{if(!demoing)try{localStorage.setItem("goals",JSON.stringify(goals.map(g=>({n:LIST[g.i].name,must:g.must}))))}catch(e){}};
+const keepGoals=()=>{if(!demoing)try{localStorage.setItem("goals",JSON.stringify(goals.map(g=>({n:LIST[g.i].key,must:g.must}))))}catch(e){}};
 function goalList(){found=null;$("optout").innerHTML="";view("pick");keepGoals();
  $("optgoals").innerHTML=goals.map((g,k)=>`<li data-k="${k}"><span class="rank" title="Drag to reorder"><i aria-hidden="true">⠿</i>${k+1}</span>${shape(g.i)}<div class="what"><b>${LIST[g.i].name}</b><small>${LIST[g.i].fx}</small>${needs(g.i)}</div>
   <label class="must"><input type="checkbox" data-o="must" ${g.must?"checked":""}>Must</label>
@@ -131,7 +131,7 @@ function tile(k,v,mut){const g=k.endsWith("*"),b=g?k.slice(0,-1):k,t=`${v} × ${
  return`<span class="tile" role="img" aria-label="${t}" title="${t}"><svg viewBox="-30 -30 60 58">${face(b,0,0,27,g)}${marks(0,0,27,g,"","",{bee:b},true)}${mut?badge(17,16,11,mut):""}</svg>${v>1?`<i>×${v}</i>`:""}<small>${b}</small></span>`}
 const bees=list=>grouped(list).map(([k,v])=>tile(k,v)).join("");
 const combo=(i,why)=>`<span class="combochip">${shape(i)}<span><b>${LIST[i].name}</b><small>${why||LIST[i].fx}</small></span></span>`;
-function report(r){const still=best(matches(r.next),r.next),lost=ACT.filter(a=>!still.some(m=>LIST[m.i].name===LIST[a.i].name)).map(a=>a.i);
+function report(r){const still=best(matches(r.next),r.next),lost=ACT.filter(a=>!still.some(m=>m.i===a.i)).map(a=>a.i);
  const must=r.left.filter(g=>g.must),other=r.left.filter(g=>!g.must);
  const withMut=list=>{const n=new Map();list.forEach(a=>{const k=a.bee+(a.g?"*":"")+"|"+(a.m||"");n.set(k,(n.get(k)||0)+1)});return[...n].map(([k,v])=>{const[b,m]=k.split("|");return tile(b,v,m)}).join("")};
  const same=!r.added.length&&!r.removed.length&&!r.gifted.length&&!r.mutated.length&&!r.moved.length;

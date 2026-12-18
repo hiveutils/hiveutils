@@ -23,7 +23,7 @@ const fits=(s,h)=>h&&h.bee===s.bee&&(!s.g||h.g);
 function matches(hive){const out=[];LIST.forEach((co,i)=>{const s0=co.slots[0];for(let n=1;n<=50;n++){const[c,u]=cell(n),dc=c-s0.c,du=u-s0.u;if((dc+du)&1)continue;
  const cells=[];if(co.slots.every(s=>{const m=at[[s.c+dc,s.u+du]];if(!m)return false;const h=hive[m-1];if(!fits(s,h)||(co.mut&&h.m!==co.mut))return false;cells.push(m);return true}))out.push({i,cells})}});return out}
 /* When the same bees could form a combo in several places, the spot the player put it in wins: those slots carry the combo's name in "k". */
-function best(ms,v=hive){let top=[],score=0,steps=0;const own=m=>m.cells.filter(c=>v[c-1]&&v[c-1].k===LIST[m.i].name).length;
+function best(ms,v=hive){let top=[],score=0,steps=0;const own=m=>m.cells.filter(c=>v[c-1]&&v[c-1].k===LIST[m.i].key).length;
  /* the most that could still be added from each match on: a branch that can't beat the best found is skipped */
  const worth=ms.map(m=>100+m.cells.length+own(m)*10),rest=[];rest[ms.length]=0;for(let k=ms.length-1;k>=0;k--)rest[k]=rest[k+1]+worth[k];
  (function go(k,used,ids,pick,sc){if(sc>score){score=sc;top=pick.slice()}if(k>=ms.length||sc+rest[k]<=score||steps++>60000)return;
@@ -51,7 +51,7 @@ function result(h,n){if(h.kind==="brush"){const b=hive[n-1],v=h.value;if(!b||(h.
  const moved=[];
  if(h.kind==="move")from.filter(m=>!cells.includes(m)).forEach(m=>{if(out.length){next[m-1]=out.shift();moved.push(m)}});
  const ci=h.kind==="combo"?h.i:h.ci;
- if(ci!=null){const nm=LIST[ci].name;next.forEach((x,j)=>{if(x&&x.k===nm&&!cells.includes(j+1)){const y={...x};delete y.k;next[j]=y}});cells.forEach(c=>{if(next[c-1])next[c-1]={...next[c-1],k:nm}})}
+ if(ci!=null){const nm=LIST[ci].key;next.forEach((x,j)=>{if(x&&x.k===nm&&!cells.includes(j+1)){const y={...x};delete y.k;next[j]=y}});cells.forEach(c=>{if(next[c-1])next[c-1]={...next[c-1],k:nm}})}
  /* "swapped" is where the carried bees push others out; "moved" is where those end up */
  const swapped=moved.length?cells.filter(c=>hive[c-1]&&!from.includes(c)):[];
  return{cells,next,moved,swapped}}

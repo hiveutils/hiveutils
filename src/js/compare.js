@@ -2,14 +2,14 @@
 function sideBy(cells){const bees=cells.filter(Boolean),n=(list,name)=>list.reduce((o,x)=>(o[name(x)]=(o[name(x)]||0)+1,o),{});
  const red=bees.filter(h=>RED.includes(h.bee)).length,blue=bees.filter(h=>BLUE.includes(h.bee)).length;
  return{Totals:{Bees:bees.length,Gifted:bees.filter(h=>h.g).length,Red:red,Blue:blue,Colourless:bees.length-red-blue},
-  Combos:n(best(matches(cells),cells),m=>LIST[m.i].name),
+  Combos:n(best(matches(cells),cells),m=>LIST[m.i].key),
   Abilities:Object.fromEntries(Object.entries(abilitySlots(cells)).map(([a,at])=>[a,at.length])),
   "Hive bonuses":Object.fromEntries(bees.filter(h=>h.g).map(h=>[h.bee,1])),
   Bees:n(bees,h=>h.bee),
   Mutations:n(bees.filter(h=>h.m),h=>h.m),
   Beequips:n(bees.filter(h=>h.q),h=>h.q)}}
 const CMPPIC={Totals:k=>k==="Bees"?miniBee("Basic"):k==="Gifted"?wimg(STARURL):wimg(FLOWER[k[0]==="C"?"W":k[0]]),
- Combos:k=>shape(LIST.findIndex(c=>c.name===k)),
+ Combos:k=>shape(LIST.findIndex(c=>c.key===k)),
  Abilities:k=>abUrl(k)?`<img src="${abUrl(k)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:"",
  "Hive bonuses":k=>`<svg viewBox="-30 -28 60 56">${face(k,0,0,27,true)}</svg>`,
  Bees:k=>miniBee(k),
